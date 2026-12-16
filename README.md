@@ -10,9 +10,6 @@ node build.mjs                    # src/ → index.html (생성물)
 node --test tests/calc.test.mjs   # 계산 코어 worked examples 검증
 ```
 
-문장 윤문은 `humanize-korean` 플러그인(`/humanize`) — 편집 대상은 `src/`뿐(섹션 텍스트 노드 + data.js 문자열),
-run 산출물(진단·게이트 JSON)은 `_workspace/` 에 남기고 추적하지 않는다.
-
 ## 구조
 
 ```
@@ -24,7 +21,6 @@ src/
   sections/    섹션 HTML (파일명 순 = 문서 순)
 build.mjs      단일 파일 인라이너
 index.html     생성물 — 직접 편집 금지
-_workspace/    윤문 run 산출물 — 추적 제외
 ```
 
 ## 데이터 규율
