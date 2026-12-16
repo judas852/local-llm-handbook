@@ -1,0 +1,160 @@
+/**
+ * calc.test.mjs — node --test. worked examples 의 근거:
+ * why-local-llm/research/raw/05-kv-attention.md §1 (config 실측 계산),
+ * raw/03 §1 (GGUF measured bpw table).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  kvCacheBytes, memoryEstimate, speedCeiling, quantLadderTable, quantBitsHint, GB, GIB,
+} from '../src/calc.js';
+
+const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps * Math.max(1, Math.abs(b)), `expected ${b}, got ${a}`);
+
+test('GQA per-token: Llama 3.3 70B = 327,680 B/token (raw/05 실측)', () => {
+  const r = kvCacheBytes({ type: 'gqa', layers: 80, kvHeads: 8, headDim: 128 }, 1, 1, 2);
+  assert.equal(r.bytes, 2 * 80 * 8 * 128 * 2);
+  close(r.bytes, 327680);
+});
+
+test('GQA totals: Llama 70B 8K = 2.50 GiB, 128K = 40.00 GiB (raw/05 표)', () => {
+  const gqa = { type: 'gqa', layers: 80, kvHeads: 8, headDim: 128 };
+  close(kvCacheBytes(gqa, 8192, 1, 2).bytes / GIB, 2.5);
+  close(kvCacheBytes(gqa, 131072, 1, 2).bytes / GIB, 40.0);
+});
+
+test('MLA per-token: DeepSeek-V3 = 70,272 B/token; 8K = 0.536 GiB (raw/05)', () => {
+  const mla = { type: 'mla', layers: 61, latent: 512, ropeDim: 64 };
+  close(kvCacheBytes(mla, 1, 1, 2).bytes, 61 * (512 + 64) * 2);
+  close(kvCacheBytes(mla, 8192, 1, 2).bytes / GIB, 0.536, 2e-3);
+});
+
+test('MLA vs GQA 비율 ≈ 4.66× (raw/05 비교 수치)', () => {
+  const gqa = kvCacheBytes({ type: 'gqa', layers: 80, kvHeads: 8, headDim: 128 }, 1024, 1, 2).bytes;
+  const mla = kvCacheBytes({ type: 'mla', layers: 61, latent: 512, ropeDim: 64 }, 1024, 1, 2).bytes;
+  close(gqa / mla, 4.66, 5e-3);
+});
+
+test('SWA: 지역 레이어는 창에서 포화, 전역만 T-선형 (Gemma-3 패턴)', () => {
+  const swa = { type: 'swa', layersGlobal: 10, layersLocal: 52, window: 1024, kvHeads: 16, headDim: 128 };
+  // raw/05: Cache(T) ≈ 8192×(10T + 52·min(T,1024)) / layer = per-pos 8192 B×16×128×2×2 = 8192×(...)... 검증:
+  // T=1024: 8192 B/pos-layer? — 계산: H*D*2*s=16*128*2*2=8192; (10*1024+52*1024)=63488 → 5.196e8
+  close(kvCacheBytes(swa, 1024, 1, 2).bytes, 8192 * 63488);
+  // T=8192: 전역항 10×8192, 지역 52×1024 → 8192×135168 = 1.107e9 ≈ 1.031 GiB (raw/05 표 1.04GiB와 부합)
+  close(kvCacheBytes(swa, 8192, 1, 2).bytes / GIB, 1.031, 5e-3);
+});
+
+test('flat KV: DeepSeek-V4.1-Flash 공식 890 B/token — 1M 컨텍스트 = 890e6×...', () => {
+  const r = kvCacheBytes({ type: 'flat', kvPerToken: 890 }, 1048576, 1, 2);
+  close(r.bytes, 890 * 1048576);
+  assert.equal(r.estimated, true); // flat 은 항상 '공개/추정' 라벨
+});
+
+test('kv=null 은 weight-only 경고, 숫자는 계속 낸다', () => {
+  const r = memoryEstimate({ totalParamsB: 70, bitsPerWeight: 4, availableGB: 96 });
+  assert.equal(r.ok, true);
+  assert.equal(r.kvGB, null);
+  assert.ok(r.warnings.length > 0);
+  close(r.weightGB, 35);
+});
+
+test('verdict: fits / tight / exceeds 경계', () => {
+  const base = { totalParamsB: 70, bitsPerWeight: 4, overheadGB: 0.5 };
+  const fits = memoryEstimate({ ...base, availableGB: 64 });      // 35.5/64 → 여유 44%
+  const tight = memoryEstimate({ ...base, availableGB: 38 });     // 35.5/38 → 여유 6.6% <10%
+  const exceeds = memoryEstimate({ ...base, availableGB: 30 });    // 35.5 > 30
+  assert.equal(fits.verdict.cls, 'fits');
+  assert.equal(tight.verdict.cls, 'tight');
+  assert.equal(exceeds.verdict.cls, 'exceeds');
+});
+
+test('speedCeiling: RTX 4090(1008GB/s) × 70B Q4 weight-only ≈ 28.8 tok/s 상한', () => {
+  const r = speedCeiling({ totalParamsB: 70, bitsPerWeight: 4, bandwidthGBps: 1008 });
+  close(r.ceilingTokS, (1008 * GB) / (70 * GB * 0.5));
+  close(r.ceilingTokS, 28.8, 1e-9);
+});
+
+test('speedCeiling: MoE 는 활성 파라미터만 읽는다 (3.3B @ 5090)', () => {
+  const r = speedCeiling({ activeParamsB: 3.3, totalParamsB: 30.5, bitsPerWeight: 4, bandwidthGBps: 1792 });
+  close(r.ceilingTokS, (1792 * GB) / (3.3 * GB * 0.5), 1e-9);
+  assert.ok(r.ceilingTokS > 1000); // 3.3B×0.5B=1.65GB → ~1086
+});
+
+test('quantBitsHint: 라벨 → 명목 bits', () => {
+  assert.equal(quantBitsHint('Q4_K_M'), 4);
+  assert.equal(quantBitsHint('MXFP4'), 4);
+  assert.equal(quantBitsHint('Q8_0'), 8);
+  assert.equal(quantBitsHint('BF16'), 16);
+  assert.equal(quantBitsHint('IQ2_XXS'), 2);
+  assert.equal(quantBitsHint('weird'), null);
+});
+
+test('quantLadder: 8B Q4_K_M = measured 4.58 GiB (raw/05/03 실측 표)', () => {
+  const q4 = quantLadderTable(8.03).find((r) => r.id === 'Q4_K_M');
+  close((q4.gb * GB) / GIB, 4.58, 2e-3); // 4.913 GB = 4.58 GiB
+});
+
+test('invalid input 거부', () => {
+  assert.equal(memoryEstimate({ totalParamsB: -1, bitsPerWeight: 4 }).ok, false);
+});
+
+test('SWA mixed: Amazon Ergo (64L = 16 global + 48 local W512, 8KV dim128)', () => {
+  const swa = { type: 'swa', layersGlobal: 16, layersLocal: 48, window: 512, kvHeads: 8, headDim: 128 };
+  // T=64K: per-pos-layer = 8×128×2×2 = 4096 B; (16×65536 + 48×512) = 1,073,152 pos-layer
+  close(kvCacheBytes(swa, 65536, 1, 2).bytes, 4096 * 1073152);
+  close(kvCacheBytes(swa, 65536, 1, 2).bytes / GIB, 4.09384, 1e-4);
+  // 지역 항 포화 확인: T를 4배로 올려도 증가량은 global 항만큼만
+  const t2 = kvCacheBytes(swa, 262144, 1, 2).bytes;
+  close(t2, 4096 * (16 * 262144 + 48 * 512));
+});
+
+test('SWA mixed: Inkling-2-Mini (24L = 4 global + 20 local W1024), 1M 컨텍스트', () => {
+  const swa = { type: 'swa', layersGlobal: 4, layersLocal: 20, window: 1024, kvHeads: 8, headDim: 128 };
+  close(kvCacheBytes(swa, 1048576, 1, 2).bytes, 4096 * (4 * 1048576 + 20 * 1024));
+  close(kvCacheBytes(swa, 1048576, 1, 2).bytes / GIB, 16.0784, 1e-3);
+});
+
+test('n-gram 스트리밍: resident/verdict 가 테이블만큼 줄어든다 (Qwen4 57B Q4)', () => {
+  const base = {
+    totalParamsB: 57, bitsPerWeight: 4, contextTokens: 8192,
+    kv: { type: 'gqa', layers: 10, kvHeads: 2, headDim: 256 },
+    overheadGB: 0.5, availableGB: 24,
+  };
+  const noStream = memoryEstimate(base);
+  const stream = memoryEstimate({ ...base, ngram: { paramsB: 20, streamed: true } });
+  close(noStream.totalGB, 28.5 + 0.16777216 + 0.5);
+  assert.equal(noStream.verdict.cls, 'exceeds'); // 24GB 카드 초과
+  assert.equal(stream.verdict.cls, 'fits');
+  close(stream.weightGB, 28.5);
+  close(stream.streamedTableGB, 10);
+  close(stream.residentWeightGB, 18.5);
+  close(stream.totalGB, 19.16777216, 1e-6);
+});
+
+test('n-gram 테이블 > 총 가중치 → 경고하고 스트리밍 안 함', () => {
+  const r = memoryEstimate({ totalParamsB: 57, bitsPerWeight: 4, ngram: { paramsB: 100, streamed: true } });
+  close(r.streamedTableGB ?? 0, 0);
+  close(r.residentWeightGB, 28.5);
+  assert.ok(r.warnings.some((w) => w.includes('스트리밍 없이 처리')));
+});
+
+test('speedCeiling 스트리밍: min(RAM경로, NVMe경로) — 기본값은 RAM 병목', () => {
+  const base = {
+    activeParamsB: 3, bitsPerWeight: 4, bandwidthGBps: 273, contextTokens: 8192,
+    kv: { type: 'gqa', layers: 10, kvHeads: 2, headDim: 256 },
+  };
+  const r = speedCeiling({ ...base, ngram: { paramsB: 20, streamed: true } });
+  assert.equal(r.boundBy, 'ram');
+  assert.ok(r.streaming.ssdCeilingTokS > r.streaming.gpuCeilingTokS);
+  close(r.ceilingTokS, (273 * GB) / (3 * GB * 0.5 + 2 * 10 * 2 * 256 * 2 * 8192 - 4096), 1e-9);
+  // NVMe 가 극단적으로 느리면 (500 KB/s) SSD 경로가 병목
+  const slow = speedCeiling({ ...base, ngram: { paramsB: 20, streamed: true, nvmeGBps: 0.0005 } });
+  assert.equal(slow.boundBy, 'ssd');
+  close(slow.ceilingTokS, (0.0005 * GB) / 4096, 1e-9);
+});
+
+test('formulaParts: 산식 문자열 노출', () => {
+  const r = memoryEstimate({ totalParamsB: 57, bitsPerWeight: 4, ngram: { paramsB: 20, streamed: true } });
+  assert.ok(r.formulaParts.some((p) => p.text.includes('57B × 4bit ÷ 8')));
+  assert.ok(r.formulaParts.some((p) => p.text.includes('디스크 유지')));
+});

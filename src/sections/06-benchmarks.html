@@ -1,0 +1,50 @@
+<section id="benchmarks" class="sec">
+  <div class="sec-head">
+    <h2><span class="sec-no">§6</span> 벤치마크 — 무엇을 어떻게 재나</h2>
+    <p class="sec-sub">카탈로그 각 카드: 무엇을 재는지 · 채점 방식 · 유능한 7–30B 로컬 모델의 넓은 기대 범위 · 2026-12 프런티어 근사 · 주의. 범위는 예시일 뿐 순위표가 아니다.</p>
+  </div>
+
+  <div class="bm-controls">
+    <div id="bm-chips" class="chips-row" role="group" aria-label="도메인 필터"><!-- app.js hydrates --></div>
+    <label class="fld sr-only" for="bm-search">벤치마크 검색</label>
+    <input type="search" id="bm-search" placeholder="검색: 이름·주제 (예: 에이전트, 오염, pass@1)">
+    <span id="bm-count" class="bm-count mono" aria-live="polite"></span>
+  </div>
+
+  <div id="bm-cards" class="bm-grid"><!-- app.js hydrates --></div>
+  <p id="bm-empty" class="bm-empty" hidden>조건에 맞는 벤치마크가 없다 — 필터를 해제해 보라.</p>
+
+  <div class="rules-box">
+    <h3>벤치마크 읽는 여섯 가지 규칙</h3>
+    <ol id="bm-rules"><!-- app.js hydrates --></ol>
+  </div>
+
+  <div class="axes-block">
+    <h3>품질 · 속도 · 가격 — 세 축은 다른 표다</h3>
+    <div class="axes-grid">
+      <svg viewBox="0 0 440 350" class="tri" role="img" aria-label="품질·속도·가격 3축 삼각형 다이어그램">
+        <polygon points="220,46 44,300 396,300" fill="none" stroke="var(--line)" stroke-width="1.5"></polygon>
+        <line x1="220" y1="173" x2="44" y2="300" stroke="var(--line)" stroke-dasharray="3 4"></line>
+        <line x1="220" y1="173" x2="396" y2="300" stroke="var(--line)" stroke-dasharray="3 4"></line>
+        <line x1="220" y1="173" x2="220" y2="46" stroke="var(--line)" stroke-dasharray="3 4"></line>
+        <circle cx="150" cy="205" r="5" fill="var(--accent)"></circle>
+        <circle cx="292" cy="228" r="5" fill="var(--accent)" opacity="0.65"></circle>
+        <text x="150" y="193" class="svg-ann" text-anchor="middle">작고 빠른 로컬</text>
+        <text x="300" y="216" class="svg-ann" text-anchor="middle">대형·프런티어</text>
+        <text x="220" y="30" text-anchor="middle" class="svg-label">품질</text>
+        <text x="40" y="322" text-anchor="start" class="svg-label">속도</text>
+        <text x="400" y="322" text-anchor="end" class="svg-label">가격</text>
+        <text x="220" y="342" text-anchor="middle" class="svg-note">한 축을 올려도 나머지가 따라오지 않는다 — 배치·양자화·하네스가 나머지 두 축을 움직인다</text>
+      </svg>
+      <dl id="aa-serving" class="aa-metrics"><!-- app.js hydrates --></dl>
+    </div>
+    <p class="callout"><strong>LMArena Elo는 백분율이 아니다.</strong> Elo 스타일 상대 레이팅(퍼센트 아님)을 정확도 %와 같은 축에 놓으면 결론이 뒤집힌다 — 단위와 방향부터 확인하라 (§6 규칙 1).</p>
+  </div>
+
+  <div class="comp-block">
+    <h3>AA Intelligence Index v5.0.2 구성 <span class="badge st-cited">AA 방법론 인용</span></h3>
+    <p class="sec-sub">9개 평가를 4개 범위(각 25%)로 묶은 가중 0–100 지수. 지수는 "AA가 고른 과제의 가중 평균"일 뿐 만능 지능이 아니다.</p>
+    <div id="aa-comp-bar" class="comp-bar" role="img" aria-label="AA Intelligence Index 구성 가중치 가로 막대"><!-- app.js hydrates --></div>
+    <div id="aa-comp-legend" class="comp-legend"><!-- app.js hydrates --></div>
+  </div>
+</section>

@@ -1,0 +1,150 @@
+<section id="calculator" class="sec">
+  <div class="sec-head">
+    <h2><span class="sec-no">§5</span> 메모리 &amp; 속도 계산기</h2>
+    <p class="sec-sub"> §3·§4 산식을 합치는 지점 — weight + KV 캐시 + 오버헤드 vs 가용 RAM, 그리고 대역폭이 정하는 디코드 상한. 모든 프리셋은 항상 숫자를 낸다 — KV 공식이 다르면 그 사유를 함께 표시한다.</p>
+  </div>
+
+  <div class="calc">
+    <form id="calc-form" class="calc-controls" autocomplete="off">
+      <fieldset>
+        <legend>모델</legend>
+        <label class="fld" for="c-model">프리셋
+          <select id="c-model"></select>
+        </label>
+        <p id="c-model-meta" class="kv-meta" aria-live="polite">—</p>
+        <div class="chips-row" id="c-quant-chips" role="group" aria-label="GGUF 사전 양자화"></div>
+        <div class="grid2">
+          <label class="fld" for="c-bits">bits/weight
+            <select id="c-bits"></select>
+          </label>
+          <label class="fld" for="c-ctx">컨텍스트 토큰
+            <input type="range" id="c-ctx" min="0" max="1000" step="1" value="300">
+            <output id="c-ctx-label" class="mono" for="c-ctx">8K</output>
+          </label>
+          <label class="fld" for="c-batch">배치
+            <input type="number" id="c-batch" min="1" max="64" step="1" value="1">
+          </label>
+          <label class="fld" for="c-kvbytes">KV 원소 크기
+            <select id="c-kvbytes"></select>
+          </label>
+          <label class="fld" for="c-overhead">오버헤드 (GB)
+            <input type="number" id="c-overhead" min="0" max="64" step="0.5" value="0.5">
+          </label>
+        </div>
+        <label class="ngram-row" id="c-ngram-row" hidden>
+          <input type="checkbox" id="c-ngram-stream" checked>
+          <span class="ngram-wrap">N-gram · 조건부 메모리 테이블 — SSD 스트리밍
+            <span class="ngram-note dim" id="c-ngram-note"></span>
+          </span>
+        </label>
+        <details class="manual">
+          <summary>직접 입력 모델 (커스텀 프리셋)</summary>
+          <div class="grid2">
+            <label class="fld" for="c-totalb">총 파라미터 (B)
+              <input type="number" id="c-totalb" min="0.1" max="10000" step="0.1" value="8">
+            </label>
+            <label class="fld" for="c-activeb">활성 파라미터 (B, dense는 비움)
+              <input type="number" id="c-activeb" min="0.1" max="10000" step="0.1" placeholder="예: 3.3">
+            </label>
+            <label class="fld" for="c-kvtype">KV 어텐션 유형
+              <select id="c-kvtype">
+                <option value="none">KV 미계산 (weight-only)</option>
+                <option value="gqa">GQA — 2·L·H·D·s·T</option>
+                <option value="mla">MLA — L·(r+D_r)·s·T</option>
+                <option value="swa">SWA — 창 포화</option>
+                <option value="flat">flat — B/token 고정</option>
+              </select>
+            </label>
+            <span></span>
+            <span id="c-kvfields" class="kv-fields"><!-- per-type dimension inputs --></span>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>하드웨어</legend>
+        <label class="fld" for="c-hw">프리셋
+          <select id="c-hw"></select>
+        </label>
+        <p id="c-hw-note" class="kv-meta">—</p>
+        <div class="grid2">
+          <label class="fld" for="c-ram">가용 RAM (GB)
+            <input type="number" id="c-ram" min="1" max="8192" step="1">
+          </label>
+          <label class="fld" for="c-bw">대역폭 (GB/s)
+            <span class="bw-line"><input type="number" id="c-bw" min="1" max="100000" step="1"><span id="c-bw-warn" class="bw-warn" hidden tabindex="0" role="note" aria-label="대역폭 수치 주의">⚠<span class="tip" id="c-bw-tip"></span></span></span>
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="calc-out" aria-live="polite">
+      <div id="c-errors" class="calc-errors" hidden></div>
+
+      <div id="c-verdict-row" class="verdict-row">
+        <span id="c-verdict" class="badge verdict fits">—</span>
+        <span id="c-margin" class="mono">—</span>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-track" role="img" aria-label="하드웨어 대비 사용량" id="c-gauge-track">
+          <div class="gauge-fill" id="c-gauge"></div>
+          <div class="gauge-100" aria-hidden="true"></div>
+        </div>
+        <p class="gauge-label"><span id="c-gauge-used" class="mono">—</span> / <span id="c-gauge-ram" class="mono">—</span></p>
+      </div>
+
+      <table class="tbl out-tbl" aria-label="메모리 구성">
+        <thead><tr><th scope="col">구성</th><th scope="col" class="num">GB</th><th scope="col" class="num">GiB</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">가중치</th><td class="num mono" id="c-weight-gb">—</td><td class="num mono" id="c-weight-gib">—</td></tr>
+          <tr id="c-res-row" hidden><th scope="row">상주 가중치</th><td class="num mono" id="c-res-gb">—</td><td class="num mono" id="c-res-gib">—</td></tr>
+          <tr id="c-stream-row" class="row-stream" hidden><th scope="row">스트리밍 (SSD)</th><td class="num mono" id="c-stream-gb">—</td><td class="num mono" id="c-stream-gib">—</td></tr>
+          <tr><th scope="row">KV 캐시</th><td class="num mono" id="c-kv-gb">—</td><td class="num mono" id="c-kv-gib">—</td></tr>
+          <tr><th scope="row">오버헤드·기타</th><td class="num mono" id="c-oh-gb">—</td><td class="num mono" id="c-oh-gib">—</td></tr>
+          <tr class="sum"><th scope="row">합계</th><td class="num mono" id="c-total-gb">—</td><td class="num mono" id="c-total-gib">—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="stack-wrap">
+        <div class="stack" id="c-stack" role="img" aria-label="합계 대비 구성 비율">
+          <span class="seg seg-w" id="c-seg-w"></span><span class="seg seg-k" id="c-seg-k"></span><span class="seg seg-o" id="c-seg-o"></span>
+        </div>
+        <p class="stack-key"><span class="sw sw-w"></span>가중치 <span class="mono" id="c-share-w">—</span>&nbsp; <span class="sw sw-k"></span>KV <span class="mono" id="c-share-k">—</span>&nbsp; <span class="sw sw-o"></span>오버헤드 <span class="mono" id="c-share-o">—</span></p>
+      </div>
+
+      <details id="c-formula-panel" class="formula-panel">
+        <summary>산식 보기</summary>
+        <div id="c-formula-parts"></div>
+      </details>
+
+      <div class="kv-detail">
+        <p class="kd-line"><span class="kd-label">KV 토큰당</span>
+          <span id="c-kvtok" class="mono num-strong">—</span>
+          <span id="c-kv-est" class="badge st-approx" hidden>추정</span>
+        </p>
+        <p class="formula mono" id="c-kv-formula">—</p>
+      </div>
+
+      <div class="speed-block">
+        <p class="kd-label">디코드 속도 (단일 스트림, 상한 근사)</p>
+        <p class="speed-ceil"><span id="c-speed" class="mono num-strong">—</span> <span class="unit">tok/s 상한</span></p>
+        <div class="speed-bar" aria-hidden="true"><span id="c-speed-band"></span></div>
+        <p class="speed-typ">통상 상한의 55–80%: <span id="c-speed-typ" class="mono">—</span> tok/s</p>
+        <p id="c-speed-moe" class="note" hidden></p>
+      </div>
+
+      <div class="ladder-block">
+        <p class="kd-label">GGUF 사다리 — <span id="c-ladder-model">—</span></p>
+        <div class="table-wrap">
+          <table class="tbl ladder" aria-label="양자화 사다리 근사">
+            <thead><tr><th scope="col">양자화</th><th scope="col">명목</th><th scope="col" class="num">파일 (GB)</th><th scope="col" class="num">(GiB)</th><th scope="col">ppl 변화</th></tr></thead>
+            <tbody id="c-ladder-body"></tbody>
+          </table>
+        </div>
+        <p class="fnote">사다리 수치는 Llama-3.1-8B <strong>실측 effective bpw</strong>를 선택 모델 파라미터에 스케일링한 근사다 — 파일마다 실측과 수% 차이 날 수 있다. MoE는 일부 테이블이 양자화 제외되어 실제 파일이 더 클 수 있다 (예: Gemma 4 26B — Q4_K_M ~16.1GB 실측).</p>
+      </div>
+
+      <ul id="c-warnings" class="warn-list"></ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+<main>
+<section id="model-map" class="sec">
+  <div class="sec-head">
+    <h2><span class="sec-no">§1</span> 오픈웨이트 지도</h2>
+    <p class="sec-sub">다운로드 가능한 주요 오픈웨이트 체크포인트. 파라미터는 총량|활성 — MoE는 활성이 실제 매 스텝 읽히는 양이다. tier: <span class="badge tier-A">A 소비자</span> <span class="badge tier-B">B 워크스테이션</span> <span class="badge tier-C">C 서버</span></p>
+  </div>
+  <div class="table-wrap">
+    <table id="model-table" class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">모델</th>
+          <th scope="col">개발사</th>
+          <th scope="col" class="num">총|활성 (B)</th>
+          <th scope="col">총량 대비 활성</th>
+          <th scope="col" class="num">컨텍스트</th>
+          <th scope="col">라이선스</th>
+          <th scope="col">가늠</th>
+        </tr>
+      </thead>
+      <tbody id="model-tbody"><!-- app.js hydrates --></tbody>
+    </table>
+  </div>
+  <p class="fnote"> 활성 파라미터 바는 총량 대비 비율을 15% 하한으로 보이는 근사 비교다. 총량에는 MoE 전문가와 임베딩 테이블이 모두 포함되고, 양자화·서빙 스택에 따라 실제 배치 가능 여부가 갈린다. 각 행의 세부 치수는 §5 계산기 프리셋과 같은 출처를 쓴다.</p>
+</section>

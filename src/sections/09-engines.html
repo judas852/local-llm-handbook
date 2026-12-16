@@ -1,0 +1,41 @@
+<section id="engines" class="sec">
+  <div class="sec-head">
+    <h2><span class="sec-no">§9</span> 실행 환경</h2>
+    <p class="sec-sub">같은 체크포인트도 엔진과 백엔드에 따라 지원 기능과 속도가 달라진다. 버전은 2026-12 접근 시점 릴리스.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl engines" aria-label="추론 엔진 × 백엔드 매트릭스">
+      <thead>
+        <tr>
+          <th scope="col">엔진</th>
+          <th scope="col">버전</th>
+          <th scope="col">Metal</th>
+          <th scope="col">CUDA</th>
+          <th scope="col">ROCm</th>
+          <th scope="col">Vulkan</th>
+          <th scope="col">비고</th>
+        </tr>
+      </thead>
+      <tbody id="engines-tbody"><!-- app.js hydrates --></tbody>
+    </table>
+  </div>
+  <p class="fnote mono">★★★ 1급 · ★★ 지원 · ◐ 부분 · — 없음 — 백엔드 간 동급 아님</p>
+
+  <div class="sub-block strata-block">
+    <h3>Strata — 로컬 런타임 생태계 <span class="badge st-approx">자가 보고</span></h3>
+    <div id="strata-body"><!-- app.js hydrates --></div>
+  </div>
+
+  <div class="cloud-block">
+    <h3>클라우드 API 가격 스냅 — $/Mtok, 2026-12</h3>
+    <div class="table-wrap">
+      <table class="tbl prices" aria-label="클라우드 가격표">
+        <thead>
+          <tr><th scope="col">모델</th><th scope="col" class="num">입력</th><th scope="col" class="num">캐시읽기</th><th scope="col" class="num">출력</th><th scope="col">조건</th></tr>
+        </thead>
+        <tbody id="cloud-tbody"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+    <p id="cloud-note" class="fnote">—</p>
+  </div>
+</section>

@@ -1,0 +1,62 @@
+<section id="kv-cache" class="sec">
+  <div class="sec-head">
+    <h2><span class="sec-no">§4</span> KV 캐시 — 컨텍스트 세금</h2>
+    <p class="sec-sub">토큰당 바이트, 실측 worked example, 런타임 메커니즘이 바꾸는 것과 안 바꾸는 것. 이어지는 MoE 함정 — "활성 = 메모리"는 성립하지 않는다.</p>
+  </div>
+
+  <p id="kv-why" class="kv-why"><!-- app.js hydrates --></p>
+
+  <div class="table-wrap">
+    <table class="tbl" aria-label="KV 공식 치트시트">
+      <thead>
+        <tr><th scope="col">패턴</th><th scope="col">바이트/토큰 공식</th><th scope="col">설명</th></tr>
+      </thead>
+      <tbody id="kv-cheatsheet"><!-- app.js hydrates --></tbody>
+    </table>
+  </div>
+  <p id="kv-cheatsheet-note" class="fnote">—</p>
+
+  <div class="sub-block">
+    <h3>실측 worked example — config 그대로 대입</h3>
+    <div id="kv-worked" class="kv-grid"><!-- app.js hydrates --></div>
+  </div>
+
+  <div class="sub-block">
+    <h3>런타임 메커니즘 — 무엇이 바뀌고 안 바뀌나</h3>
+    <div class="table-wrap">
+      <table class="tbl" aria-label="KV 런타임 메커니즘 비교">
+        <thead>
+          <tr><th scope="col">메커니즘</th><th scope="col">무엇이 바뀌나</th><th scope="col">안 바뀌나</th></tr>
+        </thead>
+        <tbody id="kv-runtime"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sub-block">
+    <h3>컨텍스트 숫자를 읽을 때</h3>
+    <ul id="kv-context" class="why-list"><!-- app.js hydrates --></ul>
+  </div>
+
+  <div class="sub-block moe-block">
+    <h3>MoE — 계산 ≠ 저장</h3>
+    <ol id="moe-notes" class="moe-notes"><!-- app.js hydrates --></ol>
+    <div class="table-wrap">
+      <table class="tbl" aria-label="MoE 활성 가중치 하한 추정">
+        <thead>
+          <tr><th scope="col">모델</th><th scope="col" class="num">활성</th><th scope="col" class="num">BF16 (2B/가중치)</th><th scope="col" class="num">4bit (0.5B/가중치)</th></tr>
+        </thead>
+        <tbody id="moe-bytes"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+    <p id="moe-bytes-note" class="fnote">—</p>
+    <div class="table-wrap">
+      <table class="tbl" aria-label="MoE 오프로드 지원">
+        <thead>
+          <tr><th scope="col">경로</th><th scope="col">실제</th></tr>
+        </thead>
+        <tbody id="moe-offload"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+  </div>
+</section>
