@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="로컬 LLM과 오픈웨이트: 라이선스·양자화·KV 캐시·메모리/속도 계산기·벤치마크 카탈로그·무검열·에이전트 하네스·프론티어 가격 비교·용어 지도 — 2026-12 검증 데이터">
 <title>로컬 LLM & 오픈웨이트 핸드북</title>
+<link rel="icon" href="data:,">
 <style>
 /* styles.css — 로컬 LLM & 오픈웨이트 핸드북. 다크 기본, [data-theme=light] 토글.
    방향: 엔지니어링 저널. 헤어드라인만, 그라디언트/글래스 없음. 수치는 전부 mono. */
@@ -77,6 +78,7 @@ a { color: var(--link); text-decoration: none; text-underline-offset: 2px; }
 a:hover { text-decoration: underline; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .dim { color: var(--dim); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .num { text-align: right; }
 .num-strong { color: var(--text-strong); font-weight: 600; }
 
@@ -528,7 +530,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .cloud-block { margin-top: 26px; }
 .prices { max-width: 720px; }
 
-/* ── §11 부록 — 용어 지도: 한 줄 흐름 스트립 ── */
+/* ── §12 부록 — 용어 지도: 한 줄 흐름 스트립 ── */
 .flow-strip {
   display: flex; align-items: stretch; flex-wrap: wrap; gap: 6px;
   padding: 16px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px;
@@ -1496,7 +1498,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 <script type="module">
 /**
  * data.js — 페이지 전체 콘텐츠의 단일 진실 공급원.
- * 모든 수치는 2026-12-15 기준 검증된 출처와 함께 기록한다.
+ * 모든 수치는 각 항목에 기록된 접근 날짜 기준으로 검증된 출처와 함께 둔다 (as-of: META).
  *   verified: 직접 원문 확인 (HF 카드/공식 사양/논문)
  *   cited:    why-local-llm 리서치 패스(raw/, 2026-12-15 접근) 인용
  *   approx:   공개 설정 기반 추정 — UI에서 반드시 '추정' 배지와 함께 표시
@@ -1504,7 +1506,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
  */
 
 export const META = {
-  asOf: '2026-12-15',
+  asOf: '2026-12-16',
   title: '로컬 LLM & 오픈웨이트 핸드북',
   tagline: '모델을 내려받고, 내 RAM에 올리고, 얼마에 얼마만큼 도는지 — 한 장으로',
 };
@@ -1577,7 +1579,7 @@ export const MODELS = [
     totalB: 552, activeB: 16, context: 1048576,
     paramNote: '백본 552B + Engram 196B 별도 표기 (합계 아님). 활성: prefill 8B / decode 16B',
     arch: 'CED(20 인코더+20 디코더), CSA2 희소 어텐션, FP4 메인 KV, DSpark 3L 스펙',
-    ngram: { paramsB: 196.6, note: '공식 라인 수 768,022,850 × dim 2048 ≈ 196.6B — 계산기 스트리밍 토글 대상' },
+    ngram: { paramsB: 196.6, inTotal: false, note: '공식 라인 수 768,022,850 × dim 2048 ≈ 196.6B — 백본 552B 와 별도 표기 · 계산기 스트리밍 토글 대상' },
     license: { name: 'MIT', commercial: true, url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', status: 'verified' },
     // 공식 모델 카드가 공개한 수치: 글로벌 KV = 890 B/token (FP4 메인 KV 적용 시). 추정 아님.
     kv: { type: 'flat', kvPerToken: 890, estimated: false, note: '공식 공개 글로벌 KV 풋프린트 890 B/token (FP4 KV, CSA2 적용)' },
@@ -1962,7 +1964,7 @@ export const CLOUD_PRICES = [
   ['Gemini 4 Argon', '—', '—', '—', '2026-12-15 폐기 — 요청이 Carbon 으로 라우팅'],
   ['Grok 4.7', '2', '0.50', '6', '≥200K 프롬프트 전체 2× · Batch -20%'],
 ];
-export const CLOUD_NOTE = '출처: OpenAI developer pricing · Anthropic platform docs · Google AI Studio pricing · xAI docs (2026-12-15 접근). 캐시 읽기는 입력가의 0.05–0.1×. 같은 모델도 프롬프트 길이 임계(Haiku 100K 5×, GPT ≥272K 2×, Grok ≥200K 2×) 에서 값이 두 배가 된다 — "단가"가 아니라 구간함수. 참고: Gemini 3.8 Flash 의 2027-01-01 토큰 가격 인상은 Gemini 4 의 1/12 캐시쓰기 개편과 별개.';
+export const CLOUD_NOTE = '출처: OpenAI developer pricing · Anthropic platform docs · Google AI Studio pricing · xAI docs (2026-12-15 접근). 캐시 읽기는 통상 입력가의 0.05–0.1× — 예외: Fable 0.025×, Grok 0.25×. 같은 모델도 프롬프트 길이 임계(Haiku 100K 5×, GPT ≥272K 2×, Grok ≥200K 2×) 에서 값이 두 배가 된다 — "단가"가 아니라 구간함수. 참고: Gemini 3.8 Flash 의 2027-01-01 토큰 가격 인상은 Gemini 4 의 1/12 캐시쓰기 개편과 별개.';
 
 /* ─────────────────── why-local 핵심 논지 ─────────────────── */
 export const WHY_LOCAL = [
@@ -2129,9 +2131,9 @@ export const QUANT_LADDER = {
     { x: 9.5,  y: 84.00, kld: 0.1935, label: 'UD-IQ2_XXS', anchor: 'start', dy: 14 },
     { x: 11.6, y: 86.80, kld: 0.1312, label: 'UD-IQ2_S',   anchor: 'start', dy: -12 },
     { x: 13.4, y: 88.98, kld: 0.0928, label: 'UD-Q2_K_XL', anchor: 'end',   dy: -12 },
-    { x: 16.4, y: 91.39, kld: 0.0569, label: 'UD-Q3_K_XL', anchor: 'start', dy: 22 },
+    { x: 16.4, y: 91.39, kld: 0.0569, label: 'UD-Q3_K_XL', anchor: 'start', dy: 28 },
     { x: 17.7, y: 91.83, kld: 0.0532, label: 'UD-IQ4_XS',  emph: true, anchor: 'start', dy: -10, kldLbl: { anchor: 'start', dy: -12 } },
-    { x: 21.6, y: 93.20, kld: 0.0375, label: 'UD-Q4_K_XL', emph: true, anchor: 'end',   dy: 20, kldLbl: { anchor: 'end', dy: -30 } },
+    { x: 21.6, y: 93.20, kld: 0.0375, label: 'UD-Q4_K_XL', emph: true, anchor: 'end',   dy: 34, kldLbl: { anchor: 'end', dy: -30 } },
     { x: 26.6, y: 94.52, kld: 0.0247, label: 'UD-Q6_K_XL', anchor: 'start', dy: -10 },
     { x: 34.6, y: 95.49, kld: 0.0171, label: 'UD-Q8_K_XL', anchor: 'end',   dy: -10, kldLbl: { anchor: 'end', dy: 16 } },
   ],
@@ -2215,7 +2217,7 @@ export const MOE_OFFLOAD = [
   ['MLX', '미확인', '—', '통합 메모리에 전부 "올라간다" ≠ 전문가 캐시 정책이 구현됐다 — 문서 없이 지원 단정 금지'],
   ['Apple Silicon', '특수', '오프로드 자체가 필요 없는 통합 메모리', '소형 활성 MoE 가 4bit·짧은 컨텍스트에서 ~100 tok/s 급 (oMLX: M4 Max 36GB · 108.4 TG) — 단 총량 30.5B 는 그대로 남는다'],
 ];
-export const MOE_OFFLOAD_NOTE = 'Implemented 2 · 함정 2 · 특수 1 — "X 가 MoE 오프로드 지원하나?" 는 경로와 실증으로만 확인한다. 첫 관문은 언제나 ① 총량 판정, 오프로드 ③ 은 그다음.';
+export const MOE_OFFLOAD_NOTE = 'Implemented 2 · 함정 1 · 미확인 1 · 특수 1 — "X 가 MoE 오프로드 지원하나?" 는 경로와 실증으로만 확인한다. 첫 관문은 언제나 ① 총량 판정, 오프로드 ③ 은 그다음.';
 
 /* ─────────────────── 엔진 × 백엔드 매트릭스 (raw/10 · 2026-12-15 고정) ─────────────────── */
 /* ★★★ 1 급 · ★★ 지원 · ◐ 부분 · — 없음. "버전 = 접근 시점 릴리스" */
@@ -2284,7 +2286,7 @@ export const INKLING_LOOP = {
 export const INKLING_ARCH = [  ['루프 · 계산', '24 저장 레이어 중 **6–17 (12 레이어) ×3 고정 패스** = 토큰당 48 레이어 패스 적용. 패스 수는 적응형이 아니다 (가변-루프 연구용 체크포인트가 별도 문서화).', 'verified'],
   ['루프 · 저장', '패스를 몇 번 돌아도 가중치 바이트는 그대로 — 루프는 계산 깊이를 더한다 (§4 "계산 ≠ 저장"과 같은 구도). 단 읽기량은 별개: 단일 패스 3.4B → **1.70 GB/token @Q4**, 루프 포함 5.4B → **2.70 GB/token** — 디코드 상한은 읽기량이 정한다.', 'approx'],
   ['라우팅', '활성 전문가 8 / 128. Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입됐다.', 'verified'],
-  ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K 에서 ≈**8.3 KiB/token**, 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
+  ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K·FP8 KV 에서 ≈**8.3 KiB/token** (BF16 은 2배 16.6 KiB), 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
   ['양자화 경로', '공식 NVFP4+MXFP8 혼합 약 20GB · ggml-org GGUF · mlx-community oQ4e-mtp (MTP 드래프트 가중치 포함). 공식 권장 32GB+ 통합메모리/VRAM — Apple Silicon·DGX Spark 급.', 'verified'],
 ];
 
@@ -2383,9 +2385,9 @@ export const HERETIC_CASE = {
   status: 'verified',
 };
 
-/* ─────────────────── §11 부록 — 용어 지도 ─────────────────── */
+/* ─────────────────── §12 부록 — 용어 지도 ─────────────────── */
 export const GLOSSARY = {
-  intro: '§1~§10은 모두 이 단어로 말한다. 개념 설명은 여기, 계산과 수치는 각 섹션에 있다. 순서는 헷갈리는 지점 그대로 — 입력이 출력으로 변하는 한 줄, 비교표 넷, 함정 둘.',
+  intro: '§1~§11은 모두 이 단어로 말한다. 개념 설명은 여기, 계산과 수치는 각 섹션에 있다. 순서는 헷갈리는 지점 그대로 — 입력이 출력으로 변하는 한 줄, 비교표 넷, 함정 둘.',
   flow: [
     ['프롬프트', '사람이 쓴 입력'],
     ['토크나이저', '조각 → ID'],
@@ -2481,9 +2483,9 @@ export const GLOSSARY = {
 export const COMPARE_INTRO = '§6 은 벤치를 읽는 법이었고 §5·§9 는 로컬의 원가 계산이었다. 이 장은 두 세계를 한 좌표에 놓는다 — x = 호스티드 API 입력가($/Mtok, log), y = Artificial Analysis Intelligence Index v5.0.2 (2026-12-16). 오픈웨이트 10종은 이 핸드북 지도의 상위권 대표, 프론티어는 계보별 flagship 셋에 등급·세대 인접점 둘(Claude Opus 5.5, GPT-6.2 Sol)을 더한 다섯 — 계보 안에서의 가격-품질 기울기도 함께 본다. 같은 점(self-host)을 사느냐 다른 점(API 종속)을 사느냐의 문제에서, 먼저 가격표부터 맞대본다.';
 export const COMPARE_POINTS = [
   { label: 'Claude Fable 5.2', side: 'fr', x: 8, y: 65, eff: 'Max', anchor: 'end', dy: -10, emph: true },
-  { label: 'GPT-6.3 Astra', side: 'fr', x: 8, y: 64, eff: 'Max', anchor: 'end', dy: 30, emph: true },
-  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: -2 },
-  { label: 'Claude Opus 5.5', side: 'fr', x: 4, y: 59, eff: 'Max', anchor: 'end', dy: 28 },
+  { label: 'GPT-6.3 Astra', side: 'fr', x: 8, y: 64, eff: 'Max', anchor: 'end', dy: 54, emph: true },
+  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'end', dy: -5 },
+  { label: 'Claude Opus 5.5', side: 'fr', x: 4, y: 59, eff: 'Max', anchor: 'end', dy: 38 },
   { label: 'GPT-6.2 Sol', side: 'fr', x: 2, y: 57, eff: 'Max', anchor: 'end', dy: 0 },
   { label: 'Kimi K3.1 Pro', side: 'op', x: 2.00, y: 47, eff: 'max', anchor: 'start', dy: -8, emph: true },
   { label: 'DeepSeek V4.1 Flash', side: 'op', x: 0.15, y: 41, eff: 'off-peak', anchor: 'start', dy: 0, emph: true },
@@ -2500,9 +2502,9 @@ export const COMPARE_POINTS = [
 export const COMPARE_ROWS = [
   ['Claude Fable 5.2', 'fr', '비공개', '1M', '65', 'Max', ['8', '0.20', '40'], 'Fast 모드 16/80 · 캐시 읽기 0.025×', 'https://docs.anthropic.com/en/docs/about-claude/pricing', 'cited'],
   ['GPT-6.3 Astra', 'fr', '비공개', '≥272K 구간', '64', 'Max', ['8', '0.40', '40'], '≥272K 입력 요청 전체 2× (출력 1.5×)', 'https://platform.openai.com/docs/pricing', 'cited'],
-  ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '2027-01-01 토큰가 인상 예정 (§10 각주)', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
+  ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '1/12 캐시쓰기 개편 계보 (§11 아래 스냅) — Gemini 3.8 Flash 의 2027-01-01 인상과는 별개', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
   ['Claude Opus 5.5', 'fr', '비공개', '1M', '59', 'Max', ['4', '0.20', '20'], 'Fast 모드 8/40 · 캐시읽기 5% 베이스', 'https://platform.claude.com/docs/en/models/opus-5-5/overview', 'cited'],
-  ['GPT-6.2 Sol', 'fr', '비공개', '≥272K 구간', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§10 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
+  ['GPT-6.2 Sol', 'fr', '비공개', '≥272K 구간', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§11 가격 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
   ['Kimi K3.1 Pro', 'op', '2.8T / 104B', '1M', '47', 'max 기본', ['2.00', '0.20', '10.00'], '캐시 쓰기 별도 $2/M(5분)·$4/M(1시간) · batch 60%', 'https://platform.kimi.ai/docs/pricing/chat', 'cited'],
   ['DeepSeek V4.1 Flash 1214', 'op', '552B+196B / 8·16B', '1M', '41', 'Max', ['0.15', '0.003', '0.60'], 'off-peak 기준 — 평일 01–04·06–10시(UTC) 피크 2× (0.30/0.006/1.20)', 'https://api-docs.deepseek.com/quick_start/pricing/', 'cited'],
   ['Amazon Ergo', 'op', '1.1T / 55B', '1M', '38', '—', ['1.00', '0.03', '3.00'], 'Bedrock 글로벌 CRIS 온디맨드 · US 리전 +10% · 캐시 쓰기 $1.25/M', 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html', 'cited'],
@@ -2672,18 +2674,27 @@ export function memoryEstimate(input) {
 
   const weightBytes = P * GB * (bits / 8);
 
-  // n-gram 테이블: totalParamsB 에 포함된 참조형 파라미터. streamed 시 resident 에서 제외.
+  // n-gram 테이블: 참조형 파라미터. 기본(inTotal 생략)은 totalParamsB 에 포함된 것으로 본다
+  // (Qwen 계보). inTotal:false 는 백본과 별도 표기된 테이블 (DeepSeek Engram) —
+  // streamed 시 그 자체로 디스크에 있으므로 resident 에서 뺄 것이 없고,
+  // 미스트리밍 시에만 RAM 요구량으로 더해진다.
   const ng = input.ngram ?? null;
+  const external = ng != null && ng.inTotal === false;
   const ngWarnings = [];
-  let streamTableBytes = 0;
-  if (ng && ng.streamed) {
-    if (ok(ng.paramsB)) {
-      const tb = ng.paramsB * GB * (((ng.bits ?? bits) > 0 ? ng.bits ?? bits : bits) / 8);
-      if (tb <= weightBytes) streamTableBytes = tb;
+  let streamTableBytes = 0; // resident 에서 차감 (총량 내 테이블)
+  let extraTableBytes = 0;  // 합계에 가산 (총량 밖 테이블, 미스트리밍)
+  let streamedViewBytes = 0; // UI '스트리밍 (SSD)' 행에 보여주는 크기
+  if (ng && ok(ng.paramsB)) {
+    const tb = ng.paramsB * GB * (((ng.bits ?? bits) > 0 ? ng.bits ?? bits : bits) / 8);
+    if (ng.streamed) {
+      if (external) streamedViewBytes = tb;
+      else if (tb <= weightBytes) { streamTableBytes = tb; streamedViewBytes = tb; }
       else ngWarnings.push(`n-gram 테이블(${bytesToGB(tb).toFixed(1)} GB)이 총 가중치보다 큽니다 — 스트리밍 없이 처리`);
-    } else {
-      ngWarnings.push('이 모델의 n-gram 테이블 크기가 검증되지 않아 스트리밍 차감을 건너뜁니다');
+    } else if (external) {
+      extraTableBytes = tb;
     }
+  } else if (ng && ng.streamed) {
+    ngWarnings.push('이 모델의 n-gram 테이블 크기가 검증되지 않아 스트리밍 차감을 건너뜁니다');
   }
   const residentWeightBytes = weightBytes - streamTableBytes;
 
@@ -2691,7 +2702,7 @@ export function memoryEstimate(input) {
   const warnings = [...kv.issues, ...ngWarnings];
 
   const kvGB = kv.bytes === null ? null : bytesToGB(kv.bytes);
-  const totalBytes = residentWeightBytes + (kv.bytes ?? 0) + overheadGB * GB;
+  const totalBytes = residentWeightBytes + extraTableBytes + (kv.bytes ?? 0) + overheadGB * GB;
   const totalGB = bytesToGB(totalBytes);
 
   let verdict = null;
@@ -2704,15 +2715,20 @@ export function memoryEstimate(input) {
   const formulaParts = [
     { label: '총 가중치', text: `${P}B × ${bits}bit ÷ 8 = ${bytesToGB(weightBytes).toFixed(2)} GB` },
   ];
-  if (streamTableBytes > 0) {
+  if (streamedViewBytes > 0) {
     formulaParts.push({
       label: '스트리밍 (SSD)',
-      text: `${ng.paramsB}B × ${(ng.bits ?? bits)}bit ÷ 8 = ${bytesToGB(streamTableBytes).toFixed(2)} GB 는 디스크 유지`,
+      text: `${ng.paramsB}B × ${(ng.bits ?? bits)}bit ÷ 8 = ${bytesToGB(streamTableBytes || streamedViewBytes).toFixed(2)} GB 는 디스크 유지${external ? ' — 백본과 별도 표기, 합계 불변' : ''}`,
+    });
+  } else if (extraTableBytes > 0) {
+    formulaParts.push({
+      label: '테이블 (RAM)',
+      text: `${ng.paramsB}B × ${(ng.bits ?? bits)}bit ÷ 8 = ${bytesToGB(extraTableBytes).toFixed(2)} GB — 백본과 별도 표기, 미스트리밍이라 RAM 상주로 합산`,
     });
   }
   formulaParts.push({
     label: '상주 가중치',
-    text: `${bytesToGB(weightBytes).toFixed(2)}${streamTableBytes > 0 ? ` − ${bytesToGB(streamTableBytes).toFixed(2)}` : ''} = ${bytesToGB(residentWeightBytes).toFixed(2)} GB`,
+    text: `${bytesToGB(weightBytes).toFixed(2)}${streamTableBytes > 0 ? ` − ${bytesToGB(streamTableBytes).toFixed(2)}` : ''}${extraTableBytes > 0 ? ` + ${bytesToGB(extraTableBytes).toFixed(2)}` : ''} = ${bytesToGB(residentWeightBytes + extraTableBytes).toFixed(2)} GB`,
   });
   if (kv.formula) formulaParts.push({ label: 'KV 캐시', text: `${bytesToGB(kv.bytes).toFixed(2)} GB — ${kv.formula}` });
   formulaParts.push({ label: '런타임 오버헤드', text: `${overheadGB} GB` });
@@ -2722,7 +2738,8 @@ export function memoryEstimate(input) {
     weightGB: bytesToGB(weightBytes),
     weightGiB: bytesToGiB(weightBytes),
     residentWeightGB: bytesToGB(residentWeightBytes),
-    streamedTableGB: streamTableBytes > 0 ? bytesToGB(streamTableBytes) : null,
+    streamedTableGB: streamedViewBytes > 0 ? bytesToGB(streamTableBytes || streamedViewBytes) : null,
+    tableExternal: external && (streamedViewBytes > 0 || extraTableBytes > 0),
     formulaParts,
     kvGB,
     kvGiB: kv.bytes === null ? null : bytesToGiB(kv.bytes),
@@ -2732,7 +2749,7 @@ export function memoryEstimate(input) {
     totalGB,
     totalGiB: bytesToGiB(totalBytes),
     shares: {
-      weight: residentWeightBytes / totalBytes,
+      weight: (residentWeightBytes + extraTableBytes) / totalBytes,
       kv: kv.bytes === null ? null : kv.bytes / totalBytes,
       overhead: (overheadGB * GB) / totalBytes,
     },
@@ -2767,10 +2784,11 @@ export function speedCeiling(input) {
   let bytesPerStep = baseStep;
   let boundBy = 'ram';
   if (streaming) {
-    // 테이블 조회는 토큰당 소량의 랜덤 읽기. 기본값: 조회 4 KiB/토큰 @ NVMe 5 GB/s (Gen4 실효).
+    // 총량 내 테이블은 활성 읽기의 일부로 조회가 대체하지만 (baseStep − readBpt),
+    // 백본 별도 테이블 (Engram) 은 조회가 활성 읽기에 얹히는 별도 경로다.
     const readBpt = ok(ng.readBytesPerToken) ? ng.readBytesPerToken : 4096;
     const nvme = ok(ng.nvmeGBps) ? ng.nvmeGBps : 5;
-    bytesPerStep = Math.max(baseStep - readBpt, 1);
+    bytesPerStep = ng.inTotal === false ? baseStep : Math.max(baseStep - readBpt, 1);
     const gpuCeil = (bw * GB) / bytesPerStep;
     const ssdCeil = (nvme * GB) / readBpt;
     streaming.readBytesPerToken = readBpt;
@@ -3167,10 +3185,14 @@ function setRows(res) {
   $('c-res-row').hidden = !streamOn;
   $('c-stream-row').hidden = !streamOn;
   if (streamOn) {
+    const ext = res.tableExternal === true;
     $('c-res-gb').textContent = fmtGB(res.residentWeightGB);
     $('c-res-gib').textContent = fmtGB((res.residentWeightGB * GB) / GIB);
-    $('c-stream-gb').textContent = `−${fmtGB(res.streamedTableGB)}`;
-    $('c-stream-gib').textContent = `−${fmtGB((res.streamedTableGB * GB) / GIB)}`;
+    const sp = $('c-stream-gb'), sp2 = $('c-stream-gib');
+    const minus = (fn) => ext ? fn : `−${fn}`;
+    sp.textContent = minus(fmtGB(res.streamedTableGB));
+    sp2.textContent = minus(fmtGB((res.streamedTableGB * GB) / GIB));
+    $('c-stream-row').querySelector('th').textContent = ext ? '테이블 (SSD · 백본 별도)' : '스트리밍 (SSD)';
   }
   $('c-kv-gb').textContent = res.kvGB == null ? '미계산' : fmtGB(res.kvGB);
   $('c-kv-gib').textContent = res.kvGB == null ? '미계산' : fmtGB(res.kvGiB);
@@ -3229,7 +3251,7 @@ function setSpeed(m, bits, kvBytes, ctx, ngram) {
     return;
   }
   out.textContent = fmtSpeed(sp.ceilingTokS);
-  const pos = (x) => Math.min(Math.max((Math.log10(Math.max(x, 0.1)) - 1) / 4, 0), 1);
+  const pos = (x) => Math.min(Math.max((Math.log10(Math.max(x, 0.1)) - 1) / 3, 0), 1);
   band.style.left = `${pos(sp.typicalLow) * 100}%`;
   band.style.width = `${Math.max((pos(sp.typicalHigh) - pos(sp.typicalLow)) * 100, 1.5)}%`;
   typ.textContent = `${fmtSpeed(sp.typicalLow)}–${fmtSpeed(sp.typicalHigh)}`;
@@ -3306,7 +3328,7 @@ function recompute() {
   if (!Number.isFinite(batch) || batch <= 0) problems.push('배치가 유효하지 않다 — 1 이상의 정수를 채워라.');
   const err = $('c-errors');
   const usable = problems.length === 0;
-  const ngram = m.ngram ? { paramsB: m.ngram.paramsB, streamed: $('c-ngram-stream').checked } : undefined;
+  const ngram = m.ngram ? { ...m.ngram, streamed: $('c-ngram-stream').checked } : undefined;
 
   syncCtxLabel();
   setLadder(m);
@@ -3414,7 +3436,7 @@ function recompute() {
     const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
     const svg = mk('svg', {
       viewBox: `0 0 ${W} ${H}`, class: 'ladder-svg', role: 'img',
-      'aria-label': '양자화 사다리 산점도 — Qwen4-35B-A3B의 MoE 상주 가중치 대 BF16 top-1 일치율. UD-IQ1_S 에서 80.1% 로 급락했다가 크론과 함께 상승, UD-Q8_K_XL 95.5%.',
+      'aria-label': '양자화 사다리 산점도 — Qwen4-35B-A3B의 MoE 상주 가중치 대 BF16 top-1 일치율. UD-IQ1_S 에서 80.1% 로 급락했다가 상주 용량이 늘며 회복, UD-Q8_K_XL 95.5%.',
     });
 
     for (let p = 80; p <= 100; p += 5) {
@@ -3456,12 +3478,13 @@ function recompute() {
       lbl.textContent = p.label; svg.appendChild(lbl);
     });
 
-    const lx = M.l + 8;
+    /* 범례는 상단 중앙 빈 공간 — 좌하단은 UD-IQ1_S 라벨·눈금과, 우상단은 BF16 기준선 라벨(py=45)과 겹친다 */
+    const lx = 255;
     const legend = [
-      ['dot', 'UD v3.1 양자화'], ['line', 'BF16 = 100%'],
+      ['line', 'BF16 = 100%'], ['dot', 'UD v3.1 양자화'],
     ];
     legend.forEach(([kind, text], i) => {
-      const ly = H - M.b - 26 + i * 17;
+      const ly = M.t + 14 + i * 17;
       if (kind === 'line') svg.appendChild(mk('line', { x1: lx, x2: lx + 18, y1: ly, y2: ly, class: 'ladder-base' }));
       else svg.appendChild(mk('circle', { cx: lx + 9, cy: ly, r: 4.5, class: 'ladder-dot' }));
       const t = mk('text', { x: lx + 26, y: ly + 3.5, class: 'ladder-legend' });
@@ -4064,7 +4087,7 @@ const METHOD_FORMULAS = {
     `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 각 단계마다 대역폭이 좁아진다">
      ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관철')}
      ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 상한 ~1.2M tok/s 로 병목 아님')}
-      ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 최저 실험(32GB DRAM)은 가용 ~24GB로 qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
+       ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 — 매 스텝 활성분만 스트리밍 · 32GB DRAM(가용 ~24)은 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
      ${farrow(96, 58, 'PCIe 스트리밍: 활성 3GB/token (Q4)')}
      ${fbox(4, 'GPU VRAM · 12–32GB', 'KV 캐시 + 핫 전문가 + 활성화 — 디코드는 여기서 읽은 속도만큼만 빠르다', '936–1,792 GB/s (3090–5090)')}
      </svg>`;
@@ -4117,7 +4140,7 @@ const METHOD_FORMULAS = {
     const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
     const svg = mk('svg', {
       viewBox: `0 0 ${W} ${H}`, class: 'cmp-svg', role: 'img',
-      'aria-label': '품질-가격 산점도 — x축 호스티드 입력가 로그스케일, y축 AA Intelligence Index. 닫힌 프론티어 3종은 우상(높은 품질·높은 가격), 오픈웨이트 10종은 가격 열 배 아래에 index 20~47 로 분포한다.',
+      'aria-label': '품질-가격 산점도 — x축 호스티드 입력가 로그스케일, y축 AA Intelligence Index. 닫힌 프론티어 5종은 우상(높은 품질·높은 가격), 오픈웨이트 10종은 가격 열 배 아래에 index 20~47 로 분포한다.',
     });
 
     for (const gx of [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]) {
@@ -4219,7 +4242,7 @@ const METHOD_FORMULAS = {
     ab.appendChild(el('li', 'why-item', `<strong>${esc(title)}</strong> — ${rich(body)}`)));
 })();
 
-/* ══ §11 부록 — 용어 지도 ══ */
+/* ══ §12 부록 — 용어 지도 ══ */
 (function glossary() {
   $('gloss-intro').innerHTML = rich(GLOSSARY.intro);
 
