@@ -670,6 +670,17 @@ export const ENGINE_BACKENDS = [
   ['HF Transformers', 'v5.27.1', '◐ (MPS ≠ CUDA FA)', '★★★', '◐', '—', 'CPU 지원 최광범 — 실험용이지 프로덕션 서빙 엔진은 아니다'],
 ];
 
+/* 매트릭스 4열의 정체 — 백엔드 4계보. 서술 내용은 raw/10·raw/09 검증 범위 안에서만. */
+export const BACKEND_NOTES = {
+  lead: '매트릭스의 Metal/CUDA/ROCm/Vulkan 열은 엔진이 위에서 도는 GPU API 다. 행의 ★ 등급은 "그 백엔드 지원이 1급"이라는 뜻이지, 열 사이 속도가 같다는 뜻이 아니다 — 기능(슬라이딩 캐시·MLA·KV 양자화)은 백엔드별로 검증 상태가 따로 논다.',
+  cards: [
+    ['Metal', 'Apple · 독점 API', 'macOS/iOS 의 GPU 컴퓨트 경로. 이 페이지 하드웨어 서사의 1 급 시민 — M5 Max 에서 MLX·llama.cpp 양쪽이 1 급 지원이고, M5 Neural Accelerator 커널(nax) 은 macOS 26.2+ 에서 돈다. 단 MLX 의 기기는 CPU/GPU 뿐 — "MLX 가 Neural Engine 을 쓴다"는 인용 금지.'],
+    ['CUDA', 'NVIDIA · 독점', '사실상의 생태계 축. 신규 기능(KV 양자화 타일 커널, 추측 디코딩, MoE 커널) 이 가장 먼저 여기 뜨고 문서의 기능표가 그대로 적용되는 쪽도 여기다 — vLLM·SGLang·TRT-LLM 은 CUDA 중심이고 Metal 이 아예 없는 엔진도 있다.'],
+    ['ROCm', 'AMD · 오픈 스택', 'Linux 가 1 선 — 일부 카드는 Windows 지원이 "forthcoming" 단계로 문서에 남아 있다. 같은 급 하드웨어라도 CUDA 와 지원 범위가 다른 것이 정상 — 매트릭스의 ★ 격차를 엔진 탓으로 환원하지 말 것.'],
+    ['Vulkan', 'Khronos · 크로스 벤더', '그래픽 드라이버 위로 AMD/NVIDIA/Intel 을 두루 두는 길 — 커버리지는 넓지만 커널 품질은 빌드·벤더마다 달라 벤치 편차가 크다. "되기만 하는 경로"와 "1 급 경로"를 엔진 카드로 구분해 확인할 것.'],
+  ],
+};
+
 export const APPLE_BENCH = [
   ['M5 Max · 재현 벤치', 'Qwen3-8B / 30B-A3B — MLX-LM 디코딩 **1.9–11.5% 앞섬**, prefill 은 512 토큰 이상에서 MLX 우세, 128 토큰 prefill 은 llama.cpp +6%. 단 MLX 4bit ≠ GGUF Q4_K_M 이진 동일 (GGUF 가 8–9% 큼) — 풀스택 비교로 읽을 것.'],
   ['M5 Max · 131K 컨텍스트', 'Qwen3.6 131,072 토큰 prefill: MLX 52.5s vs llama.cpp 113.8s · 디코딩 85.1 vs 59.5 tok/s — 단일 워크로드'],

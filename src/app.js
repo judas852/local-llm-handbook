@@ -948,6 +948,14 @@ const METHOD_FORMULAS = {
     tb.appendChild(tr);
   });
 
+  const bn = $('backend-notes');
+  const BN = BACKEND_NOTES;
+  bn.innerHTML =
+    `<p class="strata-line">${rich(BN.lead)}</p>
+     <div class="spec-grid">${BN.cards.map(([name, family, body]) =>
+       `<article class="spec-card"><h3>${esc(name)} <span class="dim card-family">· ${esc(family)}</span></h3><p>${rich(body)}</p></article>`).join('')}
+     </div>`;
+
   const sb = $('strata-body');
   const S = STRATA;
   sb.innerHTML =
