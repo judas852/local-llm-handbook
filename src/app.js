@@ -404,7 +404,7 @@ function setSpeed(m, bits, kvBytes, ctx, ngram) {
     return;
   }
   out.textContent = fmtSpeed(sp.ceilingTokS);
-  const pos = (x) => Math.min(Math.max((Math.log10(Math.max(x, 0.1)) - 1) / 4, 0), 1);
+  const pos = (x) => Math.min(Math.max((Math.log10(Math.max(x, 0.1)) - 1) / 3, 0), 1);
   band.style.left = `${pos(sp.typicalLow) * 100}%`;
   band.style.width = `${Math.max((pos(sp.typicalHigh) - pos(sp.typicalLow)) * 100, 1.5)}%`;
   typ.textContent = `${fmtSpeed(sp.typicalLow)}–${fmtSpeed(sp.typicalHigh)}`;
@@ -631,12 +631,13 @@ function recompute() {
       lbl.textContent = p.label; svg.appendChild(lbl);
     });
 
-    const lx = M.l + 8;
+    /* 범례는 상단 중앙 빈 공간 — 좌하단은 UD-IQ1_S 라벨·눈금과, 우상단은 BF16 기준선 라벨(py=45)과 겹친다 */
+    const lx = 255;
     const legend = [
-      ['dot', 'UD v3.1 양자화'], ['line', 'BF16 = 100%'],
+      ['line', 'BF16 = 100%'], ['dot', 'UD v3.1 양자화'],
     ];
     legend.forEach(([kind, text], i) => {
-      const ly = H - M.b - 26 + i * 17;
+      const ly = M.t + 14 + i * 17;
       if (kind === 'line') svg.appendChild(mk('line', { x1: lx, x2: lx + 18, y1: ly, y2: ly, class: 'ladder-base' }));
       else svg.appendChild(mk('circle', { cx: lx + 9, cy: ly, r: 4.5, class: 'ladder-dot' }));
       const t = mk('text', { x: lx + 26, y: ly + 3.5, class: 'ladder-legend' });
@@ -1239,7 +1240,7 @@ const METHOD_FORMULAS = {
     `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 각 단계마다 대역폭이 좁아진다">
      ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관철')}
      ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 상한 ~1.2M tok/s 로 병목 아님')}
-      ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 최저 실험(32GB DRAM)은 가용 ~24GB로 qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
+       ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 — 매 스텝 활성분만 스트리밍 · 32GB DRAM(가용 ~24)은 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
      ${farrow(96, 58, 'PCIe 스트리밍: 활성 3GB/token (Q4)')}
      ${fbox(4, 'GPU VRAM · 12–32GB', 'KV 캐시 + 핫 전문가 + 활성화 — 디코드는 여기서 읽은 속도만큼만 빠르다', '936–1,792 GB/s (3090–5090)')}
      </svg>`;
