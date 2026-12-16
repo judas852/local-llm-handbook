@@ -39,25 +39,26 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
+  /* 대비 AA: 상태색/강조색은 wash(α=.10) 배경 위에서 4.5:1 을 넘기 위해 인쇄 팔레트 기준으로 어둡게. */
   --bg: #fbfbf9;
   --bg-2: #f2f2ee;
   --panel: #ffffff;
   --panel-2: #f5f6f4;
   --line: #d9dbd4;
-  --line-strong: #b8bcc2;
+  --line-strong: #666e79;
   --text: #24292f;
   --text-strong: #10151b;
   --dim: #5c6570;
-  --accent: #0969da;
-  --accent-dim: rgba(9, 105, 218, .5);
-  --ok: #1a7f37;
-  --warn: #9a6700;
-  --bad: #cf222e;
-  --ok-wash: rgba(26, 127, 55, .10);
-  --warn-wash: rgba(154, 103, 0, .10);
-  --bad-wash: rgba(207, 34, 46, .10);
-  --accent-wash: rgba(9, 105, 218, .08);
-  --sel: rgba(9, 105, 218, .22);
+  --accent: #0550ae;
+  --accent-dim: rgba(5, 80, 174, .8);
+  --ok: #106029;
+  --warn: #7a5200;
+  --bad: #a4191f;
+  --ok-wash: rgba(16, 96, 41, .10);
+  --warn-wash: rgba(122, 82, 0, .10);
+  --bad-wash: rgba(164, 25, 31, .10);
+  --accent-wash: rgba(5, 80, 174, .08);
+  --sel: rgba(5, 80, 174, .22);
   color-scheme: light;
 }
 
@@ -249,13 +250,13 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 .kld-curve { fill: none; stroke: var(--dim); stroke-width: 1.3; }
 .ladder-base { stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .ladder-link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
-.ladder-tick { font: 10px var(--mono); fill: var(--dim); }
-.ladder-pt { font: 10.5px var(--mono); fill: var(--text-strong); }
+.ladder-tick { font: 11px var(--mono); fill: var(--dim); }
+.ladder-pt { font: 11.5px var(--mono); fill: var(--text-strong); }
 .ladder-pt-em { fill: var(--accent); font-weight: 600; }
 .ladder-dot { fill: var(--text-strong); }
 .ladder-dot-im { fill: var(--bg-2); stroke: var(--text-strong); stroke-width: 1.4; }
 .ladder-dot-em { stroke: var(--accent); stroke-width: 2.5; }
-.ladder-legend { font: 10.5px var(--sans); fill: var(--dim); }
+.ladder-legend { font: 11.5px var(--sans); fill: var(--dim); }
 .ladder-cap { font-size: 11.5px; color: var(--dim); margin-top: 8px; }
 @media (max-width: 560px) { #ladder-plot, #kld-plot { overflow-x: auto; } #ladder-plot svg, #kld-plot svg { width: 680px; } }
 .worked-link { font-size: 11px; white-space: nowrap; }
@@ -265,7 +266,7 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 @media (max-width: 560px) { #cmp-plot { overflow-x: auto; } #cmp-plot svg { width: 680px; } }
 .cmp-dot-fr { fill: var(--warn); }
 .cmp-dot-op { fill: var(--accent); }
-.cmp-lbl { font: 10.5px var(--mono); }
+.cmp-lbl { font: 11.5px var(--mono); }
 .cmp-lbl-fr { fill: var(--warn); }
 .cmp-lbl-op { fill: var(--text-strong); }
 .badge.cmp-side-fr { color: var(--warn); border-color: var(--warn); }
@@ -430,7 +431,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .axes-grid { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 20px; align-items: center; }
 .tri { width: 100%; height: auto; }
 .svg-label { font: 13px var(--mono); fill: var(--text-strong); }
-.svg-note { font: 10.5px var(--sans); fill: var(--dim); }
+.svg-note { font: 11px var(--sans); fill: var(--dim); }
 .svg-ann { font: 10.5px var(--sans); fill: var(--dim); }
 .aa-metrics { margin: 0; display: grid; gap: 10px; }
 .aa-item dt { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
@@ -657,6 +658,52 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   .grid2 { grid-template-columns: 1fr; }
   .hero { padding: 34px 16px 24px; }
   h1 { font-size: 24px; }
+}
+
+/* ══ 가로 스크롤 안내 · 모바일 터치 타깃 · 우선(sticky) 열 ══ */
+/* data-ovx: 실제로 가로 오버플로가 있는 컨테이너에만 app.js 가 찍는다 (start|mid|end = 스크롤 위치).
+ * mask 는 스크롤 포드에 고정 — 콘텐츠가 밀려 나갈 쪽 가장자리만 페이드된다. */
+[data-ovx="start"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+[data-ovx="end"]   { -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px); mask-image: linear-gradient(90deg, transparent, #000 34px); }
+[data-ovx="mid"]   { -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+
+/* 우선 열 고정 — 모델/항목 이름이 가로 스크롤에도 남는다 (data-ovx 컨테이너 안에서만). */
+[data-ovx] th[scope="row"] {
+  position: sticky; left: 0; z-index: 2;
+  background: var(--bg);
+  box-shadow: inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line);
+}
+[data-ovx] thead th { z-index: 3; }
+[data-ovx] thead th:first-child { left: 0; z-index: 4; box-shadow: inset 0 -1px 0 var(--line-strong); }
+[data-ovx] .tbl tbody tr:hover th[scope="row"] { background: var(--panel); }
+.calc-out [data-ovx] th[scope="row"] { background: var(--panel); }
+.calc-out [data-ovx] .tbl tbody tr:hover th[scope="row"] { background: var(--panel-2); }
+
+@media (max-width: 560px) {
+  [data-ovx]::before {
+    content: "← 좌우로 밀어 보기 →";
+    position: sticky; left: 0;
+    display: block; width: max-content;
+    padding: 1px 0 6px;
+    font: 11px var(--mono); color: var(--dim); letter-spacing: .02em;
+  }
+  #toc-list a { display: flex; align-items: center; min-height: 36px; }
+  #theme-toggle { min-height: 36px; white-space: nowrap; }
+  .chip:not(.static) { min-height: 32px; }
+  .bm-controls { gap: 10px; }
+  .fld select, .fld input[type="number"], #bm-search { min-height: 38px; }
+  .lic-src a { display: inline-block; padding: 9px 0; }
+  input[type="range"] { min-height: 34px; }
+  .ngram-row input[type="checkbox"] { width: 22px; height: 22px; }
+  .manual summary, .formula-panel summary { min-height: 32px; padding: 8px 0; }
+  .bm-links a { padding: 6px 0; }
+  .bw-warn { min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* 초광폭 — 본문을 넓히고 카드형 그리드를 3열로 (표·계산기는 폭 수혜, 세로 스크롤 단축) */
+@media (min-width: 1560px) {
+  main, .hero { max-width: 1440px; }
+  .lic-grid, .bm-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* ── 모션 저감 ── */
@@ -2413,7 +2460,7 @@ export const COMPARE_INTRO = '§6 은 벤치를 읽는 법이었고 §5·§9 는
 export const COMPARE_POINTS = [
   { label: 'Claude Fable 5.2', side: 'fr', x: 8, y: 65, eff: 'Max', anchor: 'end', dy: -10, emph: true },
   { label: 'GPT-6.3 Astra', side: 'fr', x: 8, y: 64, eff: 'Max', anchor: 'end', dy: 30, emph: true },
-  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: 4 },
+  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: -2 },
   { label: 'Claude Opus 5.5', side: 'fr', x: 4, y: 59, eff: 'Max', anchor: 'end', dy: 28 },
   { label: 'GPT-6.2 Sol', side: 'fr', x: 2, y: 57, eff: 'Max', anchor: 'end', dy: 0 },
   { label: 'Kimi K3.1 Pro', side: 'op', x: 2.00, y: 47, eff: 'max', anchor: 'start', dy: -8, emph: true },
@@ -4128,6 +4175,21 @@ const METHOD_FORMULAS = {
     const sec = document.getElementById(id);
     if (sec) obs.observe(sec);
   }
+})();
+
+/* ══ 가로 스크롤 안내 ══ */
+(function overflowMarks() {
+  const marks = [...document.querySelectorAll('.table-wrap, #cmp-plot, #ladder-plot, #kld-plot')];
+  const update = (w) => {
+    const max = w.scrollWidth - w.clientWidth;
+    if (max <= 1) { w.removeAttribute('data-ovx'); return; }
+    w.dataset.ovx = w.scrollLeft < 4 ? 'start' : w.scrollLeft > max - 4 ? 'end' : 'mid';
+  };
+  const refresh = () => marks.forEach(update);
+  refresh();
+  marks.forEach((w) => w.addEventListener('scroll', () => update(w), { passive: true }));
+  let raf = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); }, { passive: true });
 })();
 
 </script>

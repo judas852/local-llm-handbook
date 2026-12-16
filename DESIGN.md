@@ -33,6 +33,16 @@
 13. **§12 부록 — 용어 지도** — 흐름 7칩 스트립 + 통과 4단계 + 표 4장 + 함정 + owner 하이라이트 한 문장.
 14. **푸터** — as-of, 검증 상태 범례, 원 프로젝트 why-local-llm 각색 고지, 주요 출처.
 
+## 공통 UI 계약 (반응형 · 테마)
+
+- **가로 스크롤 affordance**: `app.js` `overflowMarks` 가 `.table-wrap`/SVG plot 중 실제로 오버플로인 것에만 `data-ovx=start|mid|end` 를 부여하고 스크롤/리사이즈에 갱신. CSS 는 상태별 방향 mask 페이드(34px) + ≤560px에서 "← 좌우로 밀어 보기 →" 힌트(`::before`, sticky left)를 켠다 — 오버플로 없는 표에는 아무것도 뜨지 않는다.
+- **우선 열**: `data-ovx` 안의 `th[scope=row]` 는 sticky-left (`--bg` 배경 + inset hairline 구분선), hover/.calc-out 배경 매칭 오버라이드 유지. thead 첫 칸은 top+left 동시 고정.
+- **터치**: ≤560px 에서 토목 링크/토글 36px, 칩 32px, 입력 38px, 체크박스 22px, disclosure 32px. 표 안 배지·static 칩(장식)은 제외.
+- **SVG 가독성**: tick 11px, 포인트 라벨 11.5px — `#cmp-plot` 은 폰트 확대 후 라벨 겹침 0·경계 이탈 0 을 QA로 재확인하는 조건부 (필요 시 anchor/dy만 미세조정, `COMPARE_POINTS` 좌표값 불변).
+- **라이트 대비**: 상태색/강조색은 wash 위 4.5:1 을 넘기도록 `:root[data-theme="light"]` 팔레트에서 어둡게 (AA, `#0550ae` 계열 — 인쇄 팔레트 기준). 다크는 토글 시에만 변화, light 변수 조정은 light에만 영향. computed 대비 측정(ancestor 합성) 68샘플 min 5.27 통과로 검증.
+- **초광폭**: ≥1560px main/hero 1440px, 라이선스·벤치 카드 3열. 읽기줄 길이는 `92ch` 상한이 이미 방어.
+
+
 ## §5 계산기 인터랙션 계약 (최우선 품질)
 
 입력:
