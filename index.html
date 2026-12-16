@@ -263,7 +263,8 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 
 /* ── §11 프론티어 vs 오픈웨이트 ── */
 #cmp-plot svg { display: block; width: 100%; height: auto; }
-@media (max-width: 560px) { #cmp-plot { overflow-x: auto; } #cmp-plot svg { width: 680px; } }
+#moe-plot svg { display: block; width: 100%; height: auto; }
+@media (max-width: 560px) { #cmp-plot, #moe-plot { overflow-x: auto; } #cmp-plot svg, #moe-plot svg { width: 680px; } }
 .cmp-dot-fr { fill: var(--warn); }
 .cmp-dot-op { fill: var(--accent); }
 .cmp-lbl { font: 11.5px var(--mono); }
@@ -589,6 +590,18 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   border-radius: 0 6px 6px 0; font-size: 13.5px; color: var(--text-strong);
 }
 .moe-lead strong { color: var(--accent); }
+.moe-chip { fill: var(--accent-wash); stroke: var(--accent-dim); }
+.moe-router { fill: var(--panel-2); stroke: var(--line-strong); }
+.moe-layer { fill: none; stroke: var(--line-strong); stroke-dasharray: 6 4; }
+.moe-cpu { fill: none; stroke: var(--dim); stroke-dasharray: 6 4; }
+.moe-dresser-sel { fill: var(--accent); stroke: var(--accent); }
+.moe-dresser-dim { fill: var(--panel-2); stroke: var(--dim); }
+.moe-drawer-sel { stroke: var(--bg); stroke-width: 1; }
+.moe-drawer-dim { stroke: var(--dim); stroke-width: 1; }
+.moe-wire { fill: none; stroke: var(--accent); stroke-width: 1.1; }
+.moe-wire-dim { fill: none; stroke: var(--dim); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.moe-brace { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.moe-em { fill: var(--accent); font-weight: 600; }
 
 /* ── §8 무검열 — Heretic 사례 카드 ── */
 .heretic-card h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -974,6 +987,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <div class="sub-block moe-block">
     <h3>MoE — 계산 ≠ 저장, 숫자 3 갈래</h3>
     <p id="moe-lead" class="moe-lead"><!-- app.js hydrates --></p>
+    <figure class="ladder-fig"><div id="moe-plot"><!-- app.js hydrates SVG --></div><figcaption class="ladder-cap">수치 출처: Qwen3-30B-A3B 공식 카드(128 Experts, 8_active) · llama.cpp PR #15952 실측(단일 환경) · 4bit 산식은 §4 표와 동일 규칙</figcaption></figure>
     <ol id="moe-notes" class="moe-notes"><!-- app.js hydrates --></ol>
     <div class="table-wrap">
       <table class="tbl" aria-label="MoE 토큰당 읽기 하한 추정">
@@ -3613,6 +3627,94 @@ function recompute() {
   KV_CONTEXT.forEach((t) => ctx.appendChild(el('li', 'why-item', rich(t))));
 
   $('moe-lead').innerHTML = rich(MOE_LEAD);
+
+  const moePlot = (() => {
+    const W = 760, H = 400;
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+    const svg = mk('svg', {
+      viewBox: `0 0 ${W} ${H}`, class: 'moe-svg', role: 'img',
+      'aria-label': 'MoE 서랍장 다이어그램 — 토큰 하나가 라우터를 지나 디코더 레이어 속 128개 전문가 서랍 중 점수가 높은 8개만 연다. 선택되지 않은 서랍은 점선 화살표로 뒤편 CPU RAM 오프로드 대상이 된다. 하단에 저장 총량·토큰당 이동량·오프로드 실측 3갈래 수치가 각 대응 요소 아래 괄선과 함께 놓인다.',
+    });
+
+    const defs = mk('defs', {});
+    const marker = (id, fill) => {
+      const m = mk('marker', { id, markerWidth: '8', markerHeight: '8', refX: '6', refY: '4', orient: 'auto' });
+      m.appendChild(mk('path', { d: 'M0,0 L8,4 L0,8 z', fill }));
+      return m;
+    };
+    defs.appendChild(marker('moe-arr', 'var(--accent)'));
+    defs.appendChild(marker('moe-arr-dim', 'var(--dim)'));
+    svg.appendChild(defs);
+
+    const COL0 = 231, STEP = 30.5, SEL = 8;
+    const col = (i) => COL0 + i * STEP;
+
+    const chip = mk('rect', { x: 10, y: 132, width: 68, height: 30, rx: 8, class: 'moe-chip' });
+    svg.appendChild(chip);
+    const ct = mk('text', { x: 44, y: 151, 'text-anchor': 'middle', class: 'ladder-pt' });
+    ct.textContent = '한 토큰'; svg.appendChild(ct);
+    svg.appendChild(mk('path', { d: 'M 78 148 L 92 148', class: 'moe-wire', 'marker-end': 'url(#moe-arr)' }));
+
+    svg.appendChild(mk('rect', { x: 96, y: 126, width: 88, height: 44, rx: 6, class: 'moe-router' }));
+    const rt = mk('text', { x: 140, y: 153.5, 'text-anchor': 'middle', class: 'svg-step' });
+    rt.textContent = '라우터'; svg.appendChild(rt);
+    [['128개 점수 →', 186], ['높은 8개 선택 (레이어마다)', 201]].forEach(([s, y]) => {
+      const t = mk('text', { x: 140, y, 'text-anchor': 'middle', class: 'ladder-tick' });
+      t.textContent = s; svg.appendChild(t);
+    });
+
+    svg.appendChild(mk('rect', { x: 218, y: 64, width: 386, height: 168, rx: 10, class: 'moe-layer' }));
+    const lt = mk('text', { x: 230, y: 82, class: 'ladder-pt' });
+    lt.textContent = '디코더 레이어 하나 (×48 반복)'; svg.appendChild(lt);
+    const nt = mk('text', { x: 592, y: 82, 'text-anchor': 'end', class: 'ladder-tick' });
+    nt.textContent = '128 중 일부만 그림'; svg.appendChild(nt);
+
+    for (let i = 0; i < 12; i++) {
+      const x = col(i), picked = i < SEL;
+      svg.appendChild(mk('rect', { x, y: 106, width: 25, height: 104, rx: 2, class: picked ? 'moe-dresser-sel' : 'moe-dresser-dim' }));
+      for (const dy of [26, 52, 78])
+        svg.appendChild(mk('line', { x1: x + 4, x2: x + 21, y1: 106 + dy, y2: 106 + dy, class: picked ? 'moe-drawer-sel' : 'moe-drawer-dim' }));
+      if (picked)
+        svg.appendChild(mk('path', { d: `M 184 148 L ${x + 12.5} 208`, class: 'moe-wire', 'marker-end': 'url(#moe-arr)' }));
+    }
+
+    svg.appendChild(mk('rect', { x: 626, y: 112, width: 126, height: 80, rx: 8, class: 'moe-cpu' }));
+    const it = mk('text', { x: 689, y: 156, 'text-anchor': 'middle', class: 'ladder-pt' });
+    it.textContent = '뒤편 · CPU RAM'; svg.appendChild(it);
+    [['llama.cpp', 208], ['--n-cpu-moe 12', 223]].forEach(([s, y]) => {
+      const t = mk('text', { x: 689, y, 'text-anchor': 'middle', class: 'ladder-tick' });
+      t.textContent = s; svg.appendChild(t);
+    });
+    svg.appendChild(mk('path', { d: `M ${col(10) + 25} 138 L 620 130`, class: 'moe-wire-dim', 'marker-end': 'url(#moe-arr-dim)' }));
+    svg.appendChild(mk('path', { d: `M ${col(11) + 25} 166 L 620 158`, class: 'moe-wire-dim', 'marker-end': 'url(#moe-arr-dim)' }));
+
+    const anno = (d, cx, segs, ys) => {
+      svg.appendChild(mk('path', { d, class: 'moe-brace' }));
+      segs.forEach(([em, rest], i) => {
+        const t = mk('text', { x: cx, y: ys[i], 'text-anchor': 'middle', class: 'ladder-tick' });
+        if (em) { const s = mk('tspan', { class: 'moe-em' }); s.textContent = em; t.appendChild(s); }
+        t.appendChild(document.createTextNode(rest));
+        svg.appendChild(t);
+      });
+    };
+    anno('M 218 248 v 8 h 386 v -8', 411, [
+      ['①', ' 창고 — 128개 전부가 있어야'],
+      ['', '(30.5B → 4bit ≈15.25GB)'],
+    ], [278, 293]);
+    anno('M 626 248 v 8 h 126 v -8', 689, [
+      ['③', ' 모자라면 뒤편으로 —'],
+      ['', '11.09→54.04 tok/s'],
+      ['', '(PR #15952)'],
+    ], [278, 293, 308]);
+    anno('M 231 316 v 8 h 239 v -8', 350, [
+      ['②', ' 열린 8개 서랍만 이동 — ≈1.65GB/토큰'],
+    ], [344]);
+
+    return svg;
+  })();
+  $('moe-plot').appendChild(moePlot);
+
   const mn = $('moe-notes');
   MOE_NOTES.forEach(([title, body]) =>
     mn.appendChild(el('li', '', `<strong>${esc(title)}</strong> — ${rich(body)}`)));
@@ -4188,7 +4290,7 @@ const METHOD_FORMULAS = {
 
 /* ══ 가로 스크롤 안내 ══ */
 (function overflowMarks() {
-  const marks = [...document.querySelectorAll('.table-wrap, #cmp-plot, #ladder-plot, #kld-plot')];
+  const marks = [...document.querySelectorAll('.table-wrap, #cmp-plot, #moe-plot, #ladder-plot, #kld-plot')];
   const update = (w) => {
     const max = w.scrollWidth - w.clientWidth;
     if (max <= 1) { w.removeAttribute('data-ovx'); return; }

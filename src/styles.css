@@ -254,7 +254,8 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 
 /* ── §11 프론티어 vs 오픈웨이트 ── */
 #cmp-plot svg { display: block; width: 100%; height: auto; }
-@media (max-width: 560px) { #cmp-plot { overflow-x: auto; } #cmp-plot svg { width: 680px; } }
+#moe-plot svg { display: block; width: 100%; height: auto; }
+@media (max-width: 560px) { #cmp-plot, #moe-plot { overflow-x: auto; } #cmp-plot svg, #moe-plot svg { width: 680px; } }
 .cmp-dot-fr { fill: var(--warn); }
 .cmp-dot-op { fill: var(--accent); }
 .cmp-lbl { font: 11.5px var(--mono); }
@@ -580,6 +581,18 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   border-radius: 0 6px 6px 0; font-size: 13.5px; color: var(--text-strong);
 }
 .moe-lead strong { color: var(--accent); }
+.moe-chip { fill: var(--accent-wash); stroke: var(--accent-dim); }
+.moe-router { fill: var(--panel-2); stroke: var(--line-strong); }
+.moe-layer { fill: none; stroke: var(--line-strong); stroke-dasharray: 6 4; }
+.moe-cpu { fill: none; stroke: var(--dim); stroke-dasharray: 6 4; }
+.moe-dresser-sel { fill: var(--accent); stroke: var(--accent); }
+.moe-dresser-dim { fill: var(--panel-2); stroke: var(--dim); }
+.moe-drawer-sel { stroke: var(--bg); stroke-width: 1; }
+.moe-drawer-dim { stroke: var(--dim); stroke-width: 1; }
+.moe-wire { fill: none; stroke: var(--accent); stroke-width: 1.1; }
+.moe-wire-dim { fill: none; stroke: var(--dim); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.moe-brace { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.moe-em { fill: var(--accent); font-weight: 600; }
 
 /* ── §8 무검열 — Heretic 사례 카드 ── */
 .heretic-card h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
