@@ -63,3 +63,4 @@
 - data.js 에 없는 숫자를 발명하지 말 것. "예시"는 예시라고 쓴다.
 - 외부 폰트/CDN/analytics 요청.
 - build 없이 index.html 직접 편집.
+- 인용부호는 ASCII 직서(") 유지 — data.js 관례. 윤문·교정 중 곡서(" ")로 바꾸지 말 것.
