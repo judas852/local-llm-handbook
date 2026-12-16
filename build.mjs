@@ -37,7 +37,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="로컬 LLM과 오픈웨이트: 라이선스·양자화·KV 캐시·메모리/속도 계산기·벤치마크 카탈로그·무검열·에이전트 하네스 — 2026-12 검증 데이터">
+<meta name="description" content="로컬 LLM과 오픈웨이트: 라이선스·양자화·KV 캐시·메모리/속도 계산기·벤치마크 카탈로그·무검열·에이전트 하네스·용어 지도 — 2026-12 검증 데이터">
 <title>로컬 LLM & 오픈웨이트 핸드북</title>
 <style>
 ${styles}

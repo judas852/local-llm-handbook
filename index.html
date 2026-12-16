@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="로컬 LLM과 오픈웨이트: 라이선스·양자화·KV 캐시·메모리/속도 계산기·벤치마크 카탈로그·무검열·에이전트 하네스 — 2026-12 검증 데이터">
+<meta name="description" content="로컬 LLM과 오픈웨이트: 라이선스·양자화·KV 캐시·메모리/속도 계산기·벤치마크 카탈로그·무검열·에이전트 하네스·용어 지도 — 2026-12 검증 데이터">
 <title>로컬 LLM & 오픈웨이트 핸드북</title>
 <style>
 /* styles.css — 로컬 LLM & 오픈웨이트 핸드북. 다크 기본, [data-theme=light] 토글.
@@ -244,8 +244,9 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 .worked-tail { font: 11.5px var(--mono); color: var(--dim); white-space: nowrap; }
 
 .ladder-fig { margin: 0; }
-#ladder-plot svg { display: block; width: 100%; height: auto; }
+#ladder-plot svg, #kld-plot svg { display: block; width: 100%; height: auto; }
 .ladder-grid { stroke: var(--line); stroke-width: 1; }
+.kld-curve { fill: none; stroke: var(--dim); stroke-width: 1.3; }
 .ladder-base { stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .ladder-link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
 .ladder-tick { font: 10px var(--mono); fill: var(--dim); }
@@ -256,7 +257,7 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 .ladder-dot-em { stroke: var(--accent); stroke-width: 2.5; }
 .ladder-legend { font: 10.5px var(--sans); fill: var(--dim); }
 .ladder-cap { font-size: 11.5px; color: var(--dim); margin-top: 8px; }
-@media (max-width: 560px) { #ladder-plot { overflow-x: auto; } #ladder-plot svg { width: 680px; } }
+@media (max-width: 560px) { #ladder-plot, #kld-plot { overflow-x: auto; } #ladder-plot svg, #kld-plot svg { width: 680px; } }
 .worked-link { font-size: 11px; white-space: nowrap; }
 
 /* ── 계산기 ── */
@@ -514,6 +515,17 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .cloud-block { margin-top: 26px; }
 .prices { max-width: 720px; }
 
+/* ── §11 부록 — 용어 지도: 한 줄 흐름 스트립 ── */
+.flow-strip {
+  display: flex; align-items: stretch; flex-wrap: wrap; gap: 6px;
+  padding: 16px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px;
+}
+.flow-step { flex: 1 1 118px; min-width: 108px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+.flow-step b { display: block; font-size: 12.5px; color: var(--text-strong); }
+.flow-step b .flow-no { color: var(--accent); margin-right: 6px; }
+.flow-step span { display: block; font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+.flow-arrow { align-self: center; color: var(--line-strong); font: 13px var(--mono); }
+
 /* ── §5 계산기 확장 — n-gram 토글 · 스트리밍 행 · 산식 패널 ── */
 .ngram-row {
   display: flex; gap: 9px; align-items: flex-start;
@@ -683,6 +695,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
     <li><a href="#uncensored">8 무검열·하네스</a></li>
     <li><a href="#looped">9 루프형 추론</a></li>
     <li><a href="#engines">10 실행 환경</a></li>
+    <li><a href="#glossary">11 용어 지도</a></li>
   </ol>
   <div class="toc-tools">
     <button id="theme-toggle" type="button" aria-label="라이트/다크 모드 전환">테마</button>
@@ -791,6 +804,37 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="sub-block">
+    <h3>같은 9개의 점, KLD 로 다시 읽기 <span class="badge st-cited">출처 인용</span></h3>
+    <p id="kld-intro" class="kv-why"><!-- app.js hydrates --></p>
+    <figure id="kld-fig" class="ladder-fig">
+      <div id="kld-plot"><!-- app.js hydrates SVG --></div>
+      <figcaption id="kld-caption" class="ladder-cap">—</figcaption>
+    </figure>
+  </div>
+
+  <div class="sub-block">
+    <h3>KLD 는 top-1 일치율과 뭐가 다른가</h3>
+    <p id="kld-formula-hero" class="formula-hero"><!-- app.js hydrates --></p>
+    <div class="table-wrap">
+      <table class="tbl" aria-label="KLD 산식 기호표">
+        <thead>
+          <tr><th scope="col">기호</th><th scope="col">의미</th></tr>
+        </thead>
+        <tbody id="kld-formula-parts"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl" aria-label="KLD 대 top-1 일치율 비교">
+        <thead>
+          <tr><th scope="col">관점</th><th scope="col">top-1 일치율</th><th scope="col">Mean KLD</th></tr>
+        </thead>
+        <tbody id="kld-vs-top1"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+    <p id="kld-method" class="fnote"><!-- app.js hydrates --></p>
+  </div>
+
+  <div class="sub-block">
     <h3>어떻게 쪼개나. 메커니즘 4</h3>
     <div id="quant-how" class="method-grid"><!-- app.js hydrates --></div>
   </div>
@@ -809,7 +853,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 <section id="kv-cache" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§4</span> KV 캐시 — 컨텍스트 세금</h2>
-    <p class="sec-sub">토큰당 바이트, 실측 worked example, 런타임 메커니즘이 바꾸는 것과 안 바꾸는 것. 이어지는 MoE 함정 — "활성 = 메모리"는 성립하지 않는다.</p>
+    <p class="sec-sub">토큰당 바이트, 실측 worked example, 런타임 메커니즘이 바꾸는 것과 안 바꾸는 것 — 그리고 그 메커니즘이 프로덕션에서 돈으로 바뀐 사례 (MFlashKV). 마지막 MoE — 들어가나·빨리나·모자라면 어떻게, 숫자가 세 갈래로 갈린다.</p>
   </div>
 
   <p id="kv-why" class="kv-why"><!-- app.js hydrates --></p>
@@ -842,30 +886,47 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="sub-block">
+    <h3>프로덕션 사례 — MFlashKV: KV 를 NVMe SSD 에 <span class="badge st-verified">원문 직접</span></h3>
+    <p id="mflash-intro" class="kv-why"><!-- app.js hydrates --></p>
+    <div id="mflash-how" class="method-grid"><!-- app.js hydrates --></div>
+    <div class="table-wrap">
+      <table class="tbl" aria-label="MFlashKV 성능 수치">
+        <thead>
+          <tr><th scope="col">지표</th><th scope="col" class="num">수치</th><th scope="col">검증 상태</th></tr>
+        </thead>
+        <tbody id="mflash-numbers"><!-- app.js hydrates --></tbody>
+      </table>
+    </div>
+    <p id="mflash-warn" class="fnote"><!-- app.js hydrates --></p>
+    <footer id="mflash-links" class="bm-links"><!-- app.js hydrates --></footer>
+  </div>
+
+  <div class="sub-block">
     <h3>컨텍스트 숫자를 읽을 때</h3>
     <ul id="kv-context" class="why-list"><!-- app.js hydrates --></ul>
   </div>
 
   <div class="sub-block moe-block">
-    <h3>MoE — 계산 ≠ 저장</h3>
+    <h3>MoE — 계산 ≠ 저장, 숫자 3 갈래</h3>
     <ol id="moe-notes" class="moe-notes"><!-- app.js hydrates --></ol>
     <div class="table-wrap">
-      <table class="tbl" aria-label="MoE 활성 가중치 하한 추정">
+      <table class="tbl" aria-label="MoE 토큰당 읽기 하한 추정">
         <thead>
-          <tr><th scope="col">모델</th><th scope="col" class="num">활성</th><th scope="col" class="num">BF16 (2B/가중치)</th><th scope="col" class="num">4bit (0.5B/가중치)</th></tr>
+          <tr><th scope="col">② 토큰당 읽는 것 · 모델</th><th scope="col" class="num">활성</th><th scope="col" class="num">BF16 (2B/가중치)</th><th scope="col" class="num">4bit (0.5B/가중치)</th></tr>
         </thead>
         <tbody id="moe-bytes"><!-- app.js hydrates --></tbody>
       </table>
     </div>
     <p id="moe-bytes-note" class="fnote">—</p>
     <div class="table-wrap">
-      <table class="tbl" aria-label="MoE 오프로드 지원">
+      <table class="tbl" aria-label="엔진별 MoE 오프로드 지원">
         <thead>
-          <tr><th scope="col">경로</th><th scope="col">실제</th></tr>
+          <tr><th scope="col">③ 모자라면 · 엔진</th><th scope="col">실제</th><th scope="col">경로 · 스위치</th><th scope="col">실증</th></tr>
         </thead>
         <tbody id="moe-offload"><!-- app.js hydrates --></tbody>
       </table>
     </div>
+    <p id="moe-offload-note" class="fnote"><!-- app.js hydrates --></p>
   </div>
 </section>
 
@@ -1259,9 +1320,41 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
     <p id="cloud-note" class="fnote">—</p>
   </div>
 </section>
+
+
+
+<!-- section: 11-glossary.html -->
+<section id="glossary" class="sec">
+  <div class="sec-head">
+    <h2><span class="sec-no">§11</span> 부록 — 용어 지도</h2>
+    <p id="gloss-intro" class="sec-sub">—</p>
+  </div>
+
+  <div class="sub-block">
+    <h3>한 줄 작동 흐름 — 입력에서 출력까지</h3>
+    <div id="gloss-flow" class="flow-strip" role="img" aria-label="프롬프트에서 다음 토큰 선택까지 7단계 흐름"></div>
+    <p id="gloss-flow-note" class="fnote">—</p>
+  </div>
+
+  <div class="sub-block">
+    <h3>통과 4단계 — 어디서 확률이 되고 어디서 반복되는가</h3>
+    <ol id="gloss-steps" class="loop-steps"><!-- app.js hydrates --></ol>
+  </div>
+
+  <div id="gloss-tables"><!-- app.js hydrates: 표 3장, 각 .sub-block + .tbl --></div>
+
+  <p id="gloss-table-note" class="fnote">—</p>
+
+  <div class="mys-block">
+    <h3>함정 둘</h3>
+    <ul id="gloss-traps" class="mys-list"><!-- app.js hydrates --></ul>
+  </div>
+
+  <footer>
+    <p id="gloss-note" class="fnote">—</p>
+  </footer>
+</section>
 </main>
-
-
 
 <!-- section: 99-footer.html -->
 <footer id="footer" class="foot">
@@ -1380,17 +1473,6 @@ export const MODELS = [
     quant: ['FP8 가중치 + FP4 전문가 (공식)'],
     fit: '서버급 (양자화 후 멀티-GPU/대용량 통합)', tier: 'C',
     src: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash',
-  },
-  {
-    id: 'minimax-m4', name: 'MiniMax-M4', dev: 'MiniMax', date: '미확인',
-    totalB: null, activeB: null, context: null,
-    paramNote: '이번 패스에서 공식 HF 저장소 미확인 — 카드 채우기 임의 대입 금지',
-    arch: '미확인',
-    license: { name: '미확인', commercial: null, url: null, status: 'unverified' },
-    kv: null,
-    quant: ['미확인'],
-    fit: '—', tier: '—',
-    src: null,
   },
   {
     id: 'amazon-ergo', name: 'Amazon Ergo', dev: 'Amazon Frontier Model Research', date: '2026-12-01',
@@ -1824,6 +1906,32 @@ export const KV_CONTEXT = [
   '정보를 묶어 놓냐 흩뿌리냐만으로 성능이 크게 바뀐다 (GPT-4-turbo·Gemini-1.5-Pro 저하 보고) — "배치가 아니라 조직이 문제"를 지지하지, 단일 저하율은 지지하지 않는다.',
 ];
 
+/* ─────────────────── MFlashKV — 프로덕션 사례 (arXiv 2612.09588 · 2026-12-06 · 2026-12-16 접근) ─────────────────── */
+export const MFLASH_INTRO = '희소 어텐션은 계산을 줄였지만-history 는 없애지 못했다. 멀티턴 에이전트는 도구 호출·추론 턴을 넘나들며 방대한 KV 히스토리를 누적하고, 어떤 블록이 "관련 있느냐"는 스텝마다 다시 섞인다 — 전체 KV 상태를 어디엔가 보관해야 한다. HBM 이 없으면 host DRAM, 그것도 비싸다. SSD 에 두면 싼데 읽기 지연이 발목을 잡는다. 기존 시스템은 모델을 블랙박스로 취급하고 다음 스텝의 선택을 **추측**해서 미리 당기는 prefetch 를 쓴다 — 맞지 않으면 보정 처리 자체가 추가 지연이다. MFlashKV 의 뒤집기: **선택 시점을 모델 설계로 앞당긴다.** 프로덕션 모델 MiniMax-M4 의 희소 어텐션(MSA2) 이 2 레이어 앞에서 선택을 확정하고, 어텐션이 그 실제 결과를 소비한다. 확정과 소비 사이에 "읽기 창"이 구조적으로 생기고, SSD 지연이 그 창 안에 숨는다.';
+
+export const MFLASH_HOW = [
+  ['앞다보기는 추측이 아니다', '학습에 참여한 2-레이어 lookahead 가 어텐션이 소비할 **실제 선택**을 만든다 — 추측이 아니니 어긋남에 대한 보정이 없고, 선택 창과 페치 창이 분리된다. 페치는 보정이 아니라 예약이다.'],
+  ['인덱스는 HBM 에, 본체는 SSD 에', '학습된 인덱스 압축으로 인덱스만 HBM 에 상주시키고, 본체는 페이지 정렬 블록으로 썬다 — 결손 블록 하나는 **4 KiB 읽기 한 번**에 끝난다.'],
+  ['미스를 상한으로 묶기', '캐쉬 플래너가 GPU 당 exact-LRU 풀 하나를 레이어·요청 공유로 굴리고, prefill 단계 선택으로 풀을 먼저 데운다 — 읽기 창당 결손 수가 상한 안에 들어간다.'],
+  ['I/O 에 CPU 를 빼기', 'GPU 가 구동하는 운반 — submit/finish 2 단계 배치로 양쪽 엔드포인트에서 I/O 당 CPU 작업이 없다. CUDA 커널은 NVMe 큐를 직접, RoCEv2 는 DOCA GPUNetIO 로; Ascend 는 AIV 코어가 전용 UDMA 큐를 몰고 AMD·Moore Threads 경로도 있다 (→ §10).'],
+];
+
+export const MFLASH_NUMBERS = [
+  ['Janus 대비 출력 처리량 (추측 prefetch SOTA)', '1.5–1.8×', '원문(논문) 직접'],
+  ['토큰당 출력 지연', '−48–52%', '원문(논문) 직접'],
+  ['토큰당 출력 시간 (중간값)', '14.2 ms — SSD 변형이 all-HBM 기준과 동률', '공식 블로그 인용'],
+  ['GB 당 비용 vs HBM', '−99.4% (2026-11 평균 가격 기준)', '공식 블로그 인용'],
+  ['라이선스 · 구현 경로', 'MIT — CUDA 12.2+(Ampere+)/ Ascend(AArch64·CANN)/ AMD(ROCm XIO)/ Moore Threads(MUSA)', '저장소 직접'],
+];
+
+export const MFLASH_WARN = '두 가지 주의. **①** 커널 모듈이 지정 NVMe 컨트롤러를 **독점 통제**한다 — 로드 전 파일시스템 언마운트·스왑 해제가 필요하고, 드라이버가 unbind 되면 "Linux 는 블록 디바이스 접근을 잃는다". 날것 쓰기는 파일시스템을 부수므로 전용 오프라인 SSD 기본. **②** 2 차 출처의 "pre-MoE 앞다보기"라는 표현은 원문에서 확인되지 않았다 — 원문은 "2 레이어 앞"만 명시. 참고로 M4 는 논문에서 3T 급 프로덕션 모델로 확인되지만 오픈웨이트 여부도 여전히 미확인 — §1 제외 판단은 유효하다.';
+
+export const MFLASH_SRC = [
+  ['논문 2612.09588', 'https://arxiv.org/abs/2612.09588'],
+  ['MiniMax 공식 블로그', 'https://www.minimax.io/blog/mflashkv-open'],
+  ['GitHub 저장소 (MIT)', 'https://github.com/MiniMax-AI/MFlashKV'],
+];
+
 /* ─────────────────── 양자화 (raw/03 · llama.cpp 실측표 기준) ─────────────────── */
 export const QUANT_WHY = '양자화는 **가중치를 16-bit 실수보다 거친 코드로 다시 쓰는 것**이다. 70B 모델은 BF16 에서 140GB, 4-bit 로 약 35GB — 24GB 카드에서 돌고 안 도는 게 이 차이로 나뉜다. 가능한 이유: 학습된 가중치 분포는 중복이 많아서, 정밀도 눈금을 내려도 생성 결과에 실재하는 노이즈보다 작게 왜곡이 남는다. 추론 시점 압축(PTQ)이라 압축본은 사본이다 — 원본 체크포인트는 그대로 남고 언제든 되돌린다.';
 
@@ -1895,19 +2003,52 @@ export const QUANT_LADDER = {
   marker: { x: 24, label: '24 GB 카드' },
   baseline: { label: 'BF16 = 100', value: 100, note: 'top-1 = BF16의 argmax 토큰과 일치한 비율 · 11개 평가셋 평균' },
   points: [
-    { x: 7.6,  y: 80.10, label: 'UD-IQ1_S',   emph: true, anchor: 'start', dy: 12 },
-    { x: 9.5,  y: 84.00, label: 'UD-IQ2_XXS', anchor: 'start', dy: 14 },
-    { x: 11.6, y: 86.80, label: 'UD-IQ2_S',   anchor: 'start', dy: -12 },
-    { x: 13.4, y: 88.98, label: 'UD-Q2_K_XL', anchor: 'end',   dy: -12 },
-    { x: 16.4, y: 91.39, label: 'UD-Q3_K_XL', anchor: 'start', dy: 22 },
-    { x: 17.7, y: 91.83, label: 'UD-IQ4_XS',  emph: true, anchor: 'start', dy: -10 },
-    { x: 21.6, y: 93.20, label: 'UD-Q4_K_XL', emph: true, anchor: 'end',   dy: 20 },
-    { x: 26.6, y: 94.52, label: 'UD-Q6_K_XL', anchor: 'start', dy: -10 },
-    { x: 34.6, y: 95.49, label: 'UD-Q8_K_XL', anchor: 'end',   dy: -10 },
+    { x: 7.6,  y: 80.10, kld: 0.3008, label: 'UD-IQ1_S',   emph: true, anchor: 'start', dy: 12, kldLbl: { anchor: 'start', dy: -12 } },
+    { x: 9.5,  y: 84.00, kld: 0.1935, label: 'UD-IQ2_XXS', anchor: 'start', dy: 14 },
+    { x: 11.6, y: 86.80, kld: 0.1312, label: 'UD-IQ2_S',   anchor: 'start', dy: -12 },
+    { x: 13.4, y: 88.98, kld: 0.0928, label: 'UD-Q2_K_XL', anchor: 'end',   dy: -12 },
+    { x: 16.4, y: 91.39, kld: 0.0569, label: 'UD-Q3_K_XL', anchor: 'start', dy: 22 },
+    { x: 17.7, y: 91.83, kld: 0.0532, label: 'UD-IQ4_XS',  emph: true, anchor: 'start', dy: -10, kldLbl: { anchor: 'start', dy: -12 } },
+    { x: 21.6, y: 93.20, kld: 0.0375, label: 'UD-Q4_K_XL', emph: true, anchor: 'end',   dy: 20, kldLbl: { anchor: 'end', dy: -30 } },
+    { x: 26.6, y: 94.52, kld: 0.0247, label: 'UD-Q6_K_XL', anchor: 'start', dy: -10 },
+    { x: 34.6, y: 95.49, kld: 0.0171, label: 'UD-Q8_K_XL', anchor: 'end',   dy: -10, kldLbl: { anchor: 'end', dy: 16 } },
   ],
   caption: 'Unsloth dynamic v3.1 · Qwen4-35B-A3B · y축은 BF16 top-1 일치율(11개 평가셋 평균). 4개 태스크 "정확도"를 축에 쓰지 않은 이유: 원문에서 UD-IQ4_XS 95.2% > UD-Q8_K_XL 94.8% — Q4가 Q8을 이긴다. Q3_K_XL 이상은 300문항 표본 오차지 순위가 아니므로 해석 불가, 반면 top-1 일치율과 Mean KLD는 연속 지표라 단조롭다. x축은 MoE 상주 가중치만 — n-gram 테이블(IQ4_NL 11.5 GB~Q8_0 21.8 GB)은 SSD에 따로 놓인다. 24 GB 카드 권장 진입점은 UD-IQ4_XS.',
+  kldYLabel: 'Mean KLD (log) ↓ 낮을수록 BF16에 가까움',
+  kldCaption: 'Mean KLD — 로그 축이라 수직 거리는 배율(×2)이지 더해짐이 아니다. 11개 평가셋은 위 사다리(토크 상단)와 동일 출처, 단위는 원문 미기재. 위 그림의 9점 그대로 대응시키고 24 GB 마커선도 같다. UD-Q4_K_M(0.0387)과 UD-Q4_K_XL(0.0375)의 동률 깨기는 아래 비교표.',
   src: [['Unsloth · Qwen4 quantization benchmarks · 2026-12-16 접근', 'https://unsloth.ai/docs/models/qwen4#quantization-benchmarks']],
 };
+
+/* ─────────────────── KLD — 지표 설명 (출처: 위와 동일 Unsloth 페이지) ─────────────────── */
+export const KLD_INTRO = 'KL 발산(Kullback–Leibler divergence, KLD)은 하나의 질문만 답한다: **양자화 모델의 다음-토큰 표가 BF16보다 얼마나 더 "놀라게" 하는가**. BF16 이 40% 로 본 토큰을 양자화 모델이 1% 로 내리면 그 토큰에서 log₂(0.4/0.01) ≈ 5.3비트의 추가 놀라움이 발생한다(밑을 지정한 예시). 어휘 전체로 합치고 평가 토큰 위치 전체로 평균한 것이 Mean KLD 다. 0 = 표가 BF16 과 완전히 같음, 클수록 왜곡. 이건 거리이지 품질이 아니다 — 낮다고 좋은 게 아니고 높다고 나쁜 게 아니다. 9 점의 폭이 0.0171~0.3008 로 약 18배라 눈금을 로그로 잡는다.';
+
+export const KLD_FORMULA = {
+  formula: 'KLD(BF16 ‖ Q) = Σ_v p_BF16(v) · log( p_BF16(v) / p_Q(v) )',
+  formulaMath:
+    '<span class="formula-hero-ko">KLD(BF16 ‖ Q) =</span>' +
+    '<math display="block" aria-label="v 에 대한 합, p 하부 BF16 of v 곱하기 log of p_BF16 of v 나누기 p_Q of v">' +
+    '<munder><mo>∑</mo><mi>v</mi></munder>' +
+    '<mrow><msub><mi>p</mi><mtext>BF16</mtext></msub><mo>(</mo><mi>v</mi><mo>)</mo></mrow>' +
+    '<mo>·</mo><mi>log</mi>' +
+    '<mrow><mo>(</mo><mfrac><mrow><msub><mi>p</mi><mtext>BF16</mtext></msub><mo>(</mo><mi>v</mi><mo>)</mo></mrow><mrow><msub><mi>p</mi><mi>Q</mi></msub><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mfrac><mo>)</mo></mrow>' +
+    '</math>',
+  parts: [
+    ['p_BF16(v)', 'BF16 이 토큰 v 에 준 확률 — 자(ruler). 기준은 언제나 양자화 전 원본'],
+    ['p_Q(v)', '양자화 모델이 같은 토큰 v 에 준 확률'],
+    ['Σ_v', '어휘 전체에 대한 합 — 위치마다 다음-토큰 분포 하나로, 평가 위치에서 평균'],
+    ['log 밑', '단위를 정한다: log₂ 면 비트, 자연로그 면 nat. **원문은 단위를 명시하지 않았다** — 비교만 의미 있다'],
+  ],
+};
+
+export const KLD_VS_TOP1 = [
+  ['재는 것', '다음 토큰 argmax 가 같은가 — 0/1 사건', '확률 표 전체가 어디서 얼마나 밀렸나 — 연속량'],
+  ['못 보는 것', 'argmax 는 지키되 분포가 찌그러진 경우. 틀린 거리는 숫자에 안 들어간다', '표는 안 움직인데 태스크 점수가 튄 경우 — KLD 낮음 ≠ 점수 높음'],
+  ['표본 소음', '토큰당 동전 한 번. 300문항 태스크 축에선 순위가 뒤집힌다 (원문 UD-IQ4_XS 95.2% > UD-Q8_K_XL 94.8%)', '토큰당 분포 하나 — 관측당 정보가 많아 비트 수에 대해 단조감소'],
+  ['분해능', 'UD-Q4_K_M 과 UD-Q4_K_XL 은 93.20% 로 동률 — 이 축에선 무승부', '같은 쌍에서 0.0375 vs 0.0387 — 구별된다. MLX 표준 변환 0.3356 vs Unsloth 변환 0.0432("87% 낮음")도 같은 축'],
+  ['어떤 결정', '"서빙 출력이 BF16 과 닮았나" — 사용자 체감 근사', '"모델이 얼마나 왜곡됐나" — 어디까지 내리고 어디를 남길지'],
+];
+
+export const KLD_METHOD = '방법(인용): Mean KLD 는 양자화 표와 같은 11개 평가셋 — Wikipedia/챗/코드/수학 계열, 32K-토큰 문서. 토크나이저 어휘 크기와 총 토큰 수는 원문 미공개 → 절대 해석 금지, 포맷 간 비교만. BF16 대 BF16 은 0 이고 로그 축은 0 에 닿지 못한다. 2026-12-16 접근.';
 
 /* ─────────────────── 응답 지표 (raw/07) ─────────────────── */
 export const RESPONSE_METRICS = [
@@ -1931,11 +2072,11 @@ export const SPEC_DECODE_NOTES = [
   ['디퓨전 LLM 은 별개 계열', '병렬 위치 생성이라 "AR 손실 없는 가속"이 아니다. 제조사 tok/s ≠ 토큰/디퓨전 스텝 ≠ 수용 드래프트 ≠ AR 출력 tok/s. 스텝을 줄이면 품질이 떨어진다 — LLaDA 계열은 같은 크기 Qwen3 AR 을 일방적으로 앞지지 않는다 (2026 독립 분석).'],
 ];
 
-/* ─────────────────── MoE: 계산 ≠ 저장 (raw/04) ─────────────────── */
+/* ─────────────────── MoE: 계산 ≠ 저장 (raw/04) — 숫자 3 갈래: ①용량 ②속도 ③오프로드 ─────────────────── */
 export const MOE_NOTES = [
-  ['"A4B = 4B 메모리?" No', '활성 파라미터는 **토큰당 연산량**의 약어다. 체크포인트는 라우팅된 전문가를 전부 저장하고, 메모리는 총 파라미터 × 양자화 × 배치가 정한다 (Mixtral 리포트).'],
-  ['토큰마다 읽는 것', '어텐션 경로 (+KV) → 라우터 → 공유 전문가 (DeepSeek·Kimi 에 있음, Qwen3·gpt-oss 없음) → 선택된 전문가 top-k — **레이어마다 토큰마다 다른 k 개**. "128 중 8"은 전역이 아니라 층별 이벤트.'],
-  ['부등호 3 연쇄', '활성 파라미터 ≠ FLOPs ≠ 메모리 트래픽 ≠ 모델 총 용량. 속도 공식은 천장 추정치이지 예측이 아니다.'],
+  ['① 들어가나 (저장)', '들어가느냐는 **체크포인트 총량**이 정한다: 총 파라미터 × 양자화 × 배치 (→ §5 계산기 weight 항). 활성 파라미터는 이 질문에 답이 없다 — "A4B = 4B 메모리?" 는 성립하지 않는다 (Mixtral 리포트).'],
+  ['② 얼마나 빨리 (대역폭)', '디코딩이 실제로 읽는 것: 어텐션 경로 (+KV) → 라우터 → 공유 전문가 (DeepSeek·Kimi 에 있음, Qwen3·gpt-oss 없음) → 선택된 전문가 top-k — **레이어마다 토큰마다 다른 k 개**. "128 중 8" 은 전역이 아니라 층별 이벤트. 하한은 아래 표.'],
+  ['③ 모자라면 어떻게 (엔진)', '총량이 안 들어가면 전문가를 옮겨 두는 길뿐 — 실제로 옮기는 implemented 한 엔진과 이름만 있는 함정이 갈린다 (표 다음). 부등호 연쇄는 그대로: 활성 파라미터 ≠ FLOPs ≠ 메모리 트래픽 ≠ 총 용량.'],
 ];
 export const MOE_ACTIVE_BYTES = [
   ['Qwen3-30B-A3B', '3.3B', '약 6.6 GB', '약 1.65 GB'],
@@ -1943,13 +2084,15 @@ export const MOE_ACTIVE_BYTES = [
   ['DeepSeek-V3', '37B', '약 74 GB', '약 18.5 GB'],
   ['gpt-oss-120b', '5.13B', '약 10.3 GB', '약 2.6 GB (실측 다름 — MXFP4 4.25 bpw)'],
 ];
-export const MOE_ACTIVE_BYTES_NOTE = '활성 가중치만 세운 하한 추정 (KV·라우터·양자화 메타데이터 제외). 실제 디코딩은 어텐션·KV·라우팅을 더 읽는다.';
+export const MOE_ACTIVE_BYTES_NOTE = '② 의 하한 — 활성 가중치만 세운 추정 (KV·라우터·양자화 메타데이터 제외). 실제 디코딩은 어텐션·KV·라우팅을 더 읽는다.';
 export const MOE_OFFLOAD = [
-  ['llama.cpp', '배치 전환깃 — `--n-cpu-moe N` (앞 N 레이어 전문가를 CPU RAM), `--moe-cache-mib` (GPU 전문가 캐시 예산) 등. 커뮤니티 PR 실측: Qwen3-30B-A3B Q3_K_M · RTX 5070 에서 11.09 → 54.04 tok/s (단일 환경).'],
-  ['vLLM', '`--enable-expert-parallel` 은 멀티 GPU 분배지 소비자형 CPU 오프로드 스위치가 아니다.'],
-  ['MLX', '통합 메모리에 전부 "올라간다" ≠ 전문가 캐시 정책이 구현됐다. "MLX 전문가 오프로드 지원"을 문서 없이 단정하지 말 것.'],
-  ['Apple 실측', '소형 활성 MoE 는 유능한 Apple Silicon 에서 4bit · 짧은 컨텍스트로 대략 ~100 tok/s 급 (oMLX 벤치: M4 Max 36GB 에서 108.4 TG). 단 체크포인트 총량 30.5B 는 그대로 남아 있다.'],
+  ['llama.cpp', 'implemented', '`--n-cpu-moe N` (앞 N 레이어 전문가를 CPU RAM 에 상주), `--moe-cache-mib` (GPU 전문가 캐시 예산)', '커뮤니티 PR 실측: Qwen3-30B-A3B Q3_K_M · RTX 5070 — 11.09 → 54.04 tok/s (단일 환경)'],
+  ['SGLang', 'implemented', 'Paged Experts — 디스크→host→GPU 전문가 페이징', '소비자 1 GPU 에 대형 MoE 를 올리는 경로 (→ §10 매트릭스 비고)'],
+  ['vLLM', '함정', '`--enable-expert-parallel`', '멀티 GPU 분배 옵션이지 소비자형 CPU 오프로드 스위치가 아니다 — 이름만 보고 선택하지 말 것'],
+  ['MLX', '미확인', '—', '통합 메모리에 전부 "올라간다" ≠ 전문가 캐시 정책이 구현됐다 — 문서 없이 지원 단정 금지'],
+  ['Apple Silicon', '특수', '오프로드 자체가 필요 없는 통합 메모리', '소형 활성 MoE 가 4bit·짧은 컨텍스트에서 ~100 tok/s 급 (oMLX: M4 Max 36GB · 108.4 TG) — 단 총량 30.5B 는 그대로 남는다'],
 ];
+export const MOE_OFFLOAD_NOTE = 'Implemented 2 · 함정 2 · 특수 1 — "X 가 MoE 오프로드 지원하나?" 는 경로와 실증으로만 확인한다. 첫 관문은 언제나 ① 총량 판정, 오프로드 ③ 은 그다음.';
 
 /* ─────────────────── 엔진 × 백엔드 매트릭스 (raw/10 · 2026-12-15 고정) ─────────────────── */
 /* ★★★ 1 급 · ★★ 지원 · ◐ 부분 · — 없음. "버전 = 접근 시점 릴리스" */
@@ -2115,6 +2258,85 @@ export const HERETIC_CASE = {
     ['Step-3.7 카드', 'https://huggingface.co/PeterCxy/Step-3.7-Flash-ARA-Heretic'],
   ],
   status: 'verified',
+};
+
+/* ─────────────────── §11 부록 — 용어 지도 ─────────────────── */
+export const GLOSSARY = {
+  intro: '§1~§10은 모두 이 단어로 말한다. 개념 설명은 여기, 계산과 수치는 각 섹션에 있다. 순서는 헷갈리는 지점 그대로 — 입력이 출력으로 변하는 한 줄, 비교표 셋, 함정 둘.',
+  flow: [
+    ['프롬프트', '사람이 쓴 입력'],
+    ['토크나이저', '조각 → ID'],
+    ['임베딩', 'ID → 벡터'],
+    ['레이어 ×N', '가중치 연산'],
+    ['로짓', '어휘 생점수'],
+    ['소프트맥스', '→ 확률 분포'],
+    ['샘플링', '다음 토큰 선택'],
+  ],
+  flow_note: '↻ 고른 토큰을 컨텍스트 끝에 붙이고 모델을 다시 통과 — 새 토큰만, 그게 가능한 이유가 §4의 KV 캐시다. EOS가 나올 때까지. 이게 자기회귀.',
+  steps: [
+    {
+      t: '토큰화 → 임베딩',
+      body: '프롬프트(와 컨텍스트)를 토크나이저가 조각내 ID로 만들고, 각 ID는 임베딩 행렬의 한 행 — 이 토큰의 **입력 시점 초기 좌표** — 으로 바뀐다. 좌표는 사람이 정의한 게 아니라 학습이 놓은 자리다.',
+      link: ['§4 토큰당 KV 세금', '#kv-cache'],
+    },
+    {
+      t: '레이어 통과 · 가중치 연산',
+      body: '벡터가 1번부터 N번까지 레이어를 순서대로 통과한다. 각 레이어는 가중치 행렬로 신호를 증폭·억제하고(부호가 방향을 정한다), 어텐션은 컨텍스트를 읽고(KV, §4), FFN이 지식을 쓴다. **여기까지 산출물은 벡터지 확률이 아니다.**',
+      link: ['§3 가중치에 비트 씌우기', '#quant'],
+    },
+    {
+      t: '다음 토큰 예측',
+      body: '마지막 레이어가 어휘 토큰당 로짓(음수 허용 원시 점수) 하나씩을 내고, 소프트맥스가 합 1인 확률 분포로 조인다. **"확률"은 이 지점에서 처음 등장한다.**',
+      link: ['§3 KLD가 비교하는 것도 이 표', '#quant'],
+    },
+    {
+      t: '자기회귀 반복',
+      body: '분포에서 하나를 고르고(온도·top-p), 고른 토큰을 컨텍스트 끝에 붙여 다시 통과한다. EOS가 나올 때까지 토큰을 한 개씩 이어 붙여 응답을 완성한다.',
+      link: ['§7 초당 바퀴 수를 재는 법', '#metrics'],
+    },
+  ],
+  tables: [
+    {
+      id: 'gloss-parts',
+      title: '표 1 — 파라미터의 구성',
+      cols: ['용어', '무엇', '이 페이지에서'],
+      rows: [
+        ['파라미터', '학습이 갱신하는 내부 변수의 총합. "70B" 같은 체급 숫자가 이 개수', '§1 모델표의 크기, §5 계산기의 용량 항'],
+        ['가중치 (Weight)', '신호에 곱해 전송 강도를 정하는 계수. 파라미터의 압도적 다수', '§3이 비트로 다시 쓰고 §5의 bits 선택지가 된다'],
+        ['편향 (Bias)', '연산 결과에 더해져 활성화 기준점을 옮기는 상수. 파라미터에 속하나 비중이 작고, 현대 decoder-only 다수가 `bias=False`로 생략', '§3 산식의 `+ b`'],
+        ['하이퍼파라미터', '학습이 만들지 않고 사람이 바깥에서 정하는 값 — 학습률·배치(학습), 온도·top-p(추론)', '§7이 "숫자엔 조건을 붙이라"며 요구하는 그 조건'],
+      ],
+    },
+    {
+      id: 'gloss-prob',
+      title: '표 2 — 가중치 ≠ 확률',
+      cols: ['기준', '가중치', '확률'],
+      rows: [
+        ['범위', '제한 없음 — 음수·0·양수 모두 (예: −0.84)', '0과 1 사이만'],
+        ['합', '전체를 더해도 정해진 값 없음', '모든 후보의 합이 반드시 1'],
+        ['역할', '특징의 증폭/억제 — 부호(±)가 의미', '어떤 토큰을 고를지 확률 분배'],
+        ['위치', '모든 레이어에 수백억 개 분산', '소프트맥스 직후 딱 한 번 계산'],
+      ],
+    },
+    {
+      id: 'gloss-input',
+      title: '표 3 — 입력의 세 얼굴',
+      cols: ['용어', '의미', '이 페이지에서'],
+      rows: [
+        ['프롬프트', '지금 사람이 보낸 지시·질문', '하네스가 컨텍스트로 조립(§8)'],
+        ['컨텍스트', '모델이 지금 보는 전체 창 — 시스템 지시 + 대화 이력 + 프롬프트', '§4의 세금 집계 단위( 길이에 선형)'],
+        ['토큰', '잘게 쪼개 ID가 붙은 최소 처리 단위', '§5 슬라이더의 단위, §7 tok/s의 분자'],
+      ],
+    },
+  ],
+  table_note: '그래서 "검열을 푼다"도 두 종류다: 가중치·표현에 칼을 대는 건 §8, 확률 분포에 개입하는 건 생성 설정(온도·logit 편향, §8의 생성 조건 갈래)이다.',
+  traps: [
+    ['"파라미터와 가중치는 다른 개념이다"',
+      '구분은 성립하지만 현장에서는 통용된다 — 파라미터의 대부분이 가중치라 "70B 파라미터"와 "70B 가중치"는 사실상 같은 체급을 센다. 헷갈릴 일은 없다. 단 하이퍼파라미터는 별개 — 모델 안에 없고 학습되지 않는다.'],
+    ['"거절 벡터는 거절 담당 가중치다"',
+      '거절 방향은 가중치 서랍에 저장된 값이 아니라 활성화를 잡아낸 좌표 공간의 방향이다. 그리고 칼자국이 실제로 남는 곳은 가중치 행렬 — §8의 abliteration이 그 방향 성분을 행렬에서 제거한다. "벡터를 자른다"는 은유이고, 잘리는 건 행렬이다.'],
+  ],
+  note: '출처: Google AI 모드 대화(2026-12-16)를 초안으로, 핸드북 §3·§4·§7·§8 기준에 맞춰 재검수·재작성. 개념 정리이며 수치 주장은 없음.',
 };
 
 ;
@@ -3065,6 +3287,94 @@ function recompute() {
     `${esc(QUANT_LADDER.caption)} ` +
     QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
 
+  /* KLD 산점도 — 위 사다리와 같은 9점, x축 동일, y는 로그 스케일 (낮을수록 BF16 근접) */
+  const kldPlot = (() => {
+    const W = 720, H = 400, M = { t: 24, r: 20, b: 46, l: 54 };
+    const X0 = 6, X1 = 36, Y0 = 0.012, Y1 = 0.42;
+    const lg10 = Math.log10;
+    const px = (s) => M.l + ((s - X0) / (X1 - X0)) * (W - M.l - M.r);
+    const py = (k) => M.t + ((lg10(Y1) - lg10(k)) / (lg10(Y1) - lg10(Y0))) * (H - M.t - M.b);
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+    const svg = mk('svg', {
+      viewBox: `0 0 ${W} ${H}`, class: 'ladder-svg', role: 'img',
+      'aria-label': '양자화 사다리 KLD 산점도 — Qwen4-35B-A3B의 UD v3.1 포맷별 Mean KLD, 로그 축. UD-IQ1_S 0.3008 에서 UD-Q8_K_XL 0.0171 로 단조 감소, 낮을수록 BF16에 가까움.',
+    });
+
+    for (const k of [0.02, 0.05, 0.1, 0.2, 0.4]) {
+      svg.appendChild(mk('line', { x1: M.l, x2: W - M.r, y1: py(k), y2: py(k), class: 'ladder-grid' }));
+      const t = mk('text', { x: M.l - 8, y: py(k) + 3.5, 'text-anchor': 'end', class: 'ladder-tick' });
+      t.textContent = k >= 0.1 ? String(k) : k.toFixed(2); svg.appendChild(t);
+    }
+    for (let s = 10; s <= 35; s += 5) {
+      svg.appendChild(mk('line', { x1: px(s), x2: px(s), y1: M.t, y2: H - M.b, class: 'ladder-grid' }));
+      const t = mk('text', { x: px(s), y: H - M.b + 16, 'text-anchor': 'middle', class: 'ladder-tick' });
+      t.textContent = s; svg.appendChild(t);
+    }
+    const xl = mk('text', { x: W - M.r, y: H - 6, 'text-anchor': 'end', class: 'svg-note' });
+    xl.textContent = QUANT_LADDER.xLabel; svg.appendChild(xl);
+    const yl = mk('text', { x: M.l, y: M.t - 10, class: 'svg-note' });
+    yl.textContent = QUANT_LADDER.kldYLabel; svg.appendChild(yl);
+
+    const marker = QUANT_LADDER.marker;
+    svg.appendChild(mk('line', { x1: px(marker.x), x2: px(marker.x), y1: M.t, y2: H - M.b, class: 'ladder-base' }));
+    const ml = mk('text', { x: px(marker.x) + 4, y: M.t + 12, class: 'svg-note' });
+    ml.textContent = marker.label; svg.appendChild(ml);
+
+    svg.appendChild(mk('polyline', {
+      points: QUANT_LADDER.points.map((p) => `${px(p.x).toFixed(1)},${py(p.kld).toFixed(1)}`).join(' '),
+      class: 'kld-curve',
+    }));
+    QUANT_LADDER.points.forEach((p) => {
+      const dot = mk('circle', { cx: px(p.x), cy: py(p.kld), r: 5, class: `ladder-dot ${p.emph ? 'ladder-dot-em' : ''}` });
+      const title = mk('title', {});
+      title.textContent = `${p.label} · MoE ${p.x} GB · Mean KLD ${p.kld} · top-1 ${p.y}%`;
+      dot.appendChild(title);
+      svg.appendChild(dot);
+      if (!p.kldLbl) return;
+      const lbl = mk('text', {
+        x: px(p.x) + (p.kldLbl.anchor === 'start' ? 8 : -8),
+        y: py(p.kld) + p.kldLbl.dy, 'text-anchor': p.kldLbl.anchor,
+        class: `ladder-pt ${p.emph ? 'ladder-pt-em' : ''}`,
+      });
+      lbl.textContent = p.label; svg.appendChild(lbl);
+    });
+
+    const lx = M.l + 8;
+    const legend = [
+      ['dot', 'UD v3.1 양자화'], ['line', '24 GB 카드'],
+    ];
+    legend.forEach(([kind, text], i) => {
+      const ly = H - M.b - 26 + i * 17;
+      if (kind === 'line') svg.appendChild(mk('line', { x1: lx, x2: lx + 18, y1: ly, y2: ly, class: 'ladder-base' }));
+      else svg.appendChild(mk('circle', { cx: lx + 9, cy: ly, r: 4.5, class: 'ladder-dot' }));
+      const t = mk('text', { x: lx + 26, y: ly + 3.5, class: 'ladder-legend' });
+      t.textContent = text; svg.appendChild(t);
+    });
+    return svg;
+  })();
+  $('kld-plot').appendChild(kldPlot);
+  $('kld-caption').innerHTML =
+    `${esc(QUANT_LADDER.kldCaption)} ` +
+    QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+
+  /* KLD 설명 · top-1 비교 */
+  $('kld-intro').innerHTML = rich(KLD_INTRO);
+  $('kld-formula-hero').innerHTML = KLD_FORMULA.formulaMath;
+  const kfp = $('kld-formula-parts');
+  KLD_FORMULA.parts.forEach(([sym, desc]) => {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row" class="mono">${esc(sym)}</th><td>${rich(desc)}</td>`;
+    kfp.appendChild(tr);
+  });
+  const kvt = $('kld-vs-top1');
+  KLD_VS_TOP1.forEach(([view, top1, kld]) => {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row">${esc(view)}</th><td>${rich(top1)}</td><td>${rich(kld)}</td>`;
+    kvt.appendChild(tr);
+  });
+  $('kld-method').innerHTML = rich(KLD_METHOD);
+
   const hg = $('quant-how');
   QUANT_HOW.forEach(([title, body]) =>
     hg.appendChild(el('article', 'method-card', `<h4>${esc(title)}</h4><p class="method-body">${rich(body)}</p>`)));
@@ -3112,6 +3422,20 @@ function recompute() {
     rt.appendChild(tr);
   });
 
+  /* MFlashKV — 프로덕션 사례 (희소 어텐션 KV ↔ NVMe 계층) */
+  $('mflash-intro').innerHTML = rich(MFLASH_INTRO);
+  const mfh = $('mflash-how');
+  MFLASH_HOW.forEach(([title, body]) =>
+    mfh.appendChild(el('article', 'method-card', `<h4>${esc(title)}</h4><p class="method-body">${rich(body)}</p>`)));
+  const mfn = $('mflash-numbers');
+  MFLASH_NUMBERS.forEach(([metric, num, st]) => {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row">${esc(metric)}</th><td class="num mono">${rich(num)}</td><td class="dim">${esc(st)}</td>`;
+    mfn.appendChild(tr);
+  });
+  $('mflash-warn').innerHTML = rich(MFLASH_WARN);
+  $('mflash-links').innerHTML = MFLASH_SRC.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+
   const ctx = $('kv-context');
   KV_CONTEXT.forEach((t) => ctx.appendChild(el('li', 'why-item', rich(t))));
 
@@ -3125,12 +3449,17 @@ function recompute() {
     mb.appendChild(tr);
   });
   $('moe-bytes-note').textContent = MOE_ACTIVE_BYTES_NOTE;
+  const MOE_STANCE_BADGE = { implemented: 'st-verified', '함정': 'st-unverified', '미확인': 'st-approx', '특수': 'st-cited' };
   const mo = $('moe-offload');
-  MOE_OFFLOAD.forEach(([path, desc]) => {
+  MOE_OFFLOAD.forEach(([engine, stance, path, evidence]) => {
     const tr = el('tr');
-    tr.innerHTML = `<th scope="row" class="mono">${esc(path)}</th><td>${rich(desc)}</td>`;
+    tr.innerHTML =
+      `<th scope="row" class="mono">${esc(engine)}</th>` +
+      `<td><span class="badge ${MOE_STANCE_BADGE[stance] || 'st-unverified'}">${esc(stance)}</span></td>` +
+      `<td>${rich(path)}</td><td>${rich(evidence)}</td>`;
     mo.appendChild(tr);
   });
+  $('moe-offload-note').textContent = MOE_OFFLOAD_NOTE;
 })();
 
 /* ══ §6 벤치마크 ══ */
@@ -3533,6 +3862,44 @@ const METHOD_FORMULAS = {
   const ab = $('apple-bench');
   APPLE_BENCH.forEach(([title, body]) =>
     ab.appendChild(el('li', 'why-item', `<strong>${esc(title)}</strong> — ${rich(body)}`)));
+})();
+
+/* ══ §11 부록 — 용어 지도 ══ */
+(function glossary() {
+  $('gloss-intro').innerHTML = rich(GLOSSARY.intro);
+
+  const flow = $('gloss-flow');
+  GLOSSARY.flow.forEach(([name, sub], i) => {
+    if (i) flow.appendChild(el('span', 'flow-arrow', '→'));
+    flow.appendChild(el('div', 'flow-step',
+      `<b><span class="flow-no mono">${i + 1}</span>${esc(name)}</b><span>${rich(sub)}</span>`));
+  });
+  $('gloss-flow-note').innerHTML = rich(GLOSSARY.flow_note);
+
+  const steps = $('gloss-steps');
+  GLOSSARY.steps.forEach(({ t, body, link }, i) =>
+    steps.appendChild(el('li', 'loop-step',
+      `<span class="loop-no mono">${i + 1}</span><div><strong>${esc(t)}</strong><p>${rich(body)} ` +
+      `<a class="worked-link" href="${esc(link[1])}">${esc(link[0])} ↗</a></p></div>`)));
+
+  const tw = $('gloss-tables');
+  GLOSSARY.tables.forEach(({ title, cols, rows }) => {
+    const block = el('div', 'sub-block');
+    block.innerHTML =
+      `<h3>${esc(title)}</h3><div class="table-wrap"><table class="tbl" aria-label="${esc(title)}"><thead><tr>` +
+      cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(([c0, c1, c2]) => `<tr><th scope="row">${esc(c0)}</th><td>${rich(c1)}</td><td>${rich(c2)}</td></tr>`).join('') +
+      '</tbody></table></div>';
+    tw.appendChild(block);
+  });
+  $('gloss-table-note').innerHTML = rich(GLOSSARY.table_note);
+
+  const traps = $('gloss-traps');
+  GLOSSARY.traps.forEach(([myth, fact]) =>
+    traps.appendChild(el('li', 'mys',
+      `<span class="mys-myth">${esc(myth)}</span><span class="mys-fact">${rich(fact)}</span>`)));
+
+  $('gloss-note').innerHTML = rich(GLOSSARY.note);
 })();
 
 /* ══ 푸터 ══ */

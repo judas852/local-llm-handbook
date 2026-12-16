@@ -16,8 +16,8 @@
    tier 배지 A(소비자)/B(워크스테이션)/C(서버). 활성 파라미터 강조 시각화 (MoE 는 총량 대비 활성 바).
 3. **§2 라이선스** — `LICENSES` 카드 그리드 + `LICENSE_MISCONCEPTIONS` "흔한 오해" 줄.
    상태 배지: verified(직접 확인)/cited(공식 런칭포스트)/unverified(체크 필요). 각 카드에 src 링크.
-4. **§3 양자화** — `QUANT_WHY` + `QUANT_FORMULA` 산식·기호표 + worked example + quant 사다리 (`QUANT_LADDER`, Unsloth UD v3.1 — MoE 크기 vs BF16 top-1 일치율) + 메커니즘 4 (`QUANT_HOW`) + 함정 5 (`QUANT_TRAPS`).
-5. **§4 KV 캐시** — `KV_WHY` + `KV_CHEATSHEET` 공식표 + `KV_WORKED` 3카드(config 실측/추정 배지) + `KV_RUNTIME` 메커니즘표 + `KV_CONTEXT`, 서브섹션 "MoE — 계산 ≠ 저장" (`MOE_NOTES`·`MOE_ACTIVE_BYTES`·`MOE_OFFLOAD`).
+4. **§3 양자화** — `QUANT_WHY` + `QUANT_FORMULA` 산식·기호표 + worked example + quant 사다리 (`QUANT_LADDER`, Unsloth UD v3.1 — MoE 크기 vs BF16 top-1 일치율) + 같은 9점의 KLD 산점도(로그 축, `QUANT_LADDER.kld/kldYLabel/kldCaption`) + KLD 정의·산식 (`KLD_INTRO`·`KLD_FORMULA`) + KLD vs top-1 비교표 (`KLD_VS_TOP1`) + 방법 각주 (`KLD_METHOD`) + 메커니즘 4 (`QUANT_HOW`) + 함정 5 (`QUANT_TRAPS`).
+5. **§4 KV 캐시** — `KV_WHY` + `KV_CHEATSHEET` 공식표 + `KV_WORKED` 3카드(config 실측/추정 배지) + `KV_RUNTIME` 메커니즘표 + 프로덕션 사례 "MFlashKV: KV 를 NVMe SSD 에" (`MFLASH_INTRO`·`MFLASH_HOW` 4카드·`MFLASH_NUMBERS` 상태 컬럼 표·`MFLASH_WARN`·`MFLASH_SRC` — arXiv 2612.09588 / 공식 블로그 / GitHub MIT, 2026-12-16 접근) + `KV_CONTEXT`, 서브섹션 "MoE — 계산 ≠ 저장, 숫자 3 갈래" — 리드 ①들어가나(저장) ②얼마나 빨리(대역폭) ③모자라면 어떻게(엔진) 순서 (`MOE_NOTES`), ②표 = 활성 하한 (`MOE_ACTIVE_BYTES`), ③표 = 엔진별 오프로드 엔진/실제(implemented·함정·미확인·특수 배지)/경로·스위치/실증 4열 + `MOE_OFFLOAD_NOTE`.
 6. **§5 메모리 & 속도 계산기** (핵심 인터랙티브) — 아래 계약. §3 가중치 산식과 §4 KV 산식을 한 화면에서 합친다. n-gram 테이블 모델(qwen3.8-flash-next / qwen4-35b-a3b / deepseek-v4.1-flash)은 SSD 스트리밍 토글로 테이블을 상주 가중치에서 제외.
 7. **§6 벤치마크** — `BENCHMARKS` 카탈로그: 도메인 필터 칩 + 검색. 각 카드는 "무엇을 재나/채점/로컬 기대범위/프런티어/주의".
    `BM_HOW_TO_READ` 6개 리딩 규칙 박스, `AA_SERVING_METRICS` 로 품질-속도-가격 3축 다이어그램(삼각형 SVG).
