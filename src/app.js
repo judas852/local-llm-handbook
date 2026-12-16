@@ -1369,3 +1369,18 @@ const METHOD_FORMULAS = {
     if (sec) obs.observe(sec);
   }
 })();
+
+/* ══ 가로 스크롤 안내 ══ */
+(function overflowMarks() {
+  const marks = [...document.querySelectorAll('.table-wrap, #cmp-plot, #ladder-plot, #kld-plot')];
+  const update = (w) => {
+    const max = w.scrollWidth - w.clientWidth;
+    if (max <= 1) { w.removeAttribute('data-ovx'); return; }
+    w.dataset.ovx = w.scrollLeft < 4 ? 'start' : w.scrollLeft > max - 4 ? 'end' : 'mid';
+  };
+  const refresh = () => marks.forEach(update);
+  refresh();
+  marks.forEach((w) => w.addEventListener('scroll', () => update(w), { passive: true }));
+  let raf = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); }, { passive: true });
+})();

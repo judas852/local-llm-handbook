@@ -240,13 +240,13 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 .kld-curve { fill: none; stroke: var(--dim); stroke-width: 1.3; }
 .ladder-base { stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .ladder-link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
-.ladder-tick { font: 10px var(--mono); fill: var(--dim); }
-.ladder-pt { font: 10.5px var(--mono); fill: var(--text-strong); }
+.ladder-tick { font: 11px var(--mono); fill: var(--dim); }
+.ladder-pt { font: 11.5px var(--mono); fill: var(--text-strong); }
 .ladder-pt-em { fill: var(--accent); font-weight: 600; }
 .ladder-dot { fill: var(--text-strong); }
 .ladder-dot-im { fill: var(--bg-2); stroke: var(--text-strong); stroke-width: 1.4; }
 .ladder-dot-em { stroke: var(--accent); stroke-width: 2.5; }
-.ladder-legend { font: 10.5px var(--sans); fill: var(--dim); }
+.ladder-legend { font: 11.5px var(--sans); fill: var(--dim); }
 .ladder-cap { font-size: 11.5px; color: var(--dim); margin-top: 8px; }
 @media (max-width: 560px) { #ladder-plot, #kld-plot { overflow-x: auto; } #ladder-plot svg, #kld-plot svg { width: 680px; } }
 .worked-link { font-size: 11px; white-space: nowrap; }
@@ -256,7 +256,7 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 @media (max-width: 560px) { #cmp-plot { overflow-x: auto; } #cmp-plot svg { width: 680px; } }
 .cmp-dot-fr { fill: var(--warn); }
 .cmp-dot-op { fill: var(--accent); }
-.cmp-lbl { font: 10.5px var(--mono); }
+.cmp-lbl { font: 11.5px var(--mono); }
 .cmp-lbl-fr { fill: var(--warn); }
 .cmp-lbl-op { fill: var(--text-strong); }
 .badge.cmp-side-fr { color: var(--warn); border-color: var(--warn); }
@@ -421,7 +421,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .axes-grid { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 20px; align-items: center; }
 .tri { width: 100%; height: auto; }
 .svg-label { font: 13px var(--mono); fill: var(--text-strong); }
-.svg-note { font: 10.5px var(--sans); fill: var(--dim); }
+.svg-note { font: 11px var(--sans); fill: var(--dim); }
 .svg-ann { font: 10.5px var(--sans); fill: var(--dim); }
 .aa-metrics { margin: 0; display: grid; gap: 10px; }
 .aa-item dt { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }

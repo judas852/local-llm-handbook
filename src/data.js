@@ -985,7 +985,7 @@ export const COMPARE_INTRO = '§6 은 벤치를 읽는 법이었고 §5·§9 는
 export const COMPARE_POINTS = [
   { label: 'Claude Fable 5.2', side: 'fr', x: 8, y: 65, eff: 'Max', anchor: 'end', dy: -10, emph: true },
   { label: 'GPT-6.3 Astra', side: 'fr', x: 8, y: 64, eff: 'Max', anchor: 'end', dy: 30, emph: true },
-  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: 4 },
+  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: -2 },
   { label: 'Claude Opus 5.5', side: 'fr', x: 4, y: 59, eff: 'Max', anchor: 'end', dy: 28 },
   { label: 'GPT-6.2 Sol', side: 'fr', x: 2, y: 57, eff: 'Max', anchor: 'end', dy: 0 },
   { label: 'Kimi K3.1 Pro', side: 'op', x: 2.00, y: 47, eff: 'max', anchor: 'start', dy: -8, emph: true },
