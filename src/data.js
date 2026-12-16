@@ -101,6 +101,17 @@ export const MODELS = [
     src: 'https://huggingface.co/Amazon-FMR/Ergo',
   },
   {
+    id: 'hy4', name: 'Hy4', dev: 'Tencent', date: '2026-11-20',
+    totalB: 770, activeB: 49, context: 1048576,
+    paramNote: '백본 770B — 카드 명시 기준, ViT·어댑터·DFly2 제외. HF 크기 표시 774B 와 구분. 활성 텍스트 49B (비전 1.23B 별도)',
+    arch: 'HF 카드 기준 instruction 모델 — 어텐션 세부 미검수 (추론은 모드, 별도 thinking 변형 아님)',
+    license: { name: 'Tencent Hy License 1.0', commercial: null, url: 'https://huggingface.co/tencent/Hy4/blob/main/LICENSE', status: 'unverified' },
+    kv: null,
+    quant: ['공식 FP8 (Hy4-FP8)', 'GGUF 는 AngelSlim 호스팅 (텐서트 저장소 아님)'],
+    fit: '클러스터 전용 — FP8 도 770B 급', tier: 'C',
+    src: 'https://huggingface.co/tencent/Hy4',
+  },
+  {
     id: 'inkling-2-mini', name: 'Inkling 2 Mini', dev: 'Thinking Machines Lab', date: '2026-11-20',
     totalB: 26.4, activeB: 5.4, context: 1048576,
     paramNote: '루프 포함 활성 5.4B (단일 패스 3.4B + 패스당 ~1B); 전문가 2/3 프루닝으로 Small 계보에서 축소',
@@ -968,3 +979,48 @@ export const GLOSSARY = {
   ],
   note: '출처: Google AI 모드 대화(2026-12-16)를 초안으로, 핸드북 §3·§4·§7·§8 기준에 맞춰 재검수·재작성. 개념 정리이며 수치 주장은 없음.',
 };
+
+/* ─────────────────── §11 프론티어 vs 오픈웨이트 — 품질의 가격 ─────────────────── */
+export const COMPARE_INTRO = '§6 은 벤치를 읽는 법이었고 §5·§9 는 로컬의 원가 계산이었다. 이 장은 두 세계를 한 좌표에 놓는다 — x = 호스티드 API 입력가($/Mtok, log), y = Artificial Analysis Intelligence Index v5.0.2 (2026-12-16). 오픈웨이트 10종은 이 핸드북 지도의 상위권 대표, 프론티어는 계보별 flagship 셋이다. 같은 점(self-host)을 사느냐 다른 점(API 종속)을 사느냐의 문제에서, 먼저 가격표부터 맞대본다.';
+export const COMPARE_POINTS = [
+  { label: 'Claude Fable 5.2', side: 'fr', x: 8, y: 65, eff: 'Max', anchor: 'end', dy: -10, emph: true },
+  { label: 'GPT-6.3 Astra', side: 'fr', x: 8, y: 64, eff: 'Max', anchor: 'end', dy: 30, emph: true },
+  { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: 4 },
+  { label: 'Kimi K3.1 Pro', side: 'op', x: 2.00, y: 47, eff: 'max', anchor: 'start', dy: -8, emph: true },
+  { label: 'DeepSeek V4.1 Flash', side: 'op', x: 0.15, y: 41, eff: 'off-peak', anchor: 'start', dy: 0, emph: true },
+  { label: 'Amazon Ergo', side: 'op', x: 1.00, y: 38, eff: '', anchor: 'start', dy: 0 },
+  { label: 'Hy4', side: 'op', x: 0.834, y: 35, eff: 'list', anchor: 'end', dy: 2 },
+  { label: 'GLM-5.3', side: 'op', x: 1.40, y: 32, eff: 'Max', anchor: 'end', dy: 0 },
+  { label: 'GLM-5.3-Flash', side: 'op', x: 0.15, y: 28, eff: 'Max', anchor: 'start', dy: -6 },
+  { label: 'Qwen3.8-Flash-Next †', side: 'op', x: 0.15, y: 28, eff: '', anchor: 'start', dy: 10 },
+  { label: 'Qwen4 35B A3B', side: 'op', x: 0.06, y: 25, eff: 'Xhigh', anchor: 'start', dy: 14 },
+  { label: 'Qwen3.8-27B', side: 'op', x: 0.50, y: 20, eff: 'Xhigh', anchor: 'start', dy: 12 },
+  { label: 'Inkling 2 Mini', side: 'op', x: 0.15, y: 20, eff: '', anchor: 'start', dy: 4 },
+];
+/* rows: [모델, 구분(open/fr), 총/활성, 컨텍스트, AA Index, effort, $입/캐시/출, 조건, 출처 url, 검증] */
+export const COMPARE_ROWS = [
+  ['Claude Fable 5.2', 'fr', '비공개', '1M', '65', 'Max', ['8', '0.20', '40'], 'Fast 모드 16/80 · 캐시 읽기 0.025×', 'https://docs.anthropic.com/en/docs/about-claude/pricing', 'cited'],
+  ['GPT-6.3 Astra', 'fr', '비공개', '≥272K 구간', '64', 'Max', ['8', '0.40', '40'], '≥272K 입력 요청 전체 2× (출력 1.5×)', 'https://platform.openai.com/docs/pricing', 'cited'],
+  ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '2027-01-01 토큰가 인상 예정 (§10 각주)', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
+  ['Kimi K3.1 Pro', 'op', '2.8T / 104B', '1M', '47', 'max 기본', ['2.00', '0.20', '10.00'], '캐시 쓰기 별도 $2/M(5분)·$4/M(1시간) · batch 60%', 'https://platform.kimi.ai/docs/pricing/chat', 'cited'],
+  ['DeepSeek V4.1 Flash 1214', 'op', '552B+196B / 8·16B', '1M', '41', 'Max', ['0.15', '0.003', '0.60'], 'off-peak 기준 — 평일 01–04·06–10시(UTC) 피크 2× (0.30/0.006/1.20)', 'https://api-docs.deepseek.com/quick_start/pricing/', 'cited'],
+  ['Amazon Ergo', 'op', '1.1T / 55B', '1M', '38', '—', ['1.00', '0.03', '3.00'], 'Bedrock 글로벌 CRIS 온디맨드 · US 리전 +10% · 캐시 쓰기 $1.25/M', 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html', 'cited'],
+  ['Hy4', 'op', '770B / 49B', '1M', '35', '—', ['0.834', '0.042', '2.501'], 'list — TokenHub 프로모 12-31 까지 50% (실효 0.417/0.021/1.2505)', 'https://www.tencentcloud.com/document/product/1300/78937', 'cited'],
+  ['GLM-5.3', 'op', '753B / 미공개', '1M', '32', 'Max', ['1.40', '0.26', '4.40'], '활성 카드 미공개(§1) · 캐시 저장 한시 무료 (Z.ai)', 'https://docs.z.ai/guides/overview/pricing', 'cited'],
+  ['GLM-5.3-Flash', 'op', '320B / 18B', '1M', '28', 'Max', ['0.15', '0.03', '0.50'], '캐시 저장 한시 무료 (Z.ai)', 'https://docs.z.ai/guides/overview/pricing', 'cited'],
+  ['Qwen3.8-Flash-Next', 'op', '180B / 6B', '256K', '28', '—', ['0.15', '0.03', '0.50'], '공식가 미발표 — 서드파티(Featherless) 관측가 †', 'https://openrouter.ai/qwen/qwen3.8-flash-next', 'unverified'],
+  ['Qwen4 35B A3B', 'op', '57B / 3B', '1M', '25', 'Xhigh', ['0.06', '0.003', '0.36'], '캐시 히트는 implicit 기준 — explicit(생성 $0.625/히트 $0.05) 별도 산정', 'https://docs.qwencloud.com/developer-guides/getting-started/model-prices', 'cited'],
+  ['Qwen3.8-27B', 'op', '27B / 27B', '1M', '20', 'Xhigh', ['0.50', '0.10', '3.00'], '캐시 히트는 implicit 기준 — explicit(생성 $0.625/히트 $0.05) 별도 산정', 'https://docs.qwencloud.com/developer-guides/getting-started/model-prices', 'cited'],
+  ['Inkling 2 Mini', 'op', '26.4B / 5.4B', '1M', '20', '—', ['0.15', '0.015', '0.50'], 'Fireworks 호스팅가 — 제조사(Thinking Machines) 직접 가격표 아님 †', 'https://fireworks.ai/models/fireworks/inkling-2-mini', 'cited'],
+];
+export const COMPARE_NOTES = [
+  'x축은 로그 눈금이다. 지수 스케일의 "배수"를 그대로 읽으면 과장된다 — Fable 과 GLM-5.3-Flash 의 차이는 53배 가격에 index +37 이고, 그 사이 Kimi·DeepSeek·Hy4 가 끼여 있다. 간격의 모양을 읽을 것.',
+  'AA Intelligence Index 는 복합 지수다 — 작업 정답률이 아니고 (§6 의 모든 주의가 여기에도 적용), index 값의 크기가 그 자체로 체감 품질은 아니다. 이 페이지는 65 와 20 을 같은 표에 놓고 읽되 "3.25배 잘한다"고는 말하지 않는다.',
+  'effort 라벨(Max·Xhigh)은 AA 에 표시된 각 모델의 자체 최고 설정 스냅숏이다 — 같은 모델도 예산 설정에 따라 다른 점수를 낸다 (§6·§9 의 교훈). DeepSeek 은 API alias 가 `deepseek-flash` 로 통합되었고 V4.1-Flash-1214 를 서빙한다.',
+  '가격은 2026-12-16 공식 페이지 기준 입력/캐시/출력이다. 조건(피크 구간의 2×, Hy4 프로모 종료 12-31, Qwen implicit/explicit 캐시 이중 화폐)을 표에서 떼어내면 비교가 왜곡된다. † 표시는 제조사 외 호스팅 관측가.',
+  '오픈웨이트 칸의 "총/활성"은 §1 지도와 같은 수치이며, 로컬로 돌릴 때의 실제 부담은 §5 계산기와 §9 스트리밍 토글이 답한다. API 가격은 편의(운영 전가)의 값이고, 로컬 원가는 하드웨어 감가+전기+운영 시간의 합이다 — 두 칸은 같은 화폐가 아니다.',
+];
+export const COMPARE_LEGEND = [
+  ['fr', '닫힌 프론티어 — API 호출만'],
+  ['op', '오픈웨이트 — 가중치 다운로드 가능'],
+];
