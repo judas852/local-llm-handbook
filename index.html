@@ -1334,6 +1334,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
     <h3>한 줄 작동 흐름 — 입력에서 출력까지</h3>
     <div id="gloss-flow" class="flow-strip" role="img" aria-label="프롬프트에서 다음 토큰 선택까지 7단계 흐름"></div>
     <p id="gloss-flow-note" class="fnote">—</p>
+    <blockquote id="gloss-quote" class="highlight"><!-- app.js hydrates --></blockquote>
   </div>
 
   <div class="sub-block">
@@ -2273,6 +2274,7 @@ export const GLOSSARY = {
     ['샘플링', '다음 토큰 선택'],
   ],
   flow_note: '↻ 고른 토큰을 컨텍스트 끝에 붙이고 모델을 다시 통과 — 새 토큰만, 그게 가능한 이유가 §4의 KV 캐시다. EOS가 나올 때까지. 이게 자기회귀.',
+  quote: '프롬프트가 토큰(번호)으로 쪼개져 임베딩을 거쳐 "초기 벡터(기본 방향)"가 되고, 여러 레이어 속 가중치(파라미터)들과 "벡터 연산(방향 회전)"을 거듭해 문맥을 완성한 뒤, 마지막 출력 사전(LM Head)과 방향을 비교해 얻은 "확률(%)"로 다음 단어를 출력한다.',
   steps: [
     {
       t: '토큰화 → 임베딩',
@@ -3875,6 +3877,7 @@ const METHOD_FORMULAS = {
       `<b><span class="flow-no mono">${i + 1}</span>${esc(name)}</b><span>${rich(sub)}</span>`));
   });
   $('gloss-flow-note').innerHTML = rich(GLOSSARY.flow_note);
+  $('gloss-quote').innerHTML = rich(GLOSSARY.quote);
 
   const steps = $('gloss-steps');
   GLOSSARY.steps.forEach(({ t, body, link }, i) =>

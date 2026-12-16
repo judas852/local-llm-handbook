@@ -1233,6 +1233,7 @@ const METHOD_FORMULAS = {
       `<b><span class="flow-no mono">${i + 1}</span>${esc(name)}</b><span>${rich(sub)}</span>`));
   });
   $('gloss-flow-note').innerHTML = rich(GLOSSARY.flow_note);
+  $('gloss-quote').innerHTML = rich(GLOSSARY.quote);
 
   const steps = $('gloss-steps');
   GLOSSARY.steps.forEach(({ t, body, link }, i) =>
