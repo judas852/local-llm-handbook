@@ -81,7 +81,7 @@ export const MODELS = [
     totalB: 552, activeB: 16, context: 1048576,
     paramNote: '백본 552B + Engram 196B 별도 표기 (합계 아님). 활성: prefill 8B / decode 16B',
     arch: 'CED(20 인코더+20 디코더), CSA2 희소 어텐션, FP4 메인 KV, DSpark 3L 스펙',
-    ngram: { paramsB: 196.6, note: '공식 라인 수 768,022,850 × dim 2048 ≈ 196.6B — 계산기 스트리밍 토글 대상' },
+    ngram: { paramsB: 196.6, inTotal: false, note: '공식 라인 수 768,022,850 × dim 2048 ≈ 196.6B — 백본 552B 와 별도 표기 · 계산기 스트리밍 토글 대상' },
     license: { name: 'MIT', commercial: true, url: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash', status: 'verified' },
     // 공식 모델 카드가 공개한 수치: 글로벌 KV = 890 B/token (FP4 메인 KV 적용 시). 추정 아님.
     kv: { type: 'flat', kvPerToken: 890, estimated: false, note: '공식 공개 글로벌 KV 풋프린트 890 B/token (FP4 KV, CSA2 적용)' },

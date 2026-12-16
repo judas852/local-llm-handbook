@@ -143,18 +143,27 @@ export function memoryEstimate(input) {
 
   const weightBytes = P * GB * (bits / 8);
 
-  // n-gram 테이블: totalParamsB 에 포함된 참조형 파라미터. streamed 시 resident 에서 제외.
+  // n-gram 테이블: 참조형 파라미터. 기본(inTotal 생략)은 totalParamsB 에 포함된 것으로 본다
+  // (Qwen 계보). inTotal:false 는 백본과 별도 표기된 테이블 (DeepSeek Engram) —
+  // streamed 시 그 자체로 디스크에 있으므로 resident 에서 뺄 것이 없고,
+  // 미스트리밍 시에만 RAM 요구량으로 더해진다.
   const ng = input.ngram ?? null;
+  const external = ng != null && ng.inTotal === false;
   const ngWarnings = [];
-  let streamTableBytes = 0;
-  if (ng && ng.streamed) {
-    if (ok(ng.paramsB)) {
-      const tb = ng.paramsB * GB * (((ng.bits ?? bits) > 0 ? ng.bits ?? bits : bits) / 8);
-      if (tb <= weightBytes) streamTableBytes = tb;
+  let streamTableBytes = 0; // resident 에서 차감 (총량 내 테이블)
+  let extraTableBytes = 0;  // 합계에 가산 (총량 밖 테이블, 미스트리밍)
+  let streamedViewBytes = 0; // UI '스트리밍 (SSD)' 행에 보여주는 크기
+  if (ng && ok(ng.paramsB)) {
+    const tb = ng.paramsB * GB * (((ng.bits ?? bits) > 0 ? ng.bits ?? bits : bits) / 8);
+    if (ng.streamed) {
+      if (external) streamedViewBytes = tb;
+      else if (tb <= weightBytes) { streamTableBytes = tb; streamedViewBytes = tb; }
       else ngWarnings.push(`n-gram 테이블(${bytesToGB(tb).toFixed(1)} GB)이 총 가중치보다 큽니다 — 스트리밍 없이 처리`);
-    } else {
-      ngWarnings.push('이 모델의 n-gram 테이블 크기가 검증되지 않아 스트리밍 차감을 건너뜁니다');
+    } else if (external) {
+      extraTableBytes = tb;
     }
+  } else if (ng && ng.streamed) {
+    ngWarnings.push('이 모델의 n-gram 테이블 크기가 검증되지 않아 스트리밍 차감을 건너뜁니다');
   }
   const residentWeightBytes = weightBytes - streamTableBytes;
 
@@ -162,7 +171,7 @@ export function memoryEstimate(input) {
   const warnings = [...kv.issues, ...ngWarnings];
 
   const kvGB = kv.bytes === null ? null : bytesToGB(kv.bytes);
-  const totalBytes = residentWeightBytes + (kv.bytes ?? 0) + overheadGB * GB;
+  const totalBytes = residentWeightBytes + extraTableBytes + (kv.bytes ?? 0) + overheadGB * GB;
   const totalGB = bytesToGB(totalBytes);
 
   let verdict = null;
@@ -175,15 +184,20 @@ export function memoryEstimate(input) {
   const formulaParts = [
     { label: '총 가중치', text: `${P}B × ${bits}bit ÷ 8 = ${bytesToGB(weightBytes).toFixed(2)} GB` },
   ];
-  if (streamTableBytes > 0) {
+  if (streamedViewBytes > 0) {
     formulaParts.push({
       label: '스트리밍 (SSD)',
-      text: `${ng.paramsB}B × ${(ng.bits ?? bits)}bit ÷ 8 = ${bytesToGB(streamTableBytes).toFixed(2)} GB 는 디스크 유지`,
+      text: `${ng.paramsB}B × ${(ng.bits ?? bits)}bit ÷ 8 = ${bytesToGB(streamTableBytes || streamedViewBytes).toFixed(2)} GB 는 디스크 유지${external ? ' — 백본과 별도 표기, 합계 불변' : ''}`,
+    });
+  } else if (extraTableBytes > 0) {
+    formulaParts.push({
+      label: '테이블 (RAM)',
+      text: `${ng.paramsB}B × ${(ng.bits ?? bits)}bit ÷ 8 = ${bytesToGB(extraTableBytes).toFixed(2)} GB — 백본과 별도 표기, 미스트리밍이라 RAM 상주로 합산`,
     });
   }
   formulaParts.push({
     label: '상주 가중치',
-    text: `${bytesToGB(weightBytes).toFixed(2)}${streamTableBytes > 0 ? ` − ${bytesToGB(streamTableBytes).toFixed(2)}` : ''} = ${bytesToGB(residentWeightBytes).toFixed(2)} GB`,
+    text: `${bytesToGB(weightBytes).toFixed(2)}${streamTableBytes > 0 ? ` − ${bytesToGB(streamTableBytes).toFixed(2)}` : ''}${extraTableBytes > 0 ? ` + ${bytesToGB(extraTableBytes).toFixed(2)}` : ''} = ${bytesToGB(residentWeightBytes + extraTableBytes).toFixed(2)} GB`,
   });
   if (kv.formula) formulaParts.push({ label: 'KV 캐시', text: `${bytesToGB(kv.bytes).toFixed(2)} GB — ${kv.formula}` });
   formulaParts.push({ label: '런타임 오버헤드', text: `${overheadGB} GB` });
@@ -193,7 +207,8 @@ export function memoryEstimate(input) {
     weightGB: bytesToGB(weightBytes),
     weightGiB: bytesToGiB(weightBytes),
     residentWeightGB: bytesToGB(residentWeightBytes),
-    streamedTableGB: streamTableBytes > 0 ? bytesToGB(streamTableBytes) : null,
+    streamedTableGB: streamedViewBytes > 0 ? bytesToGB(streamTableBytes || streamedViewBytes) : null,
+    tableExternal: external && (streamedViewBytes > 0 || extraTableBytes > 0),
     formulaParts,
     kvGB,
     kvGiB: kv.bytes === null ? null : bytesToGiB(kv.bytes),
@@ -203,7 +218,7 @@ export function memoryEstimate(input) {
     totalGB,
     totalGiB: bytesToGiB(totalBytes),
     shares: {
-      weight: residentWeightBytes / totalBytes,
+      weight: (residentWeightBytes + extraTableBytes) / totalBytes,
       kv: kv.bytes === null ? null : kv.bytes / totalBytes,
       overhead: (overheadGB * GB) / totalBytes,
     },
@@ -238,10 +253,11 @@ export function speedCeiling(input) {
   let bytesPerStep = baseStep;
   let boundBy = 'ram';
   if (streaming) {
-    // 테이블 조회는 토큰당 소량의 랜덤 읽기. 기본값: 조회 4 KiB/토큰 @ NVMe 5 GB/s (Gen4 실효).
+    // 총량 내 테이블은 활성 읽기의 일부로 조회가 대체하지만 (baseStep − readBpt),
+    // 백본 별도 테이블 (Engram) 은 조회가 활성 읽기에 얹히는 별도 경로다.
     const readBpt = ok(ng.readBytesPerToken) ? ng.readBytesPerToken : 4096;
     const nvme = ok(ng.nvmeGBps) ? ng.nvmeGBps : 5;
-    bytesPerStep = Math.max(baseStep - readBpt, 1);
+    bytesPerStep = ng.inTotal === false ? baseStep : Math.max(baseStep - readBpt, 1);
     const gpuCeil = (bw * GB) / bytesPerStep;
     const ssdCeil = (nvme * GB) / readBpt;
     streaming.readBytesPerToken = readBpt;

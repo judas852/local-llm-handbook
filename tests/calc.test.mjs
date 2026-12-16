@@ -153,15 +153,43 @@ test('speedCeiling 스트리밍: min(RAM경로, NVMe경로) — 기본값은 RAM
   close(slow.ceilingTokS, (0.0005 * GB) / 4096, 1e-9);
 });
 
+test('n-gram 외부 테이블 (inTotal:false): 스트리밍은 RAM 불변, 미스트리밍만 테이블을 합산 (DeepSeek Engram 계보)', () => {
+  const base = { totalParamsB: 552, bitsPerWeight: 4, contextTokens: 0, overheadGB: 0.5 };
+  const stream = memoryEstimate({ ...base, ngram: { paramsB: 196.6, inTotal: false, streamed: true } });
+  close(stream.weightGB, 276);
+  close(stream.residentWeightGB, 276);      // 총량에 없던 것 — 차감할 것이 없다
+  close(stream.streamedTableGB, 98.3);
+  assert.equal(stream.tableExternal, true);
+  close(stream.totalGB, 276.5);
+  assert.ok(stream.formulaParts.some((p) => p.text.includes('백본과 별도 표기, 합계 불변')));
+  const noStream = memoryEstimate({ ...base, ngram: { paramsB: 196.6, inTotal: false } });
+  close(noStream.totalGB, 276 + 98.3 + 0.5);
+  assert.equal(noStream.streamedTableGB, null);
+  assert.ok(noStream.formulaParts.some((p) => p.label === '테이블 (RAM)' && p.text.includes('98.30')));
+});
+
+test('speedCeiling 외부 테이블: RAM 경로는 활성+KV 그대로 (차감 없음), 내장 테이블보다 느리다', () => {
+  const base = {
+    activeParamsB: 3, bitsPerWeight: 4, bandwidthGBps: 273, contextTokens: 8192,
+    kv: { type: 'gqa', layers: 10, kvHeads: 2, headDim: 256 },
+  };
+  const ext = speedCeiling({ ...base, ngram: { paramsB: 20, inTotal: false, streamed: true } });
+  const noNg = speedCeiling(base);
+  close(ext.ceilingTokS, noNg.ceilingTokS, 1e-9); // 조회가 백본 읽기에 얹히지 않는다 — 활성+KV만
+  assert.equal(ext.boundBy, 'ram');
+  const internal = speedCeiling({ ...base, ngram: { paramsB: 20, streamed: true } });
+  assert.ok(internal.ceilingTokS > ext.ceilingTokS); // 내장은 −readBpt 차감으로 약간 더 빠름
+});
+
 test('formulaParts: 산식 문자열 노출', () => {
   const r = memoryEstimate({ totalParamsB: 57, bitsPerWeight: 4, ngram: { paramsB: 20, streamed: true } });
   assert.ok(r.formulaParts.some((p) => p.text.includes('57B × 4bit ÷ 8')));
   assert.ok(r.formulaParts.some((p) => p.text.includes('디스크 유지')));
 });
 
-/* ── §9 Strata 예시 / §8 Inkling 해부 — 카드에 표시되는 도출 수치 가드 ── */
+/* ── §10 Strata 예시 / §9 Inkling 해부 — 카드에 표시되는 도출 수치 가드 ── */
 
-test('§9 qfn 예시: 180B Q4 — 용량·KV·판정·속도 endpoints 전부 공식 도출값', () => {
+test('§10 qfn 예시: 180B Q4 — 용량·KV·판정·속도 endpoints 전부 공식 도출값', () => {
   const kv = { type: 'gqa', layers: 12, kvHeads: 2, headDim: 256 };
   const r = memoryEstimate({
     totalParamsB: 180, bitsPerWeight: 4, contextTokens: 131072, batch: 1, kvBytes: 1, kv,
@@ -180,7 +208,7 @@ test('§9 qfn 예시: 180B Q4 — 용량·KV·판정·속도 endpoints 전부 �
   close(speedCeiling({ activeParamsB: 6, bitsPerWeight: 4, bandwidthGBps: 100 }).ceilingTokS, 100 / 3, 1e-9);
 });
 
-test('§8 Inkling 해부: 읽기량 1.70/2.70 GB·token — 8.3 KiB·token @128K', () => {
+test('§9 Inkling 해부: 읽기량 1.70/2.70 GB·token — 8.3 KiB·token @128K', () => {
   close(3.4 * (4 / 8), 1.7); // GB per token @Q4
   close(5.4 * (4 / 8), 2.7);
   const swa = { type: 'swa', layersGlobal: 4, layersLocal: 20, window: 1024, kvHeads: 8, headDim: 128 };

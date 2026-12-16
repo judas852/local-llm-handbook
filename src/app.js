@@ -338,10 +338,14 @@ function setRows(res) {
   $('c-res-row').hidden = !streamOn;
   $('c-stream-row').hidden = !streamOn;
   if (streamOn) {
+    const ext = res.tableExternal === true;
     $('c-res-gb').textContent = fmtGB(res.residentWeightGB);
     $('c-res-gib').textContent = fmtGB((res.residentWeightGB * GB) / GIB);
-    $('c-stream-gb').textContent = `−${fmtGB(res.streamedTableGB)}`;
-    $('c-stream-gib').textContent = `−${fmtGB((res.streamedTableGB * GB) / GIB)}`;
+    const sp = $('c-stream-gb'), sp2 = $('c-stream-gib');
+    const minus = (fn) => ext ? fn : `−${fn}`;
+    sp.textContent = minus(fmtGB(res.streamedTableGB));
+    sp2.textContent = minus(fmtGB((res.streamedTableGB * GB) / GIB));
+    $('c-stream-row').querySelector('th').textContent = ext ? '테이블 (SSD · 백본 별도)' : '스트리밍 (SSD)';
   }
   $('c-kv-gb').textContent = res.kvGB == null ? '미계산' : fmtGB(res.kvGB);
   $('c-kv-gib').textContent = res.kvGB == null ? '미계산' : fmtGB(res.kvGiB);
@@ -477,7 +481,7 @@ function recompute() {
   if (!Number.isFinite(batch) || batch <= 0) problems.push('배치가 유효하지 않다 — 1 이상의 정수를 채워라.');
   const err = $('c-errors');
   const usable = problems.length === 0;
-  const ngram = m.ngram ? { paramsB: m.ngram.paramsB, streamed: $('c-ngram-stream').checked } : undefined;
+  const ngram = m.ngram ? { ...m.ngram, streamed: $('c-ngram-stream').checked } : undefined;
 
   syncCtxLabel();
   setLadder(m);
