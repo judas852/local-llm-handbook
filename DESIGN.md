@@ -28,8 +28,10 @@
    `HARNESS_TABLE` 하네스 비교 + `TOOL_FORMATS` + `HERETIC_CASE` 사례 카드(교정·verified 배지).
    하이라이트 한 줄: "모델은 제안하고, 하네스가 실행을 결정한다."
 10. **§9 루프형 추론** — `LOOPED_DEFS` 3갈래표 + `LOOPED_CASE` 앵커 카드(체크리스트·caveat·§1/§5 크로스링크) + `INKLING_ARCH` 아키텍처 해부표(카드 원문 verified + calc 공식 도출 approx 구분) + `INKLING_LOOP` 루프 산식(저장 불변/깊이 ×2/읽기 ×1.6 표 + 24→48 레이어 스트립 SVG + "배수는 깊이지 가중치가 아니다" 케벳) + `LOOPED_LINEAGE`(arXiv 링크) + `LOOPED_NOTES`.
-11. **§10 실행 환경** — `ENGINE_BACKENDS` 엔진×백엔드 매트릭스(★ 등급, 백엔드 간 동급 아님) + `BACKEND_NOTES` 백엔드 4계보 카드(Metal/CUDA/ROCm/Vulkan 의 정체와 실전 주의) + `STRATA` 생태계(자가 보고 배지) + `STRATA_EXAMPLE` qfn 작동 예(계층 흐름 SVG·메모리 계층표·최저/권장/최저실험 사양·구동 가능 모델 + 12GB VRAM/32GB DRAM 기동 컬럼·얻는 것/잃는 것 2열 — 수치는 calc.js 공식 도출, Strata 실측 아님) + `CLOUD_PRICES` 표 (왜 로컬의 경제학).
-12. **푸터** — as-of, 검증 상태 범례, 원 프로젝트 why-local-llm 각색 고지, 주요 출처.
+11. **§10 실행 환경** — `ENGINE_BACKENDS` 엔진×백엔드 매트릭스(★ 등급, 백엔드 간 동급 아님) + `BACKEND_NOTES` 백엔드 4계보 카드(Metal/CUDA/ROCm/Vulkan 의 정체와 실전 주의) + `STRATA` 생태계(자가 보고 배지) + `STRATA_EXAMPLE` qfn 작동 예(계층 흐름 SVG·메모리 계층표·최저/권장/최저실험 사양·구동 가능 모델 + 12GB VRAM/32GB DRAM 기동 컬럼·얻는 것/잃는 것 2열 — 수치는 calc.js 공식 도출, Strata 실측 아님).
+12. **§11 프론티어 vs 오픈웨이트 — 품질의 가격** — 품질-가격 산점도(`COMPARE_POINTS`: x = 호스티드 입력가 로그축, y = AA Intelligence Index v5.0.2, 사이드 2색 — 닫힌 프론티어 `--warn` / 오픈웨이트 `--accent`, 좌표 충돌 점은 anchor/dy 분산) + 8열 비교표(`COMPARE_ROWS`: 모델·구분·총/활성·컨텍스트·AA·effort·$입/캐시/출·조건, 행별 조건과 출처 링크와 검증 배지) + 읽는 법(`COMPARE_NOTES`: 로그축 읽기, index≠정답률 §6, effort 스냅숏, 조건 화폐, 로컬 원가≠API 화폐) + `CLOUD_PRICES` 14행 풀 스냅 (왜 로컬의 경제학 — §10 에서 이관). 오픈웨이트 10종은 §1 지도의 상위권 대표, 스펙은 §1 과 같은 `MODELS` 수치에서 인용.
+13. **§12 부록 — 용어 지도** — 흐름 7칩 스트립 + 통과 4단계 + 표 4장 + 함정 + owner 하이라이트 한 문장.
+14. **푸터** — as-of, 검증 상태 범례, 원 프로젝트 why-local-llm 각색 고지, 주요 출처.
 
 ## §5 계산기 인터랙션 계약 (최우선 품질)
 
