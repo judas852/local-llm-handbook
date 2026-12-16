@@ -981,11 +981,13 @@ export const GLOSSARY = {
 };
 
 /* ─────────────────── §11 프론티어 vs 오픈웨이트 — 품질의 가격 ─────────────────── */
-export const COMPARE_INTRO = '§6 은 벤치를 읽는 법이었고 §5·§9 는 로컬의 원가 계산이었다. 이 장은 두 세계를 한 좌표에 놓는다 — x = 호스티드 API 입력가($/Mtok, log), y = Artificial Analysis Intelligence Index v5.0.2 (2026-12-16). 오픈웨이트 10종은 이 핸드북 지도의 상위권 대표, 프론티어는 계보별 flagship 셋이다. 같은 점(self-host)을 사느냐 다른 점(API 종속)을 사느냐의 문제에서, 먼저 가격표부터 맞대본다.';
+export const COMPARE_INTRO = '§6 은 벤치를 읽는 법이었고 §5·§9 는 로컬의 원가 계산이었다. 이 장은 두 세계를 한 좌표에 놓는다 — x = 호스티드 API 입력가($/Mtok, log), y = Artificial Analysis Intelligence Index v5.0.2 (2026-12-16). 오픈웨이트 10종은 이 핸드북 지도의 상위권 대표, 프론티어는 계보별 flagship 셋에 등급·세대 인접점 둘(Claude Opus 5.5, GPT-6.2 Sol)을 더한 다섯 — 계보 안에서의 가격-품질 기울기도 함께 본다. 같은 점(self-host)을 사느냐 다른 점(API 종속)을 사느냐의 문제에서, 먼저 가격표부터 맞대본다.';
 export const COMPARE_POINTS = [
   { label: 'Claude Fable 5.2', side: 'fr', x: 8, y: 65, eff: 'Max', anchor: 'end', dy: -10, emph: true },
   { label: 'GPT-6.3 Astra', side: 'fr', x: 8, y: 64, eff: 'Max', anchor: 'end', dy: 30, emph: true },
   { label: 'Gemini 4 Neon', side: 'fr', x: 3, y: 62, eff: 'Xhigh', anchor: 'start', dy: 4 },
+  { label: 'Claude Opus 5.5', side: 'fr', x: 4, y: 59, eff: 'Max', anchor: 'end', dy: 28 },
+  { label: 'GPT-6.2 Sol', side: 'fr', x: 2, y: 57, eff: 'Max', anchor: 'end', dy: 0 },
   { label: 'Kimi K3.1 Pro', side: 'op', x: 2.00, y: 47, eff: 'max', anchor: 'start', dy: -8, emph: true },
   { label: 'DeepSeek V4.1 Flash', side: 'op', x: 0.15, y: 41, eff: 'off-peak', anchor: 'start', dy: 0, emph: true },
   { label: 'Amazon Ergo', side: 'op', x: 1.00, y: 38, eff: '', anchor: 'start', dy: 0 },
@@ -1002,6 +1004,8 @@ export const COMPARE_ROWS = [
   ['Claude Fable 5.2', 'fr', '비공개', '1M', '65', 'Max', ['8', '0.20', '40'], 'Fast 모드 16/80 · 캐시 읽기 0.025×', 'https://docs.anthropic.com/en/docs/about-claude/pricing', 'cited'],
   ['GPT-6.3 Astra', 'fr', '비공개', '≥272K 구간', '64', 'Max', ['8', '0.40', '40'], '≥272K 입력 요청 전체 2× (출력 1.5×)', 'https://platform.openai.com/docs/pricing', 'cited'],
   ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '2027-01-01 토큰가 인상 예정 (§10 각주)', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
+  ['Claude Opus 5.5', 'fr', '비공개', '1M', '59', 'Max', ['4', '0.20', '20'], 'Fast 모드 8/40 · 캐시읽기 5% 베이스', 'https://platform.claude.com/docs/en/models/opus-5-5/overview', 'cited'],
+  ['GPT-6.2 Sol', 'fr', '비공개', '≥272K 구간', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§10 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
   ['Kimi K3.1 Pro', 'op', '2.8T / 104B', '1M', '47', 'max 기본', ['2.00', '0.20', '10.00'], '캐시 쓰기 별도 $2/M(5분)·$4/M(1시간) · batch 60%', 'https://platform.kimi.ai/docs/pricing/chat', 'cited'],
   ['DeepSeek V4.1 Flash 1214', 'op', '552B+196B / 8·16B', '1M', '41', 'Max', ['0.15', '0.003', '0.60'], 'off-peak 기준 — 평일 01–04·06–10시(UTC) 피크 2× (0.30/0.006/1.20)', 'https://api-docs.deepseek.com/quick_start/pricing/', 'cited'],
   ['Amazon Ergo', 'op', '1.1T / 55B', '1M', '38', '—', ['1.00', '0.03', '3.00'], 'Bedrock 글로벌 CRIS 온디맨드 · US 리전 +10% · 캐시 쓰기 $1.25/M', 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html', 'cited'],
