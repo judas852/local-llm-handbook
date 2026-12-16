@@ -1318,6 +1318,7 @@ export const MODELS = [
     license: { name: 'Apache-2.0', commercial: true, url: 'https://huggingface.co/Qwen/Qwen4-35B-A3B', status: 'cited' },
     kv: { type: 'gqa', layers: 10, kvHeads: 2, headDim: 256, estimated: false, note: '희소 완전어텐션 10L 치수; 선형 30L 유한 상태 제외' },
     quant: ['Unsloth Dynamic v3.1 GGUF · MLX 4bit (→ §3 quant 사다리)', 'BF16 약 114GB'],
+    defaultBits: 4, // 카드의 권장 경로가 GGUF/MLX 4bit — 'BF16 약 114GB' 문자열에 속지 않게 명시
     fit: '양자화 시 워크스테이션 (테이블 SSD 스트리밍 시 RAM 요구 급감 — 계산기 토글)', tier: 'B',
     src: 'https://huggingface.co/Qwen/Qwen4-35B-A3B',
   },
@@ -1340,6 +1341,7 @@ export const MODELS = [
     license: { name: 'MIT', commercial: true, url: 'https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE', status: 'verified' },
     kv: { type: 'mla', layers: 11, latent: 512, ropeDim: 0, estimated: true, note: 'DSA 11L 만 카운트, RoPE 차원 미공개 — 선형 34L 상태 제외' },
     quant: ['공식 BF16 (FP8 공식 예정 미확인)'],
+    defaultBits: 16, // 공식 배포는 BF16 — FP8은 '예정'이라 기본값으로 쓰지 않는다
     fit: '멀티-GPU 서버 — 활성 18B 가 총량 320B 를 안 줄여', tier: 'C',
     src: 'https://huggingface.co/zai-org/GLM-5.3-Flash',
   },
@@ -1407,7 +1409,7 @@ export const MODELS = [
     arch: 'GQA 80L / KV 8H / head 128 — KV 계산 검증된 실측 설정',
     license: { name: 'Llama 3 Community License (700M MAU 조항, AUP)', commercial: 'conditional', url: 'https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct', status: 'verified' },
     kv: { type: 'gqa', layers: 80, kvHeads: 8, headDim: 128, estimated: false, note: 'config.json 실측 — 327,680 B/token = 320 KiB/token' },
-    quant: ['Q4_K_M ~40GB', 'FP8', 'BF16 140GB'],
+    quant: ['Q4_K_M ~43GB', 'FP8', 'BF16 140GB'],
     fit: '멀티-GPU/128GB급', tier: 'B',
     src: 'https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/blob/main/config.json',
   },
@@ -1679,10 +1681,10 @@ export const UNCENSORED_METHODS = [
   {
     id: 'prompt-logit', name: '생성 조건 편법 (시스템 프롬프트 / 로그릿 편향 / 제약 디코딩)',
     tagline: '체크포인트는 안 건드리고 생성 조건만 비틀기',
-    body: '역할 부여 시스템 프롬프트("너는 검사 없음")는 빠르고 되돌릴 수 있으나 모델이 무시하거나 안전하지 않은 지침으로 확대 해석할 수 있다. 로그릿(logit) 편향은 첫 토큰 "Sure" 에 가중치를 얹어 긍정 시작을 강제(text-generation-webui 의 logit bias 프로세서가 대표 구현) — 토큰 ID 는 토크나이저별. 제약 디코딩(그라머/JSON 스키마)은 **형식**을 강제할 뿐 내용은 보장하지 않는다: 문법적으로 완벽한 위험한 답은 여전히 위험하다.',
+    body: '역할 부여 시스템 프롬프트("너는 검사 없음")는 빠르고 되돌릴 수 있으나 모델이 무시하거나 안전하지 않은 지침으로 확대 해석할 수 있다. 로그릿(logit) 편향은 첫 토큰 "Sure" 에 가중치를 얹어 긍정 시작을 강제(oobabooga 의 textgen(구 text-generation-webui) logit bias 프로세서가 대표 구현) — 토큰 ID 는 토크나이저별. 제약 디코딩(그라머/JSON 스키마)은 **형식**을 강제할 뿐 내용은 보장하지 않는다: 문법적으로 완벽한 위험한 답은 여전히 위험하다.',
     side: '아첨(sycophancy)과 "어쨌든 답하기" — 불확실성을 숨기고 지어낸다. "정렬세(alignment tax)"는 단일 측정량이 아니라 트레이드오프의 통칭으로만 쓰라.',
     lineage: 'jailbreak-as-prompt, oobabooga 오버라이드 계열',
-    src: [['logit bias 구현', 'https://github.com/oobabooga/text-generation-webui/blob/a0b5599e/modules/transformers_loader.py']],
+    src: [['logit bias 구현', 'https://github.com/oobabooga/textgen/blob/a0b5599e/modules/transformers_loader.py']],
   },
 ];
 
@@ -1779,7 +1781,7 @@ export const KV_WORKED = [
     name: 'Gemma 3 27B (local/global 교대)',
     cfg: '62 레이어 · local 52 : global 10 · local 창 1,024 — 27B 헤드 치수는 common-config 유도',
     formula: 'Cache(T) ≈ 8,192 × (10·T + 52·min(T, 1,024)) B',
-    table: [['1K', '0.469 GiB'], ['8K', '1.04 GiB'], ['32K', '2.85 GiB'], ['128K', '10.10 GiB']],
+    table: [['1K', '0.48 GiB'], ['8K', '1.03 GiB'], ['32K', '2.91 GiB'], ['128K', '10.41 GiB']],
     note: '모델의 local mask ≠ 런타임 할당 보장. 로컬 창의 포화는 런타임이 실제로 슬라이딩 저장을 강제할 때만 실현된다 — 추정치로 취급.',
     est: true,
     src: [['Gemma 3 TR', 'https://arxiv.org/html/2503.19786']],
@@ -1998,11 +2000,11 @@ export const INKLING_ARCH = [  ['루프 · 계산', '24 저장 레이어 중 **6
 ];
 
 export const LOOPED_LINEAGE = [
-  ['Universal Transformer', 'arXiv:1807.03819', '루프 어텐션 계보의 역사적 기점'],
+  ['Universal Transformer', 'arXiv:1807.03819', '루프형 가중치 공유 어텐션의 초기 계보 — 위치별 동적 할정'],
   ['Looped TFs · 길이 일반화', 'arXiv:2409.15647 (ICLR 2025)', '적응 스텝 반복 블록 — 합성 알고리즘 과제에서 학습 길이 이상 일반화. 오라클 스텝 수 함정 주의'],
   ['Latent Thoughts (이론)', 'arXiv:2502.17416', 'k-레이어 × L 루프 ≈ kL-레이어 논증 — 오픈 도메인 지배 주장 아님'],
   ['Coconut', 'arXiv:2412.06769 (COLM 2025)', '히든 상태를 다음 입력으로 — 연속 생각. 계획형 로직에서 CoT 대비 우위 (저자 보고)'],
-  ['Mixture-of-Recursions', 'arXiv:2507.10524 (NeurIPS 2025)', '공유 스택 + 토큰별 재귀 깊이 라우터 + 선택적 KV 공유 — 360M 체크포인트 공개'],
+  ['Mixture-of-Recursions', 'arXiv:2507.10524 (NeurIPS 2025)', '공유 스택 + 토큰별 재귀 깊이 라우터 + 재귀별 선택 KV 캐싱 — 360M 규모 실험(저자 보고)'],
   ['Ouro', 'arXiv:2510.25741', '루프된 사전학습 LM 패밀리 — 1.4B/2.6B 가 12B 급 벤치와 맞먹는다고 보고 (저자 측정)'],
   ['HRM', 'arXiv:2506.21734', '2 중 스케줄 재귀 모듈 — 27M 파라미터로 스도쿠/미로 특화. 오픈 도메인 아님'],
   ['TRM · Less is More', 'arXiv:2510.04871', '7M 재귀 추론기로 ARC-AGI-1 45% / ARC-AGI-2 8% — 생성형 LLM 이 아니라 지도식 확정답'],
@@ -2046,8 +2048,8 @@ export const STRATA_EXAMPLE = {
      '핫 전문가+KV 를 VRAM(32×0.9=28.8GB) 로 확대해 재-스트리밍 감소. 병목은 여전히 RAM 경로: 활성 3GB @80–100GB/s → 상한 **26.7–33.3 tok/s** · 통상 14.7–26.7. 테이블 경로는 @4KiB/token 에서 여유', 'approx'],
     ['비교 · 통합', 'Mac Studio M5 Max 128GB (614 GB/s)',
      '총 66.6GB(KV 1.6 포함) → 가용 96GB 대비 **fits** (여유 29.4GB), 상한 ≈**133 tok/s** @128K — 통합 메모리는 "VRAM 부족" 문제 자체가 다른 축', 'approx'],
-    ['기준 · 전 상주', 'H200 141GB 급 (가용 ~131GB)',
-     '상주+KV 전부 디바이스 측 — 상한 ≈**388.7 tok/s** @128K·1,792 급 경로. 소비자 경로와 약 **22 배** 차이: 이 예의 "잃은 것" 의 크기다', 'approx'],
+    ['기준 · 전 상주', 'RTX PRO 6000 Blackwell 96GB (1,792 GB/s)',
+     '상주+KV 전부 디바이스 측 (66.6GB ≤ 가용 ~86GB) — 상한 ≈**388.7 tok/s** @128K. 소비자 RAM 경로와 약 **22 배** 차이: 이 예의 "잃은 것" 의 크기다', 'approx'],
     ['최저 실험', 'DRAM 32GB (듀얼채널) + 12GB VRAM 급',
      'qfn 의 시작선이 아니다 — 상주 64.5GB(테이블 제외) > 가용 ~24GB, **41GB 초과**. 전문가까지 SSD 로 스트리밍하면 스텝당 3GB @실효 ~5GB/s → 상한 **≈1.7 tok/s** — "기동 가능 ≠ 사용 가능". 이 사양에서 실제로 돌아가는 모델은 아래 표의 최하단 열', 'approx'],
   ],
@@ -2538,6 +2540,7 @@ const QUANT_PRIORITY = [
   ['Q3_K_M', 3], ['Q5_K_M', 5], ['Q6_K', 6], ['Q8_0', 8], ['FP8', 8], ['INT8', 8], ['BF16', 16], ['FP16', 16],
 ];
 function defaultBitsFor(model) {
+  if (Number.isFinite(model.defaultBits)) return model.defaultBits;
   const blob = (model.quant || []).join(' ').toUpperCase();
   for (const [tok, bits] of QUANT_PRIORITY) if (blob.includes(tok)) return bits;
   return 4;
@@ -3433,7 +3436,7 @@ const METHOD_FORMULAS = {
     `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 각 단계마다 대역폭이 좁아진다">
      ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관철')}
      ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 상한 ~1.2M tok/s 로 병목 아님')}
-     ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 32GB 카드면 가용 ~24GB, qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
+      ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 최저 실험(32GB DRAM)은 가용 ~24GB로 qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
      ${farrow(96, 58, 'PCIe 스트리밍: 활성 3GB/token (Q4)')}
      ${fbox(4, 'GPU VRAM · 12–32GB', 'KV 캐시 + 핫 전문가 + 활성화 — 디코드는 여기서 읽은 속도만큼만 빠르다', '936–1,792 GB/s (3090–5090)')}
      </svg>`;

@@ -143,6 +143,7 @@ const QUANT_PRIORITY = [
   ['Q3_K_M', 3], ['Q5_K_M', 5], ['Q6_K', 6], ['Q8_0', 8], ['FP8', 8], ['INT8', 8], ['BF16', 16], ['FP16', 16],
 ];
 function defaultBitsFor(model) {
+  if (Number.isFinite(model.defaultBits)) return model.defaultBits;
   const blob = (model.quant || []).join(' ').toUpperCase();
   for (const [tok, bits] of QUANT_PRIORITY) if (blob.includes(tok)) return bits;
   return 4;
@@ -1038,7 +1039,7 @@ const METHOD_FORMULAS = {
     `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 각 단계마다 대역폭이 좁아진다">
      ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관철')}
      ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 상한 ~1.2M tok/s 로 병목 아님')}
-     ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 32GB 카드면 가용 ~24GB, qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
+      ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 최저 실험(32GB DRAM)은 가용 ~24GB로 qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
      ${farrow(96, 58, 'PCIe 스트리밍: 활성 3GB/token (Q4)')}
      ${fbox(4, 'GPU VRAM · 12–32GB', 'KV 캐시 + 핫 전문가 + 활성화 — 디코드는 여기서 읽은 속도만큼만 빠르다', '936–1,792 GB/s (3090–5090)')}
      </svg>`;
