@@ -466,7 +466,7 @@ export const CLOUD_PRICES = [
   ['Gemini 4 Argon', '—', '—', '—', '2026-12-15 폐기 — 요청이 Carbon 으로 라우팅'],
   ['Grok 4.7', '2', '0.50', '6', '≥200K 프롬프트 전체 2× · Batch -20%'],
 ];
-export const CLOUD_NOTE = '출처: OpenAI developer pricing · Anthropic platform docs · Google AI Studio pricing · xAI docs (2026-12-15 접근). 캐시 읽기는 입력가의 0.05–0.1×. 같은 모델도 프롬프트 길이 임계(Haiku 100K 5×, GPT ≥272K 2×, Grok ≥200K 2×) 에서 값이 두 배가 된다 — "단가"가 아니라 구간함수. 참고: Gemini 3.8 Flash 의 2027-01-01 토큰 가격 인상은 Gemini 4 의 1/12 캐시쓰기 개편과 별개.';
+export const CLOUD_NOTE = '출처: OpenAI developer pricing · Anthropic platform docs · Google AI Studio pricing · xAI docs (2026-12-15 접근). 캐시 읽기는 통상 입력가의 0.05–0.1× — 예외: Fable 0.025×, Grok 0.25×. 같은 모델도 프롬프트 길이 임계(Haiku 100K 5×, GPT ≥272K 2×, Grok ≥200K 2×) 에서 값이 두 배가 된다 — "단가"가 아니라 구간함수. 참고: Gemini 3.8 Flash 의 2027-01-01 토큰 가격 인상은 Gemini 4 의 1/12 캐시쓰기 개편과 별개.';
 
 /* ─────────────────── why-local 핵심 논지 ─────────────────── */
 export const WHY_LOCAL = [
@@ -719,7 +719,7 @@ export const MOE_OFFLOAD = [
   ['MLX', '미확인', '—', '통합 메모리에 전부 "올라간다" ≠ 전문가 캐시 정책이 구현됐다 — 문서 없이 지원 단정 금지'],
   ['Apple Silicon', '특수', '오프로드 자체가 필요 없는 통합 메모리', '소형 활성 MoE 가 4bit·짧은 컨텍스트에서 ~100 tok/s 급 (oMLX: M4 Max 36GB · 108.4 TG) — 단 총량 30.5B 는 그대로 남는다'],
 ];
-export const MOE_OFFLOAD_NOTE = 'Implemented 2 · 함정 2 · 특수 1 — "X 가 MoE 오프로드 지원하나?" 는 경로와 실증으로만 확인한다. 첫 관문은 언제나 ① 총량 판정, 오프로드 ③ 은 그다음.';
+export const MOE_OFFLOAD_NOTE = 'Implemented 2 · 함정 1 · 미확인 1 · 특수 1 — "X 가 MoE 오프로드 지원하나?" 는 경로와 실증으로만 확인한다. 첫 관문은 언제나 ① 총량 판정, 오프로드 ③ 은 그다음.';
 
 /* ─────────────────── 엔진 × 백엔드 매트릭스 (raw/10 · 2026-12-15 고정) ─────────────────── */
 /* ★★★ 1 급 · ★★ 지원 · ◐ 부분 · — 없음. "버전 = 접근 시점 릴리스" */
@@ -788,7 +788,7 @@ export const INKLING_LOOP = {
 export const INKLING_ARCH = [  ['루프 · 계산', '24 저장 레이어 중 **6–17 (12 레이어) ×3 고정 패스** = 토큰당 48 레이어 패스 적용. 패스 수는 적응형이 아니다 (가변-루프 연구용 체크포인트가 별도 문서화).', 'verified'],
   ['루프 · 저장', '패스를 몇 번 돌아도 가중치 바이트는 그대로 — 루프는 계산 깊이를 더한다 (§4 "계산 ≠ 저장"과 같은 구도). 단 읽기량은 별개: 단일 패스 3.4B → **1.70 GB/token @Q4**, 루프 포함 5.4B → **2.70 GB/token** — 디코드 상한은 읽기량이 정한다.', 'approx'],
   ['라우팅', '활성 전문가 8 / 128. Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입됐다.', 'verified'],
-  ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K 에서 ≈**8.3 KiB/token**, 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
+  ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K·FP8 KV 에서 ≈**8.3 KiB/token** (BF16 은 2배 16.6 KiB), 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
   ['양자화 경로', '공식 NVFP4+MXFP8 혼합 약 20GB · ggml-org GGUF · mlx-community oQ4e-mtp (MTP 드래프트 가중치 포함). 공식 권장 32GB+ 통합메모리/VRAM — Apple Silicon·DGX Spark 급.', 'verified'],
 ];
 
@@ -887,9 +887,9 @@ export const HERETIC_CASE = {
   status: 'verified',
 };
 
-/* ─────────────────── §11 부록 — 용어 지도 ─────────────────── */
+/* ─────────────────── §12 부록 — 용어 지도 ─────────────────── */
 export const GLOSSARY = {
-  intro: '§1~§10은 모두 이 단어로 말한다. 개념 설명은 여기, 계산과 수치는 각 섹션에 있다. 순서는 헷갈리는 지점 그대로 — 입력이 출력으로 변하는 한 줄, 비교표 넷, 함정 둘.',
+  intro: '§1~§11은 모두 이 단어로 말한다. 개념 설명은 여기, 계산과 수치는 각 섹션에 있다. 순서는 헷갈리는 지점 그대로 — 입력이 출력으로 변하는 한 줄, 비교표 넷, 함정 둘.',
   flow: [
     ['프롬프트', '사람이 쓴 입력'],
     ['토크나이저', '조각 → ID'],
@@ -1004,9 +1004,9 @@ export const COMPARE_POINTS = [
 export const COMPARE_ROWS = [
   ['Claude Fable 5.2', 'fr', '비공개', '1M', '65', 'Max', ['8', '0.20', '40'], 'Fast 모드 16/80 · 캐시 읽기 0.025×', 'https://docs.anthropic.com/en/docs/about-claude/pricing', 'cited'],
   ['GPT-6.3 Astra', 'fr', '비공개', '≥272K 구간', '64', 'Max', ['8', '0.40', '40'], '≥272K 입력 요청 전체 2× (출력 1.5×)', 'https://platform.openai.com/docs/pricing', 'cited'],
-  ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '2027-01-01 토큰가 인상 예정 (§10 각주)', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
+  ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '1/12 캐시쓰기 개편 계보 (§11 아래 스냅) — Gemini 3.8 Flash 의 2027-01-01 인상과는 별개', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
   ['Claude Opus 5.5', 'fr', '비공개', '1M', '59', 'Max', ['4', '0.20', '20'], 'Fast 모드 8/40 · 캐시읽기 5% 베이스', 'https://platform.claude.com/docs/en/models/opus-5-5/overview', 'cited'],
-  ['GPT-6.2 Sol', 'fr', '비공개', '≥272K 구간', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§10 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
+  ['GPT-6.2 Sol', 'fr', '비공개', '≥272K 구간', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§11 가격 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
   ['Kimi K3.1 Pro', 'op', '2.8T / 104B', '1M', '47', 'max 기본', ['2.00', '0.20', '10.00'], '캐시 쓰기 별도 $2/M(5분)·$4/M(1시간) · batch 60%', 'https://platform.kimi.ai/docs/pricing/chat', 'cited'],
   ['DeepSeek V4.1 Flash 1214', 'op', '552B+196B / 8·16B', '1M', '41', 'Max', ['0.15', '0.003', '0.60'], 'off-peak 기준 — 평일 01–04·06–10시(UTC) 피크 2× (0.30/0.006/1.20)', 'https://api-docs.deepseek.com/quick_start/pricing/', 'cited'],
   ['Amazon Ergo', 'op', '1.1T / 55B', '1M', '38', '—', ['1.00', '0.03', '3.00'], 'Bedrock 글로벌 CRIS 온디맨드 · US 리전 +10% · 캐시 쓰기 $1.25/M', 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html', 'cited'],

@@ -589,7 +589,7 @@ function recompute() {
     const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
     const svg = mk('svg', {
       viewBox: `0 0 ${W} ${H}`, class: 'ladder-svg', role: 'img',
-      'aria-label': '양자화 사다리 산점도 — Qwen4-35B-A3B의 MoE 상주 가중치 대 BF16 top-1 일치율. UD-IQ1_S 에서 80.1% 로 급락했다가 크론과 함께 상승, UD-Q8_K_XL 95.5%.',
+      'aria-label': '양자화 사다리 산점도 — Qwen4-35B-A3B의 MoE 상주 가중치 대 BF16 top-1 일치율. UD-IQ1_S 에서 80.1% 로 급락했다가 상주 용량이 늘며 회복, UD-Q8_K_XL 95.5%.',
     });
 
     for (let p = 80; p <= 100; p += 5) {
@@ -1293,7 +1293,7 @@ const METHOD_FORMULAS = {
     const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
     const svg = mk('svg', {
       viewBox: `0 0 ${W} ${H}`, class: 'cmp-svg', role: 'img',
-      'aria-label': '품질-가격 산점도 — x축 호스티드 입력가 로그스케일, y축 AA Intelligence Index. 닫힌 프론티어 3종은 우상(높은 품질·높은 가격), 오픈웨이트 10종은 가격 열 배 아래에 index 20~47 로 분포한다.',
+      'aria-label': '품질-가격 산점도 — x축 호스티드 입력가 로그스케일, y축 AA Intelligence Index. 닫힌 프론티어 5종은 우상(높은 품질·높은 가격), 오픈웨이트 10종은 가격 열 배 아래에 index 20~47 로 분포한다.',
     });
 
     for (const gx of [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]) {
@@ -1395,7 +1395,7 @@ const METHOD_FORMULAS = {
     ab.appendChild(el('li', 'why-item', `<strong>${esc(title)}</strong> — ${rich(body)}`)));
 })();
 
-/* ══ §11 부록 — 용어 지도 ══ */
+/* ══ §12 부록 — 용어 지도 ══ */
 (function glossary() {
   $('gloss-intro').innerHTML = rich(GLOSSARY.intro);
 
