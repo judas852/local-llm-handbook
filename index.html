@@ -580,6 +580,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .strata-forks { max-width: 640px; margin-bottom: 10px; }
 /* §10 qfn 작동 예 — 얻는 것/잃는 것 2열 */
 .strata-example-block .table-wrap { margin-bottom: 10px; }
+.strata-flow svg { width: 100%; min-width: 620px; display: block; }
 .gl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
 .gl-h { font-size: 12.5px; margin: 0 0 6px; letter-spacing: .04em; }
 .gl-gain { color: var(--ok); }
@@ -2047,13 +2048,19 @@ export const STRATA_EXAMPLE = {
      '총 66.6GB(KV 1.6 포함) → 가용 96GB 대비 **fits** (여유 29.4GB), 상한 ≈**133 tok/s** @128K — 통합 메모리는 "VRAM 부족" 문제 자체가 다른 축', 'approx'],
     ['기준 · 전 상주', 'H200 141GB 급 (가용 ~131GB)',
      '상주+KV 전부 디바이스 측 — 상한 ≈**388.7 tok/s** @128K·1,792 급 경로. 소비자 경로와 약 **22 배** 차이: 이 예의 "잃은 것" 의 크기다', 'approx'],
+    ['최저 실험', 'DRAM 32GB (듀얼채널) + 12GB VRAM 급',
+     'qfn 의 시작선이 아니다 — 상주 64.5GB(테이블 제외) > 가용 ~24GB, **41GB 초과**. 전문가까지 SSD 로 스트리밍하면 스텝당 3GB @실효 ~5GB/s → 상한 **≈1.7 tok/s** — "기동 가능 ≠ 사용 가능". 이 사양에서 실제로 돌아가는 모델은 아래 표의 최하단 열', 'approx'],
   ],
   runnable: [
-    ['Qwen3.8-27B', '27B → 13.5GB @Q4', '단일 24GB 카드 상주 (§1: "4bit 시 24GB 소비자 GPU")'],
-    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB) — 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§9 해부표)'],
-    ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4', '24GB 카드 타이트 (128K KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예'],
-    ['Qwen3.8-Flash-Next', '180B → 90GB, 테이블 스트리밍 시 상주 64.5GB', '이 표의 예 — 시스템 RAM 공조 없이는 들어갈 자리가 없다'],
-    ['GLM-5.3 이상', '753B → 376GB @Q4 · Ergo 626GB (공식 MXFP4) · Kimi 2.8T → 1.4TB @Q4', '소비자 단일 머신 영역 밖 — 멀티-GPU/클러스터 (tier C)'],
+    ['Qwen3.8-27B', '27B → 13.5GB @Q4', '단일 24GB 카드 상주 (§1: "4bit 시 24GB 소비자 GPU")',
+     '기동 — 단 dense 는 스텝당 전체 재읽기 13.5GB → 상한 5.9–7.4 tok/s, 대폭 저하'],
+    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB) — 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§9 해부표)',
+     '기동 — 상주 13.7GB vs 가용 24GB fits (여유 10.3GB) · 활성 2.7GB/step → 상한 29.6–37.0 · KV 1.1GB 는 12GB VRAM 내'],
+    ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4', '24GB 카드 타이트 (128K KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예',
+     '기동 — 상주 19GB vs 가용 24GB fits (여유 5.0GB) · 활성 1.5GB/step → 상한 53.3–66.7 · KV 1.34GB @128K 는 VRAM 내'],
+    ['Qwen3.8-Flash-Next', '180B → 90GB, 테이블 스트리밍 시 상주 64.5GB', '이 표의 예 — 시스템 RAM 공조 없이는 들어갈 자리가 없다',
+     '불가 — 상주 64.5GB 가 가용 24GB 를 41GB 초과. SSD 응급로도 ≈1.7 tok/s'],
+    ['GLM-5.3 이상', '753B → 376GB @Q4 · Ergo 626GB (공식 MXFP4) · Kimi 2.8T → 1.4TB @Q4', '소비자 단일 머신 영역 밖 — 멀티-GPU/클러스터 (tier C)', '불가'],
   ],
   gain: [
     '용량 상한이 VRAM(24–32GB) 에서 VRAM+RAM 합산(120–224GB) 으로 올라간다 — 180B 급 MoE 가 소비자 단일 기계에서 "돌아간다". 모델은 그대로이고 하드웨어 예산이 분리된다.',
@@ -3413,8 +3420,26 @@ const METHOD_FORMULAS = {
   /* qfn 작동 예 — 계층/사양/구동가능/득실 */
   const se = $('strata-example');
   const X = STRATA_EXAMPLE;
+  // 계층 흐름 다이어그램 — 표시 상수 (배역·산식은 tiers/specs 와 동일 근원)
+  const fbox = (y, title, body, bw) =>
+    `<rect x="8" y="${y}" width="674" height="50" rx="6" fill="var(--bg-2)" stroke="var(--line-strong)"/>
+     <text x="22" y="${y + 20}" class="svg-step">${esc(title)}</text>
+     <text x="22" y="${y + 37}" class="svg-note">${esc(body)}</text>
+     <text x="668" y="${y + 29}" text-anchor="end" class="svg-note" fill="var(--warn)">${esc(bw)}</text>`;
+  const farrow = (yFrom, yTo, label) =>
+    `<path d="M 340 ${yFrom} L 340 ${yTo}" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr)"/>
+     <text x="352" y="${(yFrom + yTo) / 2 + 4}" class="svg-note">${esc(label)}</text>`;
+  const flowSvg =
+    `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 각 단계마다 대역폭이 좁아진다">
+     ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관철')}
+     ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 상한 ~1.2M tok/s 로 병목 아님')}
+     ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 가중치 — 매 스텝 활성분만 스트리밍 · 32GB 카드면 가용 ~24GB, qfn 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
+     ${farrow(96, 58, 'PCIe 스트리밍: 활성 3GB/token (Q4)')}
+     ${fbox(4, 'GPU VRAM · 12–32GB', 'KV 캐시 + 핫 전문가 + 활성화 — 디코드는 여기서 읽은 속도만큼만 빠르다', '936–1,792 GB/s (3090–5090)')}
+     </svg>`;
   se.innerHTML =
     `<p class="strata-what">${rich(X.intro)}</p>
+     <div class="table-wrap strata-flow">${flowSvg}</div>
      <div class="table-wrap">
        <table class="tbl" aria-label="가중치 메모리 계층">
          <thead><tr><th scope="col">계층</th><th scope="col">거주하는 것</th><th scope="col">대역폭</th></tr></thead>
@@ -3433,9 +3458,9 @@ const METHOD_FORMULAS = {
      </div>
      <div class="table-wrap">
        <table class="tbl" aria-label="Strata 소비자 시나리오 구동 가능 모델">
-         <thead><tr><th scope="col">모델</th><th scope="col">@Q4 용량</th><th scope="col">소비자 단일 머신</th></tr></thead>
-         <tbody>${X.runnable.map(([m, cap, note]) =>
-           `<tr><th scope="row">${esc(m)}</th><td class="mono">${esc(cap)}</td><td>${rich(note)}</td></tr>`).join('')}
+         <thead><tr><th scope="col">모델</th><th scope="col">@Q4 용량</th><th scope="col">24GB VRAM + 96GB RAM</th><th scope="col">최저 실험: 12GB VRAM + 32GB DRAM</th></tr></thead>
+         <tbody>${X.runnable.map(([m, cap, note, floor]) =>
+           `<tr><th scope="row">${esc(m)}</th><td class="mono">${esc(cap)}</td><td>${rich(note)}</td><td>${rich(floor)}</td></tr>`).join('')}
          </tbody>
        </table>
      </div>

@@ -571,6 +571,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .strata-forks { max-width: 640px; margin-bottom: 10px; }
 /* §10 qfn 작동 예 — 얻는 것/잃는 것 2열 */
 .strata-example-block .table-wrap { margin-bottom: 10px; }
+.strata-flow svg { width: 100%; min-width: 620px; display: block; }
 .gl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
 .gl-h { font-size: 12.5px; margin: 0 0 6px; letter-spacing: .04em; }
 .gl-gain { color: var(--ok); }
