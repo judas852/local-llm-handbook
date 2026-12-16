@@ -27,7 +27,7 @@
    `HARNESS_LOOP` 루프 다이어그램 (SVG 6스텝 순환) + "왜 루프 안에서는 거절이 다른 문제인가" (`HARNESS_UNCENSORED_WHY`) +
    `HARNESS_TABLE` 하네스 비교 + `TOOL_FORMATS` + `HERETIC_CASE` 사례 카드(교정·verified 배지).
    하이라이트 한 줄: "모델은 제안하고, 하네스가 실행을 결정한다."
-10. **§9 루프형 추론** — `LOOPED_DEFS` 3갈래표 + `LOOPED_CASE` 앵커 카드(체크리스트·caveat·§1/§5 크로스링크) + `INKLING_ARCH` 아키텍처 해부표(카드 원문 verified + calc 공식 도출 approx 구분) + `LOOPED_LINEAGE`(arXiv 링크) + `LOOPED_NOTES`.
+10. **§9 루프형 추론** — `LOOPED_DEFS` 3갈래표 + `LOOPED_CASE` 앵커 카드(체크리스트·caveat·§1/§5 크로스링크) + `INKLING_ARCH` 아키텍처 해부표(카드 원문 verified + calc 공식 도출 approx 구분) + `INKLING_LOOP` 루프 산식(저장 불변/깊이 ×2/읽기 ×1.6 표 + 24→48 레이어 스트립 SVG + "배수는 깊이지 가중치가 아니다" 케벳) + `LOOPED_LINEAGE`(arXiv 링크) + `LOOPED_NOTES`.
 11. **§10 실행 환경** — `ENGINE_BACKENDS` 엔진×백엔드 매트릭스(★ 등급, 백엔드 간 동급 아님) + `BACKEND_NOTES` 백엔드 4계보 카드(Metal/CUDA/ROCm/Vulkan 의 정체와 실전 주의) + `STRATA` 생태계(자가 보고 배지) + `STRATA_EXAMPLE` qfn 작동 예(메모리 계층표·최저/권장 사양·구동 가능 모델·얻는 것/잃는 것 2열 — 수치는 calc.js 공식 도출, Strata 실측 아님) + `CLOUD_PRICES` 표 (왜 로컬의 경제학).
 12. **푸터** — as-of, 검증 상태 범례, 원 프로젝트 why-local-llm 각색 고지, 주요 출처.
 

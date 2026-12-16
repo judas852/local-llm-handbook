@@ -586,6 +586,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .gl-lose { color: var(--warn); }
 @media (max-width: 860px) { .gl-grid { grid-template-columns: 1fr; } }
 .inkling-arch { margin-top: 12px; }
+.inkling-loop-diagram svg { width: 100%; min-width: 640px; display: block; }
+.inkling-loop-diagram { margin-top: 12px; }
 
 /* ── §7 응답 지표 · 추측 디코딩 카드 ── */
 .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -1159,6 +1161,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
     <h3>사례 앵커 — 가중치 공유 루프가 체크포인트가 된 순간</h3>
     <div id="looped-case" class="heretic-wrap"><!-- app.js hydrates --></div>
     <div id="inkling-arch" class="table-wrap inkling-arch"><!-- app.js hydrates --></div>
+  </div>
+
+  <div class="sub-block">
+    <h3>루프 산식 — 곱해지는 건 가중치가 아니라 깊이</h3>
+    <div id="inkling-loop"><!-- app.js hydrates --></div>
   </div>
 
   <div class="sub-block">
@@ -1969,9 +1976,20 @@ export const LOOPED_CASE = {
   caveat: '1M 컨텍스트는 문서된 한도일 뿐 — "루프가 길이 일반화를 준다"는 1 차 근거는 확인되지 않았다 (raw/06 검증 노트).',
 };
 
+/* Inkling 루프 산식 — "n 배"는 깊이 배수지 가중치 배수가 아니다. 읽기량은 calc.js 공식 도출 (approx). */
+export const INKLING_LOOP = {
+  lead: '"루프로 더 강하게"가 곱하는 것은 **깊이**지 가중치가 아니다. 체크포인트는 그대로고, 같은 블록을 몇 번 태우는가로 계산 깊이를 산다.',
+  math: [
+    ['저장', '26.4B — 불변', '패스 수와 무관하게 파일은 하나. 루프는 가중치를 복제·추가하지 않는다'],
+    ['계산 깊이', '24 → 48 레이어 패스/token', '저장 24개 중 루프 블록(6–17, 12개)을 ×3 — 12 + 36 = 48 패스. 블록 자체 ×3, 모델 전체로는 ×2'],
+    ['활성 읽기', '3.4B → 5.4B (×1.6)', 'Q4 기준 1.70 → 2.70 GB/token — 추가 비용은 공유 블록 재읽기 약 1B/패스이지, 읽기 ×3 이 아니다'],
+  ],
+  diagram: { saved: 24, loopFrom: 6, loopTo: 17, passes: 3 },
+  caution: '"n 배 가중치로 추론한다"는 식의 해석은 함정이다 — 26.4B 는 추론 중에도 26.4B 다. ×n 이 되는 것은 레이어 패스고, "k 레이어 × L 루프 ≈ kL 레이어"의 등가 심도 주장은 합성 작업 구성(2502.17416, §9 계보)이지 오픈 도메인 성능 보장이 아니다. 성능 이득은 자체 보고이며 독립 재현은 없고, 릴리스 체크포인트의 패스는 고정 — 모델이 매 턴 고르는 값이 아니다.',
+};
+
 /* Inkling 아키텍처 해부 — 카드 원문 (verified) + calc.js 공식 도출 (approx: 계산기 산식과 동일 근원) */
-export const INKLING_ARCH = [
-  ['루프 · 계산', '24 저장 레이어 중 **6–17 (12 레이어) ×3 고정 패스** = 토큰당 48 레이어 패스 적용. 패스 수는 적응형이 아니다 (가변-루프 연구용 체크포인트가 별도 문서화).', 'verified'],
+export const INKLING_ARCH = [  ['루프 · 계산', '24 저장 레이어 중 **6–17 (12 레이어) ×3 고정 패스** = 토큰당 48 레이어 패스 적용. 패스 수는 적응형이 아니다 (가변-루프 연구용 체크포인트가 별도 문서화).', 'verified'],
   ['루프 · 저장', '패스를 몇 번 돌아도 가중치 바이트는 그대로 — 루프는 메모리가 아니라 계산 깊이를 더한다 (§4 "계산 ≠ 저장"과 같은 축). 단 읽기량은 별개: 단일 패스 3.4B → **1.70 GB/token @Q4**, 루프 포함 5.4B → **2.70 GB/token** — 디코드 상한은 읽기량이 정한다.', 'approx'],
   ['라우팅', '활성 전문가 8 / 128. Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입됐다.', 'verified'],
   ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K 에서 ≈**8.3 KiB/token**, 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
@@ -3288,6 +3306,57 @@ const METHOD_FORMULAS = {
          `<tr><th scope="row" class="mono">${esc(part)}</th><td>${rich(text)}</td><td>${statusBadge(st)}</td></tr>`).join('')}
        </tbody>
      </table>`;
+
+  const lp = $('inkling-loop');
+  const IL = INKLING_LOOP;
+  const D = IL.diagram;
+  const cell = (x, y, s, loopy, op) =>
+    `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2" fill="${loopy ? 'var(--accent)' : 'var(--bg-2)'}" fill-opacity="${loopy ? op : 1}" stroke="var(--line-strong)" stroke-width=".6"/>`;
+  // 저장 스트립: 24칸, 루프 블록 강조
+  let row1 = '', x1 = 10;
+  for (let i = 1; i <= D.saved; i++) {
+    const loopy = i >= D.loopFrom && i <= D.loopTo;
+    row1 += cell(x1, 30, 20, loopy, 0.85);
+    x1 += 24;
+  }
+  // 패스 스트립: pre(5) + 루프×3(각 12, 그룹 간 간격) + post(7) = 48
+  const pre = D.loopFrom - 1, mid = D.loopTo - D.loopFrom + 1, post = D.saved - D.loopTo;
+  let row2 = '', x2 = 10;
+  const groups = [
+    { n: pre, loopy: false, op: 1 },
+    { n: mid, loopy: true, op: 0.85 },
+    { n: mid, loopy: true, op: 0.55 },
+    { n: mid, loopy: true, op: 0.3 },
+    { n: post, loopy: false, op: 1 },
+  ];
+  groups.forEach((g, gi) => {
+    for (let i = 0; i < g.n; i++) { row2 += cell(x2, 112, 11, g.loopy, g.op); x2 += 13; }
+    x2 += 10;
+    void gi;
+  });
+  lp.innerHTML =
+    `<p class="strata-line">${rich(IL.lead)}</p>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="루프 산식 — 저장·깊이·읽기">
+         <thead><tr><th scope="col">축</th><th scope="col">배수</th><th scope="col">설명</th></tr></thead>
+         <tbody>${IL.math.map(([axis, mult, note]) =>
+           `<tr><th scope="row">${esc(axis)}</th><td class="mono">${esc(mult)}</td><td>${rich(note)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="table-wrap inkling-loop-diagram">
+       <svg viewBox="0 0 690 164" role="img" aria-label="저장 레이어 24개가 토큰당 48개 레이어 패스로 적용되는 다이어그램 — 루프 블록 6부터 17까지는 세 번 반복">
+         <text x="10" y="16" class="svg-note">저장 레이어 24 · 체크포인트 26.4B — 패스와 무관하게 이 그대로</text>
+         ${row1}
+         <text x="130" y="70" class="svg-note">루프 블록 (6–17)</text>
+         <path d="M 272 74 L 272 92 M 267 86 L 272 94 L 277 86" stroke="var(--accent)" fill="none" stroke-width="1.4"/>
+         <text x="284" y="88" class="svg-note" fill="var(--accent)">×3</text>
+         <text x="10" y="108" class="svg-note">토큰당 적용 = 48 레이어 패스 = 앞 5 + 루프 12×3 + 뒤 7</text>
+         ${row2}
+         <text x="10" y="140" class="svg-note">패스 1 · 패스 2 · 패스 3 — 같은 블록을 다시 태운다 · 추가는 읽기 1.0 GB/token @Q4 뿐</text>
+       </svg>
+     </div>
+     <p class="caveat">${rich(IL.caution)}</p>`;
 
   const lin = $('looped-lineage');
   LOOPED_LINEAGE.forEach(([name, id, note]) => {

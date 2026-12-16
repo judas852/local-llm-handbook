@@ -919,6 +919,57 @@ const METHOD_FORMULAS = {
        </tbody>
      </table>`;
 
+  const lp = $('inkling-loop');
+  const IL = INKLING_LOOP;
+  const D = IL.diagram;
+  const cell = (x, y, s, loopy, op) =>
+    `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2" fill="${loopy ? 'var(--accent)' : 'var(--bg-2)'}" fill-opacity="${loopy ? op : 1}" stroke="var(--line-strong)" stroke-width=".6"/>`;
+  // 저장 스트립: 24칸, 루프 블록 강조
+  let row1 = '', x1 = 10;
+  for (let i = 1; i <= D.saved; i++) {
+    const loopy = i >= D.loopFrom && i <= D.loopTo;
+    row1 += cell(x1, 30, 20, loopy, 0.85);
+    x1 += 24;
+  }
+  // 패스 스트립: pre(5) + 루프×3(각 12, 그룹 간 간격) + post(7) = 48
+  const pre = D.loopFrom - 1, mid = D.loopTo - D.loopFrom + 1, post = D.saved - D.loopTo;
+  let row2 = '', x2 = 10;
+  const groups = [
+    { n: pre, loopy: false, op: 1 },
+    { n: mid, loopy: true, op: 0.85 },
+    { n: mid, loopy: true, op: 0.55 },
+    { n: mid, loopy: true, op: 0.3 },
+    { n: post, loopy: false, op: 1 },
+  ];
+  groups.forEach((g, gi) => {
+    for (let i = 0; i < g.n; i++) { row2 += cell(x2, 112, 11, g.loopy, g.op); x2 += 13; }
+    x2 += 10;
+    void gi;
+  });
+  lp.innerHTML =
+    `<p class="strata-line">${rich(IL.lead)}</p>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="루프 산식 — 저장·깊이·읽기">
+         <thead><tr><th scope="col">축</th><th scope="col">배수</th><th scope="col">설명</th></tr></thead>
+         <tbody>${IL.math.map(([axis, mult, note]) =>
+           `<tr><th scope="row">${esc(axis)}</th><td class="mono">${esc(mult)}</td><td>${rich(note)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="table-wrap inkling-loop-diagram">
+       <svg viewBox="0 0 690 164" role="img" aria-label="저장 레이어 24개가 토큰당 48개 레이어 패스로 적용되는 다이어그램 — 루프 블록 6부터 17까지는 세 번 반복">
+         <text x="10" y="16" class="svg-note">저장 레이어 24 · 체크포인트 26.4B — 패스와 무관하게 이 그대로</text>
+         ${row1}
+         <text x="130" y="70" class="svg-note">루프 블록 (6–17)</text>
+         <path d="M 272 74 L 272 92 M 267 86 L 272 94 L 277 86" stroke="var(--accent)" fill="none" stroke-width="1.4"/>
+         <text x="284" y="88" class="svg-note" fill="var(--accent)">×3</text>
+         <text x="10" y="108" class="svg-note">토큰당 적용 = 48 레이어 패스 = 앞 5 + 루프 12×3 + 뒤 7</text>
+         ${row2}
+         <text x="10" y="140" class="svg-note">패스 1 · 패스 2 · 패스 3 — 같은 블록을 다시 태운다 · 추가는 읽기 1.0 GB/token @Q4 뿐</text>
+       </svg>
+     </div>
+     <p class="caveat">${rich(IL.caution)}</p>`;
+
   const lin = $('looped-lineage');
   LOOPED_LINEAGE.forEach(([name, id, note]) => {
     const m = String(id).match(/arXiv:(\d{4}\.\d{4,5})/);

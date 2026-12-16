@@ -577,6 +577,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .gl-lose { color: var(--warn); }
 @media (max-width: 860px) { .gl-grid { grid-template-columns: 1fr; } }
 .inkling-arch { margin-top: 12px; }
+.inkling-loop-diagram svg { width: 100%; min-width: 640px; display: block; }
+.inkling-loop-diagram { margin-top: 12px; }
 
 /* ── §7 응답 지표 · 추측 디코딩 카드 ── */
 .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
