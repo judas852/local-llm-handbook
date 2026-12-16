@@ -807,12 +807,17 @@ function recompute() {
     mb.appendChild(tr);
   });
   $('moe-bytes-note').textContent = MOE_ACTIVE_BYTES_NOTE;
+  const MOE_STANCE_BADGE = { implemented: 'st-verified', '함정': 'st-unverified', '미확인': 'st-approx', '특수': 'st-cited' };
   const mo = $('moe-offload');
-  MOE_OFFLOAD.forEach(([path, desc]) => {
+  MOE_OFFLOAD.forEach(([engine, stance, path, evidence]) => {
     const tr = el('tr');
-    tr.innerHTML = `<th scope="row" class="mono">${esc(path)}</th><td>${rich(desc)}</td>`;
+    tr.innerHTML =
+      `<th scope="row" class="mono">${esc(engine)}</th>` +
+      `<td><span class="badge ${MOE_STANCE_BADGE[stance] || 'st-unverified'}">${esc(stance)}</span></td>` +
+      `<td>${rich(path)}</td><td>${rich(evidence)}</td>`;
     mo.appendChild(tr);
   });
+  $('moe-offload-note').textContent = MOE_OFFLOAD_NOTE;
 })();
 
 /* ══ §6 벤치마크 ══ */

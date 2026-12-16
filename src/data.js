@@ -90,17 +90,6 @@ export const MODELS = [
     src: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash',
   },
   {
-    id: 'minimax-m4', name: 'MiniMax-M4', dev: 'MiniMax', date: '미확인',
-    totalB: null, activeB: null, context: null,
-    paramNote: '이번 패스에서 공식 HF 저장소 미확인 — 카드 채우기 임의 대입 금지',
-    arch: '미확인',
-    license: { name: '미확인', commercial: null, url: null, status: 'unverified' },
-    kv: null,
-    quant: ['미확인'],
-    fit: '—', tier: '—',
-    src: null,
-  },
-  {
     id: 'amazon-ergo', name: 'Amazon Ergo', dev: 'Amazon Frontier Model Research', date: '2026-12-01',
     totalB: 1100, activeB: 55, context: 1048576,
     paramNote: '1.1T MoE — 256 라우팅 8+1 공유, 첫 레이어 dense',
@@ -532,6 +521,32 @@ export const KV_CONTEXT = [
   '정보를 묶어 놓냐 흩뿌리냐만으로 성능이 크게 바뀐다 (GPT-4-turbo·Gemini-1.5-Pro 저하 보고) — "배치가 아니라 조직이 문제"를 지지하지, 단일 저하율은 지지하지 않는다.',
 ];
 
+/* ─────────────────── MFlashKV — 프로덕션 사례 (arXiv 2612.09588 · 2026-12-06 · 2026-12-16 접근) ─────────────────── */
+export const MFLASH_INTRO = '희소 어텐션은 계산을 줄였지만-history 는 없애지 못했다. 멀티턴 에이전트는 도구 호출·추론 턴을 넘나들며 방대한 KV 히스토리를 누적하고, 어떤 블록이 "관련 있느냐"는 스텝마다 다시 섞인다 — 전체 KV 상태를 어디엔가 보관해야 한다. HBM 이 없으면 host DRAM, 그것도 비싸다. SSD 에 두면 싼데 읽기 지연이 발목을 잡는다. 기존 시스템은 모델을 블랙박스로 취급하고 다음 스텝의 선택을 **추측**해서 미리 당기는 prefetch 를 쓴다 — 맞지 않으면 보정 처리 자체가 추가 지연이다. MFlashKV 의 뒤집기: **선택 시점을 모델 설계로 앞당긴다.** 프로덕션 모델 MiniMax-M4 의 희소 어텐션(MSA2) 이 2 레이어 앞에서 선택을 확정하고, 어텐션이 그 실제 결과를 소비한다. 확정과 소비 사이에 "읽기 창"이 구조적으로 생기고, SSD 지연이 그 창 안에 숨는다.';
+
+export const MFLASH_HOW = [
+  ['앞다보기는 추측이 아니다', '학습에 참여한 2-레이어 lookahead 가 어텐션이 소비할 **실제 선택**을 만든다 — 추측이 아니니 어긋남에 대한 보정이 없고, 선택 창과 페치 창이 분리된다. 페치는 보정이 아니라 예약이다.'],
+  ['인덱스는 HBM 에, 본체는 SSD 에', '학습된 인덱스 압축으로 인덱스만 HBM 에 상주시키고, 본체는 페이지 정렬 블록으로 썬다 — 결손 블록 하나는 **4 KiB 읽기 한 번**에 끝난다.'],
+  ['미스를 상한으로 묶기', '캐쉬 플래너가 GPU 당 exact-LRU 풀 하나를 레이어·요청 공유로 굴리고, prefill 단계 선택으로 풀을 먼저 데운다 — 읽기 창당 결손 수가 상한 안에 들어간다.'],
+  ['I/O 에 CPU 를 빼기', 'GPU 가 구동하는 운반 — submit/finish 2 단계 배치로 양쪽 엔드포인트에서 I/O 당 CPU 작업이 없다. CUDA 커널은 NVMe 큐를 직접, RoCEv2 는 DOCA GPUNetIO 로; Ascend 는 AIV 코어가 전용 UDMA 큐를 몰고 AMD·Moore Threads 경로도 있다 (→ §10).'],
+];
+
+export const MFLASH_NUMBERS = [
+  ['Janus 대비 출력 처리량 (추측 prefetch SOTA)', '1.5–1.8×', '원문(논문) 직접'],
+  ['토큰당 출력 지연', '−48–52%', '원문(논문) 직접'],
+  ['토큰당 출력 시간 (중간값)', '14.2 ms — SSD 변형이 all-HBM 기준과 동률', '공식 블로그 인용'],
+  ['GB 당 비용 vs HBM', '−99.4% (2026-11 평균 가격 기준)', '공식 블로그 인용'],
+  ['라이선스 · 구현 경로', 'MIT — CUDA 12.2+(Ampere+)/ Ascend(AArch64·CANN)/ AMD(ROCm XIO)/ Moore Threads(MUSA)', '저장소 직접'],
+];
+
+export const MFLASH_WARN = '두 가지 주의. **①** 커널 모듈이 지정 NVMe 컨트롤러를 **독점 통제**한다 — 로드 전 파일시스템 언마운트·스왑 해제가 필요하고, 드라이버가 unbind 되면 "Linux 는 블록 디바이스 접근을 잃는다". 날것 쓰기는 파일시스템을 부수므로 전용 오프라인 SSD 기본. **②** 2 차 출처의 "pre-MoE 앞다보기"라는 표현은 원문에서 확인되지 않았다 — 원문은 "2 레이어 앞"만 명시. 참고로 M4 는 논문에서 3T 급 프로덕션 모델로 확인되지만 오픈웨이트 여부도 여전히 미확인 — §1 제외 판단은 유효하다.';
+
+export const MFLASH_SRC = [
+  ['논문 2612.09588', 'https://arxiv.org/abs/2612.09588'],
+  ['MiniMax 공식 블로그', 'https://www.minimax.io/blog/mflashkv-open'],
+  ['GitHub 저장소 (MIT)', 'https://github.com/MiniMax-AI/MFlashKV'],
+];
+
 /* ─────────────────── 양자화 (raw/03 · llama.cpp 실측표 기준) ─────────────────── */
 export const QUANT_WHY = '양자화는 **가중치를 16-bit 실수보다 거친 코드로 다시 쓰는 것**이다. 70B 모델은 BF16 에서 140GB, 4-bit 로 약 35GB — 24GB 카드에서 돌고 안 도는 게 이 차이로 나뉜다. 가능한 이유: 학습된 가중치 분포는 중복이 많아서, 정밀도 눈금을 내려도 생성 결과에 실재하는 노이즈보다 작게 왜곡이 남는다. 추론 시점 압축(PTQ)이라 압축본은 사본이다 — 원본 체크포인트는 그대로 남고 언제든 되돌린다.';
 
@@ -672,11 +687,11 @@ export const SPEC_DECODE_NOTES = [
   ['디퓨전 LLM 은 별개 계열', '병렬 위치 생성이라 "AR 손실 없는 가속"이 아니다. 제조사 tok/s ≠ 토큰/디퓨전 스텝 ≠ 수용 드래프트 ≠ AR 출력 tok/s. 스텝을 줄이면 품질이 떨어진다 — LLaDA 계열은 같은 크기 Qwen3 AR 을 일방적으로 앞지지 않는다 (2026 독립 분석).'],
 ];
 
-/* ─────────────────── MoE: 계산 ≠ 저장 (raw/04) ─────────────────── */
+/* ─────────────────── MoE: 계산 ≠ 저장 (raw/04) — 숫자 3 갈래: ①용량 ②속도 ③오프로드 ─────────────────── */
 export const MOE_NOTES = [
-  ['"A4B = 4B 메모리?" No', '활성 파라미터는 **토큰당 연산량**의 약어다. 체크포인트는 라우팅된 전문가를 전부 저장하고, 메모리는 총 파라미터 × 양자화 × 배치가 정한다 (Mixtral 리포트).'],
-  ['토큰마다 읽는 것', '어텐션 경로 (+KV) → 라우터 → 공유 전문가 (DeepSeek·Kimi 에 있음, Qwen3·gpt-oss 없음) → 선택된 전문가 top-k — **레이어마다 토큰마다 다른 k 개**. "128 중 8"은 전역이 아니라 층별 이벤트.'],
-  ['부등호 3 연쇄', '활성 파라미터 ≠ FLOPs ≠ 메모리 트래픽 ≠ 모델 총 용량. 속도 공식은 천장 추정치이지 예측이 아니다.'],
+  ['① 들어가나 (저장)', '들어가느냐는 **체크포인트 총량**이 정한다: 총 파라미터 × 양자화 × 배치 (→ §5 계산기 weight 항). 활성 파라미터는 이 질문에 답이 없다 — "A4B = 4B 메모리?" 는 성립하지 않는다 (Mixtral 리포트).'],
+  ['② 얼마나 빨리 (대역폭)', '디코딩이 실제로 읽는 것: 어텐션 경로 (+KV) → 라우터 → 공유 전문가 (DeepSeek·Kimi 에 있음, Qwen3·gpt-oss 없음) → 선택된 전문가 top-k — **레이어마다 토큰마다 다른 k 개**. "128 중 8" 은 전역이 아니라 층별 이벤트. 하한은 아래 표.'],
+  ['③ 모자라면 어떻게 (엔진)', '총량이 안 들어가면 전문가를 옮겨 두는 길뿐 — 실제로 옮기는 implemented 한 엔진과 이름만 있는 함정이 갈린다 (표 다음). 부등호 연쇄는 그대로: 활성 파라미터 ≠ FLOPs ≠ 메모리 트래픽 ≠ 총 용량.'],
 ];
 export const MOE_ACTIVE_BYTES = [
   ['Qwen3-30B-A3B', '3.3B', '약 6.6 GB', '약 1.65 GB'],
@@ -684,13 +699,15 @@ export const MOE_ACTIVE_BYTES = [
   ['DeepSeek-V3', '37B', '약 74 GB', '약 18.5 GB'],
   ['gpt-oss-120b', '5.13B', '약 10.3 GB', '약 2.6 GB (실측 다름 — MXFP4 4.25 bpw)'],
 ];
-export const MOE_ACTIVE_BYTES_NOTE = '활성 가중치만 세운 하한 추정 (KV·라우터·양자화 메타데이터 제외). 실제 디코딩은 어텐션·KV·라우팅을 더 읽는다.';
+export const MOE_ACTIVE_BYTES_NOTE = '② 의 하한 — 활성 가중치만 세운 추정 (KV·라우터·양자화 메타데이터 제외). 실제 디코딩은 어텐션·KV·라우팅을 더 읽는다.';
 export const MOE_OFFLOAD = [
-  ['llama.cpp', '배치 전환깃 — `--n-cpu-moe N` (앞 N 레이어 전문가를 CPU RAM), `--moe-cache-mib` (GPU 전문가 캐시 예산) 등. 커뮤니티 PR 실측: Qwen3-30B-A3B Q3_K_M · RTX 5070 에서 11.09 → 54.04 tok/s (단일 환경).'],
-  ['vLLM', '`--enable-expert-parallel` 은 멀티 GPU 분배지 소비자형 CPU 오프로드 스위치가 아니다.'],
-  ['MLX', '통합 메모리에 전부 "올라간다" ≠ 전문가 캐시 정책이 구현됐다. "MLX 전문가 오프로드 지원"을 문서 없이 단정하지 말 것.'],
-  ['Apple 실측', '소형 활성 MoE 는 유능한 Apple Silicon 에서 4bit · 짧은 컨텍스트로 대략 ~100 tok/s 급 (oMLX 벤치: M4 Max 36GB 에서 108.4 TG). 단 체크포인트 총량 30.5B 는 그대로 남아 있다.'],
+  ['llama.cpp', 'implemented', '`--n-cpu-moe N` (앞 N 레이어 전문가를 CPU RAM 에 상주), `--moe-cache-mib` (GPU 전문가 캐시 예산)', '커뮤니티 PR 실측: Qwen3-30B-A3B Q3_K_M · RTX 5070 — 11.09 → 54.04 tok/s (단일 환경)'],
+  ['SGLang', 'implemented', 'Paged Experts — 디스크→host→GPU 전문가 페이징', '소비자 1 GPU 에 대형 MoE 를 올리는 경로 (→ §10 매트릭스 비고)'],
+  ['vLLM', '함정', '`--enable-expert-parallel`', '멀티 GPU 분배 옵션이지 소비자형 CPU 오프로드 스위치가 아니다 — 이름만 보고 선택하지 말 것'],
+  ['MLX', '미확인', '—', '통합 메모리에 전부 "올라간다" ≠ 전문가 캐시 정책이 구현됐다 — 문서 없이 지원 단정 금지'],
+  ['Apple Silicon', '특수', '오프로드 자체가 필요 없는 통합 메모리', '소형 활성 MoE 가 4bit·짧은 컨텍스트에서 ~100 tok/s 급 (oMLX: M4 Max 36GB · 108.4 TG) — 단 총량 30.5B 는 그대로 남는다'],
 ];
+export const MOE_OFFLOAD_NOTE = 'Implemented 2 · 함정 2 · 특수 1 — "X 가 MoE 오프로드 지원하나?" 는 경로와 실증으로만 확인한다. 첫 관문은 언제나 ① 총량 판정, 오프로드 ③ 은 그다음.';
 
 /* ─────────────────── 엔진 × 백엔드 매트릭스 (raw/10 · 2026-12-15 고정) ─────────────────── */
 /* ★★★ 1 급 · ★★ 지원 · ◐ 부분 · — 없음. "버전 = 접근 시점 릴리스" */
