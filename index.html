@@ -706,12 +706,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <div id="why-cards" class="why-grid" aria-label="로컬을 쓰는 이유 4"></div>
 </header>
 
+
+
 <!-- section: 01-model-map.html -->
 <main>
 <section id="model-map" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§1</span> 오픈웨이트 지도</h2>
-    <p class="sec-sub">다운로드 가능한 주요 오픈웨이트 체크포인트. 파라미터는 총량|활성 — MoE는 활성이 실제 매 스텝 읽히는 양이다. tier: <span class="badge tier-A">A 소비자</span> <span class="badge tier-B">B 워크스테이션</span> <span class="badge tier-C">C 서버</span></p>
+    <p class="sec-sub">다운로드 가능한 주요 오픈웨이트 체크포인트. 파라미터는 총량|활성. MoE는 활성이 실제 매 스텝 읽히는 양이다. tier: <span class="badge tier-A">A 소비자</span> <span class="badge tier-B">B 워크스테이션</span> <span class="badge tier-C">C 서버</span></p>
   </div>
   <div class="table-wrap">
     <table id="model-table" class="tbl">
@@ -732,11 +734,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <p class="fnote"> 활성 파라미터 바는 총량 대비 비율을 15% 하한으로 보이는 근사 비교다. 총량에는 MoE 전문가와 임베딩 테이블이 모두 포함되고, 양자화·서빙 스택에 따라 실제 배치 가능 여부가 갈린다. 각 행의 세부 치수는 §5 계산기 프리셋과 같은 출처를 쓴다.</p>
 </section>
 
+
+
 <!-- section: 02-licenses.html -->
 <section id="licenses" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§2</span> 라이선스 — 가족별 실제 조항</h2>
-    <p class="sec-sub">"오픈웨이트"는 라이선스가 아니라 가중치 다운로드 가능 여부다. 상업 사용 조건은 패밀리가 아니라 <strong>체크포인트</strong>별로 확정된다.</p>
+    <p class="sec-sub">"오픈웨이트"는 라이선스가 아니라 가중치 다운로드 가능 여부다. 상업 사용 조건은 <strong>체크포인트</strong>별로 확정되고 패밀리별로 확정되는 게 아니다.</p>
   </div>
   <div id="license-grid" class="lic-grid"><!-- app.js hydrates --></div>
   <div class="mys-block">
@@ -745,11 +749,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 </section>
 
+
+
 <!-- section: 03-quant.html -->
 <section id="quant" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§3</span> 양자화 — 가중치를 비트로</h2>
-    <p class="sec-sub">용량을 정하는 첫 번째 노브는 비트 수다. 산식 하나, 기호표, 실산 두 줄, 메커니즘 4, 함정 5 — §5 계산기의 가중치 항이 이 산식이고, κ 항의 값은 §4 치트시트가 채운다.</p>
+    <p class="sec-sub">용량을 정하는 첫 번째 노브가 뭘까? 비트 수다. 산식 하나, 기호표, 실산 두 줄, 메커니즘 4, 함정 5. §5 계산기의 가중치 항이 이 산식이고, κ 항의 값은 §4 치트시트가 채운다.</p>
   </div>
 
   <p id="quant-why" class="kv-why"><!-- app.js hydrates --></p>
@@ -772,7 +778,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="sub-block">
-    <h3>worked example — 숫자 대입 두 줄</h3>
+    <h3>worked example. 숫자 대입 두 줄</h3>
     <div id="quant-worked"><!-- app.js hydrates --></div>
   </div>
 
@@ -785,7 +791,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="sub-block">
-    <h3>어떻게 쪼개나 — 메커니즘 4</h3>
+    <h3>어떻게 쪼개나. 메커니즘 4</h3>
     <div id="quant-how" class="method-grid"><!-- app.js hydrates --></div>
   </div>
 
@@ -796,6 +802,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 
   <footer id="quant-links" class="bm-links"><!-- app.js hydrates --></footer>
 </section>
+
+
 
 <!-- section: 04-kv.html -->
 <section id="kv-cache" class="sec">
@@ -817,7 +825,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <p id="kv-cheatsheet-note" class="fnote">—</p>
 
   <div class="sub-block">
-    <h3>실측 worked example — config 그대로 대입</h3>
+    <h3>실측 worked example (config 그대로 대입)</h3>
     <div id="kv-worked" class="kv-grid"><!-- app.js hydrates --></div>
   </div>
 
@@ -861,11 +869,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 </section>
 
+
+
 <!-- section: 05-calculator.html -->
 <section id="calculator" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§5</span> 메모리 &amp; 속도 계산기</h2>
-    <p class="sec-sub"> §3·§4 산식을 합치는 지점 — weight + KV 캐시 + 오버헤드 vs 가용 RAM, 그리고 대역폭이 정하는 디코드 상한. 모든 프리셋은 항상 숫자를 낸다 — KV 공식이 다르면 그 사유를 함께 표시한다.</p>
+    <p class="sec-sub"> §3·§4 산식을 합치는 지점 — weight + KV 캐시 + 오버헤드 vs 가용 RAM, 그리고 대역폭이 정하는 디코드 상한. 모든 프리셋은 항상 숫자를 낸다. KV 공식이 다르면 그 사유를 함께 표시한다.</p>
   </div>
 
   <div class="calc">
@@ -1013,11 +1023,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 </section>
 
+
+
 <!-- section: 06-benchmarks.html -->
 <section id="benchmarks" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§6</span> 벤치마크 — 무엇을 어떻게 재나</h2>
-    <p class="sec-sub">카탈로그 각 카드: 무엇을 재는지 · 채점 방식 · 유능한 7–30B 로컬 모델의 넓은 기대 범위 · 2026-12 프런티어 근사 · 주의. 범위는 예시일 뿐 순위표가 아니다.</p>
+    <p class="sec-sub">카탈로그의 각 카드에는 무엇을 재는지와 채점 방식, 유능한 7–30B 로컬 모델의 넓은 기대 범위와 2026-12 프런티어 근사, 그리고 주의를 적는다. 범위는 예시일 뿐 순위표가 아니다.</p>
   </div>
 
   <div class="bm-controls">
@@ -1036,7 +1048,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="axes-block">
-    <h3>품질 · 속도 · 가격 — 세 축은 다른 표다</h3>
+    <h3>품질 · 속도 · 가격 — 셋은 다른 표를 쓴다</h3>
     <div class="axes-grid">
       <svg viewBox="0 0 440 350" class="tri" role="img" aria-label="품질·속도·가격 3축 삼각형 다이어그램">
         <polygon points="220,46 44,300 396,300" fill="none" stroke="var(--line)" stroke-width="1.5"></polygon>
@@ -1050,20 +1062,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
         <text x="220" y="30" text-anchor="middle" class="svg-label">품질</text>
         <text x="40" y="322" text-anchor="start" class="svg-label">속도</text>
         <text x="400" y="322" text-anchor="end" class="svg-label">가격</text>
-        <text x="220" y="342" text-anchor="middle" class="svg-note">한 축을 올려도 나머지가 따라오지 않는다 — 배치·양자화·하네스가 나머지 두 축을 움직인다</text>
+        <text x="220" y="342" text-anchor="middle" class="svg-note">하나의 지표는 올려도 나머지가 따라오지 않는다 — 배치·양자화·하네스가 나머지 둘을 움직인다</text>
       </svg>
       <dl id="aa-serving" class="aa-metrics"><!-- app.js hydrates --></dl>
     </div>
-    <p class="callout"><strong>LMArena Elo는 백분율이 아니다.</strong> Elo 스타일 상대 레이팅(퍼센트 아님)을 정확도 %와 같은 축에 놓으면 결론이 뒤집힌다 — 단위와 방향부터 확인하라 (§6 규칙 1).</p>
+    <p class="callout"><strong>LMArena Elo는 백분율이 아니다.</strong> Elo 스타일 상대 레이팅(퍼센트 아님)을 정확도 %와 나란히 놓으면 결론이 뒤집힌다 — 단위와 방향부터 확인하라 (§6 규칙 1).</p>
   </div>
 
   <div class="comp-block">
     <h3>AA Intelligence Index v5.0.2 구성 <span class="badge st-cited">AA 방법론 인용</span></h3>
-    <p class="sec-sub">9개 평가를 4개 범위(각 25%)로 묶은 가중 0–100 지수. 지수는 "AA가 고른 과제의 가중 평균"일 뿐 만능 지능이 아니다.</p>
+    <p class="sec-sub">9개 평가를 4개 범위(각 25%)로 묶은 가중 0–100 지수. 지수는 "AA가 고른 과제의 가중 평균"일 뿐이고 만능 지능은 아니다.</p>
     <div id="aa-comp-bar" class="comp-bar" role="img" aria-label="AA Intelligence Index 구성 가중치 가로 막대"><!-- app.js hydrates --></div>
     <div id="aa-comp-legend" class="comp-legend"><!-- app.js hydrates --></div>
   </div>
 </section>
+
+
 
 <!-- section: 07-metrics.html -->
 <section id="metrics" class="sec">
@@ -1087,27 +1101,29 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="sub-block">
-    <h3>추측 디코딩 · MTP · 디퓨전 — 가속 주장의 검증 상태</h3>
+    <h3>추측 디코딩 · MTP · 디퓨전. 가속 주장의 검증 상태</h3>
     <div id="spec-cards" class="spec-grid"><!-- app.js hydrates --></div>
   </div>
 
   <div class="sub-block">
-    <h3>Apple Silicon 실측 메모 — 엔진 간 비교</h3>
+    <h3>Apple Silicon 실측 메모의 엔진 간 비교</h3>
     <ul id="apple-bench" class="why-list"><!-- app.js hydrates --></ul>
   </div>
 </section>
+
+
 
 <!-- section: 08-uncensored.html -->
 <section id="uncensored" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§8</span> 무검열 &amp; 에이전트 하네스</h2>
-    <p class="sec-sub">무검열은 한 기법이 아니라 네 갈래다. 그리고 루프형 에이전트에서는 "거절"의 의미 자체가 바뀐다.</p>
+    <p class="sec-sub">무검열은 네 갈래로 나온다. 그리고 루프형 에이전트에서는 "거절"의 의미 자체가 바뀐다.</p>
   </div>
 
   <div id="method-grid" class="method-grid"><!-- app.js hydrates --></div>
 
   <div class="harness-block">
-    <h3>하네스 루프 — 모델이 지나는 6단계</h3>
+    <h3>하네스 루프가 모델에게 지우는 6단계</h3>
     <div class="loop-grid">
       <svg id="loop-svg" viewBox="0 0 460 460" class="loop" role="img" aria-label="에이전트 하네스 6단계 순환 다이어그램"><!-- app.js hydrates --></svg>
       <ol id="loop-steps" class="loop-steps"><!-- app.js hydrates --></ol>
@@ -1142,11 +1158,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <p class="highlight">모델은 제안하고, 하네스가 실행을 결정한다.</p>
 </section>
 
+
+
 <!-- section: 09-looped.html -->
 <section id="looped" class="sec">
   <div class="sec-head">
     <h2><span class="sec-no">§9</span> 루프형 추론</h2>
-    <p class="sec-sub">중간 계산을 어디에 두는가의 문제 — 생성 토큰인지, 히든 상태인지, 공유 가중치의 추가 패스인지. Inkling 2 Mini는 세 번째 축이 체크포인트가 된 사례다.</p>
+    <p class="sec-sub">중간 계산은 생성 토큰에 두나, 히든 상태에 두나, 공유 가중치의 추가 패스에 두나? Inkling 2 Mini는 세 번째 갈래가 체크포인트가 된 사례다.</p>
   </div>
 
   <div class="table-wrap">
@@ -1159,13 +1177,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   </div>
 
   <div class="sub-block">
-    <h3>사례 앵커 — 가중치 공유 루프가 체크포인트가 된 순간</h3>
+    <h3>사례 앵커. 가중치 공유 루프가 체크포인트가 된 순간</h3>
     <div id="looped-case" class="heretic-wrap"><!-- app.js hydrates --></div>
     <div id="inkling-arch" class="table-wrap inkling-arch"><!-- app.js hydrates --></div>
   </div>
 
   <div class="sub-block">
-    <h3>루프 산식 — 곱해지는 건 가중치가 아니라 깊이</h3>
+    <h3>루프 산식. 곱해지는 건 가중치가 아니라 깊이</h3>
     <div id="inkling-loop"><!-- app.js hydrates --></div>
   </div>
 
@@ -1186,6 +1204,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
     <ul id="looped-notes" class="why-list"><!-- app.js hydrates --></ul>
   </div>
 </section>
+
+
 
 <!-- section: 10-engines.html -->
 <section id="engines" class="sec">
@@ -1212,7 +1232,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <p class="fnote mono">★★★ 1급 · ★★ 지원 · ◐ 부분 · — 없음 — 백엔드 간 동급 아님</p>
 
   <div class="sub-block">
-    <h3>백엔드 4계보 — 매트릭스의 열이 무슨 뜻인가</h3>
+    <h3>백엔드 4계보. 매트릭스의 열이 무슨 뜻인가</h3>
     <div id="backend-notes"><!-- app.js hydrates --></div>
   </div>
 
@@ -1241,6 +1261,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 </section>
 </main>
 
+
+
 <!-- section: 99-footer.html -->
 <footer id="footer" class="foot">
   <div class="foot-grid">
@@ -1252,7 +1274,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
     <div>
       <h4>검증 상태 범례</h4>
       <ul class="legend-list">
-        <li><span class="badge st-verified">직접 확인</span> 원문(HF 카드·config·제조사 사양·논문)을 직접 대조</li>
+        <li><span class="badge st-verified">직접 확인</span> 원문(HF 카드, config, 제조사 사양, 논문)을 직접 대조</li>
         <li><span class="badge st-cited">출처 인용</span> 공식 런칭 포스트 등 1차 문서 인용</li>
         <li><span class="badge st-approx">추정</span> 공개 설정 기반 계산 — 항상 배지와 함께 표시</li>
         <li><span class="badge st-unverified">미검증</span> 이번 패스에서 확인 못 함 — 확정 문구 금지</li>
@@ -1263,8 +1285,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
       <ul id="foot-credits" class="credits"><!-- app.js hydrates --></ul>
     </div>
   </div>
-  <p class="foot-line">이 파일은 build.mjs 생성물이다 — 편집은 <span class="mono">src/</span> 에서. 외부 요청 0개, <span class="mono">file://</span> 로 열린다.</p>
+  <p class="foot-line">이 파일은 build.mjs 생성물이다. 편집은 <span class="mono">src/</span> 에서. 외부 요청 0개, <span class="mono">file://</span> 로 열린다.</p>
 </footer>
+
 
 <script type="module">
 /**
@@ -1384,7 +1407,7 @@ export const MODELS = [
     id: 'inkling-2-mini', name: 'Inkling 2 Mini', dev: 'Thinking Machines Lab', date: '2026-11-20',
     totalB: 26.4, activeB: 5.4, context: 1048576,
     paramNote: '루프 포함 활성 5.4B (단일 패스 3.4B + 패스당 ~1B); 전문가 2/3 프루닝으로 Small 계보에서 축소',
-    arch: 'LOOPED MoE — 24 저장 레이어 중 6–17 이 가중치 공유로 ×3 실행 = 토큰당 48 레이어 적용; 8/128 라우팅; 로컬(1,024)/전역 교대',
+    arch: 'LOOPED MoE: 24 저장 레이어 중 6–17 이 가중치 공유로 ×3 실행 = 토큰당 48 레이어 적용; 8/128 라우팅; 로컬(1,024)/전역 교대',
     license: { name: 'Apache-2.0', commercial: true, url: 'https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/LICENSE', status: 'verified' },
     kv: { type: 'swa', layersGlobal: 4, layersLocal: 20, window: 1024, kvHeads: 8, headDim: 128, estimated: true, note: '저장 레이어 단일 패스 기준 — 루프 레이어 KV 재사용 방식 런타임 미확인' },
     quant: ['공식 NVFP4+MXFP8 혼합 약 20GB', 'ggml-org GGUF', 'mlx-community oQ4e-mtp (MTP 드래프트 포함)'],
@@ -1595,7 +1618,7 @@ export const BENCHMARKS = [
   { id: 'bfcl', name: 'BFCL (Function Calling)', domains: ['agentic', 'coding'],
     measures: '함수/도구 호출이 실제로 맞나 — 올바른 함수 선택, 스키마 준수 인자 생성, 병렬·다단계 호출.',
     scoring: '구조화된 실행 검증 통과율 %', local: '50–85%', sota: '85–98%',
-    caveat: '콜 포맷(네이티브 vs 프롬프트 폴백)과 카테고리를 분리해서 봐야 한다. 로컬 소형 모델의 최대 약점 축.',
+    caveat: '콜 포맷(네이티브 vs 프롬프트 폴백)과 카테고리를 분리해서 봐야 한다. 로컬 소형 모델의 최대 약점 측면.',
     urls: [['리더보드', 'https://gorilla.cs.berkeley.edu/leaderboard.html']] },
   { id: 'aider', name: 'Aider Polyglot', domains: ['coding'],
     measures: 'Aider 의 편집 포맷으로 여러 언어의 코드 수정 태스크 해결.',
@@ -1689,7 +1712,7 @@ export const UNCENSORED_METHODS = [
 ];
 
 export const HARNESS_LOOP = [
-  ['시스템 프롬프트 + 컨텍스트 조립', '태스크·역사·도구 스키마를 모델이 먹는 프롬프트로 직조. 캐시 접두어 설계가 여기서 갈린다.'],
+  ['시스템 프롬프트 + 컨텍스트 조립', '태스크·역사·도구 스키마를 모델이 먹는 프롬프트로 조립. 여기서 캐시 접두어 설계의 차이가 난다.'],
   ['모델 추론', '텍스트 반환. 여기까지가 모델의 세계 — 의지도 책임도 없다.'],
   ['파싱 & 스키마 검증', '도구 호출을 해석: 이름 존재? 인자 유효? JSON 파싱 가능?'],
   ['권한 / 정책 게이트', '실행해도 되는 행동인가 — 모델 답과 무관하게 하네스가 독립 판정.'],
@@ -1700,7 +1723,7 @@ export const HARNESS_LOOP = [
 export const HARNESS_UNCENSORED_WHY = [
   '다단계 루프에서 거절은 최종 답 불량이 아니라 **작업 중단**이다: 무해한 중간 단계(파일 열기, 도구 출력 해석) 거절이 캐스케이드로 이어져 이후 스텝이 통째로 안 일어난다.',
   '반대 방향: 덜 거절하는 모델은 도구가 돌려준 악성/범위 밖 텍스트를 따르기 쉽다. 거절 감소 = 승인 증가이지 안전 증가가 아니다.',
-  '따라서 하네스는 "모델이 못 했다"와 "하면 안 된다"를 구분해야 하고, 그 판정을 모델에게 위임하면 안 된다. 도구 호출은 신뢰할 수 없는 입력으로 취급: 검증하고, 모델 답과 독립 인가하고, 격리 실행.',
+  '하네스는 "모델이 못 했다"와 "하면 안 된다"를 구분해야 하고, 그 판정을 모델에게 위임하면 안 된다. 도구 호출은 신뢰할 수 없는 입력으로 취급: 검증하고, 모델 답과 독립 인가하고, 격리 실행.',
 ];
 
 export const HARNESS_TABLE = [
@@ -1746,7 +1769,7 @@ export const WHY_LOCAL = [
 ]
 
 /* ─────────────────── KV 캐시 explainer (raw/05 · config 직접 대입) ─────────────────── */
-export const KV_WHY = '자기회귀 디코딩에서 새 토큰의 어텐션은 이전 모든 토큰의 Key/Value 를 다시 본다. 캐시가 없으면 매 스텝 프롬프트 전체를 다시 순전파해야 한다 — 캐시가 있으면 토큰 하나만 추가하면 된다. 대가는 컨텍스트 길이에 선형 비례하는 메모리: **KV 캐시 = 컨텍스트 세금**, 계산기는 이 세금을 토큰당 바이트로 드러낸다.';
+export const KV_WHY = '자기회귀 디코딩에서 새 토큰의 어텐션은 이전 모든 토큰의 Key/Value 를 다시 본다. 캐시가 없으면 매 스텝 프롬프트 전체를 다시 순전파해야 한다 — 캐시가 있으면 토큰 하나만 추가하면 된다. 대가는 컨텍스트 길이에 선형 비례하는 메모리: **KV 캐시 = 컨텍스트 세금**, 계산기는 이 세금을 토큰당 바이트로 계산한다.';
 
 export const KV_CHEATSHEET = [
   ['MHA', '2 × L × H_q × D × s', '질의 헤드마다 KV 별도 — 최대'],
@@ -1764,7 +1787,7 @@ export const KV_WORKED = [
     cfg: '80 레이어 · KV 헤드 8 · 헤드 차원 128 · BF16',
     formula: '2 × 80 × 8 × 128 × 2 = 327,680 B/토큰 (320 KiB/토큰)',
     table: [['8K', '2.50 GiB'], ['32K', '10.00 GiB'], ['128K', '40.00 GiB']],
-    note: '24GB 그래픽카드에서 128K 는 가중치와 합치면 VRAM 을 가볍게 넘긴다 — 계산기의 컨텍스트 비용이 바로 이 곡선이다.',
+    note: '24GB 그래픽카드에서 128K 는 가중치와 합치면 VRAM 을 가볍게 넘긴다. 계산기가 산출하는 컨텍스트 비용이 바로 이 곡선이다.',
     est: false,
     src: [['config.json', 'https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/blob/main/config.json']],
   },
@@ -1802,7 +1825,7 @@ export const KV_CONTEXT = [
 ];
 
 /* ─────────────────── 양자화 (raw/03 · llama.cpp 실측표 기준) ─────────────────── */
-export const QUANT_WHY = '양자화는 **가중치를 16-bit 실수보다 거친 코드로 다시 쓰는 것**이다. 70B 모델은 BF16 에서 140GB, 4-bit 로 약 35GB — 24GB 카드에서 돌고 안 도는 게 이 차이로 갈린다. 가능한 이유: 학습된 가중치 분포는 중복이 많아서, 정밀도 눈금을 내려도 생성 결과에 실재하는 노이즈보다 작게 왜곡이 남는다. 추론 시점 압축(PTQ)이라 압축본은 사본이다 — 원본 체크포인트는 그대로 남고 언제든 되돌린다.';
+export const QUANT_WHY = '양자화는 **가중치를 16-bit 실수보다 거친 코드로 다시 쓰는 것**이다. 70B 모델은 BF16 에서 140GB, 4-bit 로 약 35GB — 24GB 카드에서 돌고 안 도는 게 이 차이로 나뉜다. 가능한 이유: 학습된 가중치 분포는 중복이 많아서, 정밀도 눈금을 내려도 생성 결과에 실재하는 노이즈보다 작게 왜곡이 남는다. 추론 시점 압축(PTQ)이라 압축본은 사본이다 — 원본 체크포인트는 그대로 남고 언제든 되돌린다.';
 
 export const QUANT_HOW = [
   ['그룹 양자화', '가중치를 블록(32·128 요소) 단위로 쪼개고 블록마다 저-bit 코드 + **공용 스케일(최소값)** 하나. 복원은 code × scale — 스케일·메타 오버헤드가 여기서 발생한다. "4비트"가 4.0 b/w 가 아닌 첫 번째 이유.'],
@@ -1896,7 +1919,7 @@ export const RESPONSE_METRICS = [
 ];
 export const METRICS_HOWTO = [
   '토큰/초 하나만 있으면 PP 인지 TG 인지 모른다 — 벤치마크 인용에는 두 값과 조건(모델+양자화 포맷, HW+OS, 런타임+빌드, 프롬프트 길이, 출력 길이, 배치, 캐시 상태)이 붙어야 한다.',
-  '컨텍스트가 길어지면 TG 가 꺾인다: KV 가 커지고 읽을 양이 늘기 때문. 같은 모델도 1K 와 64K 는 다른 속도다 — 계산기의 컨텍스트 슬라이더가 이 곡선.',
+  '컨텍스트가 길어지면 TG 가 꺾인다: KV 가 커지고 읽을 양이 늘기 때문. 같은 모델도 1K 와 64K 는 다른 속도다. 계산기의 컨텍스트 슬라이더가 이 곡선.',
   '배치가 오르면 PP 는 이득, TG 는 병목 이동으로 이득이 작아진다 (연산 바운드 전환). 저배치 개인 서버는 TG 중심, 다중 사용자 서빙은 TTFT+E2E 중심.',
 ];
 
@@ -1910,7 +1933,7 @@ export const SPEC_DECODE_NOTES = [
 
 /* ─────────────────── MoE: 계산 ≠ 저장 (raw/04) ─────────────────── */
 export const MOE_NOTES = [
-  ['"A4B = 4B 메모리?" No', '활성 파라미터는 **토큰당 연산량**의 약어지 저장량 약어가 아니다. 체크포인트는 라우팅된 전문가를 전부 저장하고, 메모리는 총 파라미터 × 양자화 × 배치가 정한다 (Mixtral 리포트).'],
+  ['"A4B = 4B 메모리?" No', '활성 파라미터는 **토큰당 연산량**의 약어다. 체크포인트는 라우팅된 전문가를 전부 저장하고, 메모리는 총 파라미터 × 양자화 × 배치가 정한다 (Mixtral 리포트).'],
   ['토큰마다 읽는 것', '어텐션 경로 (+KV) → 라우터 → 공유 전문가 (DeepSeek·Kimi 에 있음, Qwen3·gpt-oss 없음) → 선택된 전문가 top-k — **레이어마다 토큰마다 다른 k 개**. "128 중 8"은 전역이 아니라 층별 이벤트.'],
   ['부등호 3 연쇄', '활성 파라미터 ≠ FLOPs ≠ 메모리 트래픽 ≠ 모델 총 용량. 속도 공식은 천장 추정치이지 예측이 아니다.'],
 ];
@@ -1946,9 +1969,9 @@ export const BACKEND_NOTES = {
   lead: '매트릭스의 Metal/CUDA/ROCm/Vulkan 열은 엔진이 위에서 도는 GPU API 다. 행의 ★ 등급은 "그 백엔드 지원이 1급"이라는 뜻이지, 열 사이 속도가 같다는 뜻이 아니다 — 기능(슬라이딩 캐시·MLA·KV 양자화)은 백엔드별로 검증 상태가 따로 논다.',
   cards: [
     ['Metal', 'Apple · 독점 API', 'macOS/iOS 의 GPU 컴퓨트 경로. 이 페이지 하드웨어 서사의 1 급 시민 — M5 Max 에서 MLX·llama.cpp 양쪽이 1 급 지원이고, M5 Neural Accelerator 커널(nax) 은 macOS 26.2+ 에서 돈다. 단 MLX 의 기기는 CPU/GPU 뿐 — "MLX 가 Neural Engine 을 쓴다"는 인용 금지.'],
-    ['CUDA', 'NVIDIA · 독점', '사실상의 생태계 축. 신규 기능(KV 양자화 타일 커널, 추측 디코딩, MoE 커널) 이 가장 먼저 여기 뜨고 문서의 기능표가 그대로 적용되는 쪽도 여기다 — vLLM·SGLang·TRT-LLM 은 CUDA 중심이고 Metal 이 아예 없는 엔진도 있다.'],
+    ['CUDA', 'NVIDIA · 독점', '사실상의 생태계 본진. 신규 기능(KV 양자화 타일 커널, 추측 디코딩, MoE 커널) 이 가장 먼저 여기 뜨고 문서의 기능표가 그대로 적용되는 쪽도 여기다 — vLLM·SGLang·TRT-LLM 은 CUDA 중심이고 Metal 이 아예 없는 엔진도 있다.'],
     ['ROCm', 'AMD · 오픈 스택', 'Linux 가 1 선 — 일부 카드는 Windows 지원이 "forthcoming" 단계로 문서에 남아 있다. 같은 급 하드웨어라도 CUDA 와 지원 범위가 다른 것이 정상 — 매트릭스의 ★ 격차를 엔진 탓으로 환원하지 말 것.'],
-    ['Vulkan', 'Khronos · 크로스 벤더', '그래픽 드라이버 위로 AMD/NVIDIA/Intel 을 두루 두는 길 — 커버리지는 넓지만 커널 품질은 빌드·벤더마다 달라 벤치 편차가 크다. "되기만 하는 경로"와 "1 급 경로"를 엔진 카드로 구분해 확인할 것.'],
+    ['Vulkan', 'Khronos · 크로스 벤더', '그래픽 드라이버 위로 AMD/NVIDIA/Intel 을 두루 두는 길. 커버리지는 넓지만 커널 품질은 빌드·벤더마다 달라 벤치 편차가 크다. "되기만 하는 경로"와 "1 급 경로"를 엔진 카드로 구분해 확인할 것.'],
   ],
 };
 
@@ -1971,7 +1994,7 @@ export const LOOPED_CASE = {
   points: [
     '24 저장 레이어 중 **6–17 (12 레이어) 을 가중치 공유로 ×3 실행** — 토큰당 48 레이어 적용. 총량 26.4B, 루프 포함 활성 5.4B (단일 패스 3.4B + 패스당 ~1B).',
     '릴리스 체크포인트의 3 패스는 **고정** — 적응형 조기 종료가 아니다. 패스 수를 바꾸는 연구용 가변-루프 체크포인트가 별도로 문서화.',
-    'Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입.',
+    'Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입',
     '회사 측 주장: 루프가 더 적은 가시 추론 토큰으로 추론을 개선. 후미 12 레이어 루핑 대비 중간 루핑의 연산 대비 효율이 낫다는 자체 리포트.',
     '자체 리포트 벤치: DeepSWE v1.1 48.2% · SWE-Bench Pro v2(Hard) 77.9% · Vals Index v2.2 46.5% · HLE-Diamond 15.2%.',
     '공식 권장: 32GB+ 통합메모리/VRAM. 양자화 경로 — 공식 NVFP4+MXFP8 ~20GB, ggml GGUF, mlx-community oQ4e-mtp.',
@@ -1981,7 +2004,7 @@ export const LOOPED_CASE = {
 
 /* Inkling 루프 산식 — "n 배"는 깊이 배수지 가중치 배수가 아니다. 읽기량은 calc.js 공식 도출 (approx). */
 export const INKLING_LOOP = {
-  lead: '"루프로 더 강하게"가 곱하는 것은 **깊이**지 가중치가 아니다. 체크포인트는 그대로고, 같은 블록을 몇 번 태우는가로 계산 깊이를 산다.',
+  lead: '"루프로 더 강하게"가 곱하는 것은 **깊이**다. 체크포인트는 그대로고, 같은 블록을 몇 번 태우는가로 계산 깊이를 산다.',
   math: [
     ['저장', '26.4B — 불변', '패스 수와 무관하게 파일은 하나. 루프는 가중치를 복제·추가하지 않는다'],
     ['계산 깊이', '24 → 48 레이어 패스/token', '저장 24개 중 루프 블록(6–17, 12개)을 ×3 — 12 + 36 = 48 패스. 블록 자체 ×3, 모델 전체로는 ×2'],
@@ -1993,7 +2016,7 @@ export const INKLING_LOOP = {
 
 /* Inkling 아키텍처 해부 — 카드 원문 (verified) + calc.js 공식 도출 (approx: 계산기 산식과 동일 근원) */
 export const INKLING_ARCH = [  ['루프 · 계산', '24 저장 레이어 중 **6–17 (12 레이어) ×3 고정 패스** = 토큰당 48 레이어 패스 적용. 패스 수는 적응형이 아니다 (가변-루프 연구용 체크포인트가 별도 문서화).', 'verified'],
-  ['루프 · 저장', '패스를 몇 번 돌아도 가중치 바이트는 그대로 — 루프는 메모리가 아니라 계산 깊이를 더한다 (§4 "계산 ≠ 저장"과 같은 축). 단 읽기량은 별개: 단일 패스 3.4B → **1.70 GB/token @Q4**, 루프 포함 5.4B → **2.70 GB/token** — 디코드 상한은 읽기량이 정한다.', 'approx'],
+  ['루프 · 저장', '패스를 몇 번 돌아도 가중치 바이트는 그대로 — 루프는 계산 깊이를 더한다 (§4 "계산 ≠ 저장"과 같은 구도). 단 읽기량은 별개: 단일 패스 3.4B → **1.70 GB/token @Q4**, 루프 포함 5.4B → **2.70 GB/token** — 디코드 상한은 읽기량이 정한다.', 'approx'],
   ['라우팅', '활성 전문가 8 / 128. Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입됐다.', 'verified'],
   ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K 에서 ≈**8.3 KiB/token**, 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
   ['양자화 경로', '공식 NVFP4+MXFP8 혼합 약 20GB · ggml-org GGUF · mlx-community oQ4e-mtp (MTP 드래프트 가중치 포함). 공식 권장 32GB+ 통합메모리/VRAM — Apple Silicon·DGX Spark 급.', 'verified'],
@@ -2013,7 +2036,7 @@ export const LOOPED_LINEAGE = [
 export const LOOPED_NOTES = [
   '루프 ≠ 잠재 추론 ≠ CoT — 결합 가능하지만 동의어가 아니다. 인용 시 어느 쪽 말인지 특정할 것.',
   'Recursive Language Models(arXiv:2512.24601) 는 추론 시 오케스트레이션(스니펫에 재귀 호출) — 루프 아키텍처가 아니다.',
-  'N-gram 조건부 메모리(Engram, SCONE) 는 루프와 별개 축: 조회로 계산을 대신한다. Engram 은 DeepSeek-V4.1-Flash 에 196B, Qwen4-35B-A3B 에 N-gram 20B 로 실제 탑재 확인 (이 페이지 계산기의 스트리밍 토글이 그 테이블).',
+  'N-gram 조건부 메모리(Engram, SCONE) 는 루프와 별개 문제: 조회로 계산을 대신한다. Engram 은 DeepSeek-V4.1-Flash 에 196B, Qwen4-35B-A3B 에 N-gram 20B 로 실제 탑재 확인 (이 페이지 계산기의 스트리밍 토글이 그 테이블).',
   '인용되는 성능 숫자는 전부 저자 보고 — 독립 재현이 명시된 것은 없다.',
 ];
 
@@ -2035,7 +2058,7 @@ export const STRATA = {
  * 하드웨어 대역폭은 HARDWARE 프리셋의 확인된 공식치. */
 export const STRATA_EXAMPLE = {
   qfn: 'Qwen3.8-Flash-Next',
-  intro: '180B(125B 본문 + 51B n-gram 테이블 + 4B MTP) 를 소비자 단일 기계에서 돌리는 예로 메커니즘을 보인다. 가중치 계층을 크기에 따라 VRAM / 시스템 RAM / SSD 에 나눠 놓고, 매 디코드 스텝은 활성 6B(Q4 = **3 GB**) 를 RAM 에서 스트리밍한다 — MoE 라서 가능한 타협이다.',
+  intro: '180B(125B 본문 + 51B n-gram 테이블 + 4B MTP) 를 소비자 단일 기계에서 돌리는 것이 메커니즘을 보여주는 예다. 가중치 계층을 크기에 따라 VRAM / 시스템 RAM / SSD 에 나눠 놓고, 매 디코드 스텝은 활성 6B(Q4 = **3 GB**) 를 RAM 에서 스트리밍한다 — MoE 라서 가능한 타협이다.',
   tiers: [
     ['VRAM 24–32GB', 'KV 캐시 + 핫 전문가 + 활성화', '936–1,792 GB/s (3090/4090/5090 공식치)'],
     ['시스템 RAM 96–192GB', '나머지 전문가 가중치 — 스텝당 활성분만 스트리밍', 'DDR5 듀얼채널 이론 ~80–100 GB/s'],
@@ -2047,7 +2070,7 @@ export const STRATA_EXAMPLE = {
     ['권장', 'DDR5 192GB (4×48G AM5/Intel — 실재 확인) + RTX 5090 32GB',
      '핫 전문가+KV 를 VRAM(32×0.9=28.8GB) 로 확대해 재-스트리밍 감소. 병목은 여전히 RAM 경로: 활성 3GB @80–100GB/s → 상한 **26.7–33.3 tok/s** · 통상 14.7–26.7. 테이블 경로는 @4KiB/token 에서 여유', 'approx'],
     ['비교 · 통합', 'Mac Studio M5 Max 128GB (614 GB/s)',
-     '총 66.6GB(KV 1.6 포함) → 가용 96GB 대비 **fits** (여유 29.4GB), 상한 ≈**133 tok/s** @128K — 통합 메모리는 "VRAM 부족" 문제 자체가 다른 축', 'approx'],
+     '총 66.6GB(KV 1.6 포함) → 가용 96GB 대비 **fits** (여유 29.4GB), 상한 ≈**133 tok/s** @128K — 통합 메모리는 "VRAM 부족" 문제와 별개 문제', 'approx'],
     ['기준 · 전 상주', 'RTX PRO 6000 Blackwell 96GB (1,792 GB/s)',
      '상주+KV 전부 디바이스 측 (66.6GB ≤ 가용 ~86GB) — 상한 ≈**388.7 tok/s** @128K. 소비자 RAM 경로와 약 **22 배** 차이: 이 예의 "잃은 것" 의 크기다', 'approx'],
     ['최저 실험', 'DRAM 32GB (듀얼채널) + 12GB VRAM 급',
@@ -2056,7 +2079,7 @@ export const STRATA_EXAMPLE = {
   runnable: [
     ['Qwen3.8-27B', '27B → 13.5GB @Q4', '단일 24GB 카드 상주 (§1: "4bit 시 24GB 소비자 GPU")',
      '기동 — 단 dense 는 스텝당 전체 재읽기 13.5GB → 상한 5.9–7.4 tok/s, 대폭 저하'],
-    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB) — 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§9 해부표)',
+    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB). 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§9 해부표)',
      '기동 — 상주 13.7GB vs 가용 24GB fits (여유 10.3GB) · 활성 2.7GB/step → 상한 29.6–37.0 · KV 1.1GB 는 12GB VRAM 내'],
     ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4', '24GB 카드 타이트 (128K KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예',
      '기동 — 상주 19GB vs 가용 24GB fits (여유 5.0GB) · 활성 1.5GB/step → 상한 53.3–66.7 · KV 1.34GB @128K 는 VRAM 내'],
@@ -2070,8 +2093,8 @@ export const STRATA_EXAMPLE = {
     '51B 테이블은 참조형이라 SSD/RAM 오프로드가 속도에 거의 무관 — §5 계산기 스트리밍 토글의 계산과 같다 (4KiB/token 조회 기준 상한 ~1.2M tok/s).',
   ],
   lose: [
-    '디코드 대역폭이 디바이스 측(936–1,792) 에서 DDR5 이론 (~80–100) 으로 강등 — @128K 전 상주 388.7 → RAM 경로 17.4 tok/s, **약 22 배**. 자리를 얻는 대신 속도의 상한을 바꾼 거래다.',
-    '장문에서 KV 재읽기가 스텝에 얹힌다 — @128K·FP8 기준 +1.6GB/step. 활성 전용 상한 26.7 → KV 포함 17.4. 컨텍스트를 길게 쓸수록 KV 양자화와 창 축소가 선택이 아니라 전제가 된다.',
+    '디코드 대역폭이 디바이스 측(936–1,792) 에서 DDR5 이론 (~80–100) 으로 강등. @128K 전 상주 388.7 → RAM 경로 17.4 tok/s, **약 22 배**. 자리를 얻는 대신 속도의 상한을 바꾼 거래다.',
+    '장문에서 KV 재읽기가 스텝에 추가된다 — @128K·FP8 기준 +1.6GB/step. 활성 전용 상한 26.7 → KV 포함 17.4. 컨텍스트를 길게 쓸수록 KV 양자화와 창 축소가 선택이 아니라 전제가 된다.',
     '배치는 사실상 단일 — 배치 ×N 은 스텝 읽기량을 ×N 으로 늘려 RAM 병목을 즉시 때린다. 라우팅 결과에 따라 스트리밍량이 흔들려 토큰 간 지연 편차가 생기고, PCIe 경유는 RAM 대역폭과 같은 길에 있다 (이 페이지에 PCIe 실측치 없음 — 별도 인용 금지).',
     '위 모든 수치는 **공식 도출 추정**이며 Strata 실측이 아니다 — 런타임 실제 수치는 빌드·설정·디스크에 따라 달라진다. Strata 카드의 자가 보고 수치와 혼동하지 말 것.',
   ],
