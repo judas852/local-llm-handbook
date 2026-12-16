@@ -1093,7 +1093,7 @@ const METHOD_FORMULAS = {
   LOOPED_NOTES.forEach((t) => notes.appendChild(el('li', 'why-item', rich(t))));
 })();
 
-/* ══ §10 엔진 & 클라우드 ══ */
+/* ══ §10 실행 환경 ══ */
 (function engines() {
   const tb = $('engines-tbody');
   ENGINE_BACKENDS.forEach(([name, ver, metal, cuda, rocm, vulkan, note]) => {
@@ -1182,9 +1182,88 @@ const METHOD_FORMULAS = {
          <ul class="why-list">${X.gain.map((t) => `<li class="why-item">${rich(t)}</li>`).join('')}</ul></div>
        <div class="gl-col"><h4 class="gl-h gl-lose">잃는 것</h4>
          <ul class="why-list">${X.lose.map((t) => `<li class="why-item">${rich(t)}</li>`).join('')}</ul></div>
-     </div>`;
+      </div>`;
+})();
 
-  const ct = $('cloud-tbody');  const usd = (v) => (v === '—' ? '—' : `$${esc(v)}`);
+/* ══ §11 프론티어 vs 오픈웨이트 ══ */
+(function compareSection() {
+  $('cmp-intro').innerHTML = rich(COMPARE_INTRO);
+
+  const plot = (() => {
+    const W = 720, H = 440, M = { t: 26, r: 24, b: 50, l: 52 };
+    const X0 = 0.05, X1 = 12, Y0 = 15, Y1 = 70;
+    const lx = Math.log10;
+    const px = (v) => M.l + ((lx(v) - lx(X0)) / (lx(X1) - lx(X0))) * (W - M.l - M.r);
+    const py = (v) => M.t + ((Y1 - v) / (Y1 - Y0)) * (H - M.t - M.b);
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+    const svg = mk('svg', {
+      viewBox: `0 0 ${W} ${H}`, class: 'cmp-svg', role: 'img',
+      'aria-label': '품질-가격 산점도 — x축 호스티드 입력가 로그스케일, y축 AA Intelligence Index. 닫힌 프론티어 3종은 우상(높은 품질·높은 가격), 오픈웨이트 10종은 가격 열 배 아래에 index 20~47 로 분포한다.',
+    });
+
+    for (const gx of [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]) {
+      svg.appendChild(mk('line', { x1: px(gx), x2: px(gx), y1: M.t, y2: H - M.b, class: 'ladder-grid' }));
+      const t = mk('text', { x: px(gx), y: H - M.b + 16, 'text-anchor': 'middle', class: 'ladder-tick' });
+      t.textContent = `$${gx}`; svg.appendChild(t);
+    }
+    for (const gy of [20, 30, 40, 50, 60, 70]) {
+      svg.appendChild(mk('line', { x1: M.l, x2: W - M.r, y1: py(gy), y2: py(gy), class: 'ladder-grid' }));
+      const t = mk('text', { x: M.l - 8, y: py(gy) + 3.5, 'text-anchor': 'end', class: 'ladder-tick' });
+      t.textContent = gy; svg.appendChild(t);
+    }
+
+    const xl = mk('text', { x: W - M.r, y: H - 6, 'text-anchor': 'end', class: 'svg-note' });
+    xl.textContent = '호스티드 입력가 ($ / Mtok, 로그) →'; svg.appendChild(xl);
+    const yl = mk('text', { x: M.l - 40, y: M.t - 12, class: 'svg-note' });
+    yl.textContent = '↑ AA Intelligence Index v5.0.2'; svg.appendChild(yl);
+
+    COMPARE_POINTS.forEach((p) => {
+      const cls = p.side === 'fr' ? 'fr' : 'op';
+      const dot = mk('circle', { cx: px(p.x), cy: py(p.y), r: p.emph ? 6 : 4.5, class: `cmp-dot cmp-dot-${cls}` });
+      const title = mk('title', {});
+      title.textContent = `${p.label}${p.eff ? ' · ' + p.eff : ''} — 입력 $${p.x}/Mtok · index ${p.y}`;
+      dot.appendChild(title);
+      svg.appendChild(dot);
+      const lbl = mk('text', {
+        x: px(p.x) + (p.anchor === 'start' ? 9 : -9), y: py(p.y) + p.dy,
+        'text-anchor': p.anchor, class: `cmp-lbl cmp-lbl-${cls}`,
+      });
+      lbl.textContent = p.label + (p.eff ? ' ·' + p.eff : ''); svg.appendChild(lbl);
+    });
+
+    const lx2 = M.l + 8;
+    COMPARE_LEGEND.forEach(([side, text], i) => {
+      const ly = M.t + 6 + i * 17;
+      svg.appendChild(mk('circle', { cx: lx2 + 6, cy: ly, r: 5, class: `cmp-dot cmp-dot-${side}` }));
+      const t = mk('text', { x: lx2 + 18, y: ly + 3.5, class: 'ladder-legend' });
+      t.textContent = text; svg.appendChild(t);
+    });
+    return svg;
+  })();
+  $('cmp-plot').appendChild(plot);
+
+  const tb = $('cmp-tbody');
+  COMPARE_ROWS.forEach(([name, side, params, ctx, idx, eff, [inp, cache, outp], cond, url, status]) => {
+    const tr = el('tr');
+    const sideCls = side === 'fr' ? 'cmp-side-fr' : 'cmp-side-op';
+    const sideTxt = side === 'fr' ? '닫힘' : '열림';
+    tr.innerHTML =
+      `<th scope="row">${esc(name)}</th>
+       <td><span class="badge ${sideCls}">${sideTxt}</span></td>
+       <td class="mono">${esc(params)}</td>
+       <td class="mono dim">${esc(ctx)}</td>
+       <td class="num mono" style="color:var(--text-strong);font-weight:650">${esc(idx)}</td>
+       <td class="mono dim">${esc(eff)}</td>
+       <td class="num mono">$${esc(inp)} · $${esc(cache)} · $${esc(outp)}</td>
+       <td>${rich(cond)} ${statusBadge(status)} <a href="${esc(url)}" rel="noopener">↗</a></td>`;
+    tb.appendChild(tr);
+  });
+
+  const nl = $('cmp-notes');
+  COMPARE_NOTES.forEach((t) => nl.appendChild(el('li', 'why-item', rich(t))));
+
+  const ct = $('cloud-tbody'); const usd = (v) => (v === '—' ? '—' : `$${esc(v)}`);
   CLOUD_PRICES.forEach(([model, inp, cacheRead, outp, cond]) => {
     const tr = el('tr');
     tr.innerHTML =

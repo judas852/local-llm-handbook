@@ -251,6 +251,17 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 @media (max-width: 560px) { #ladder-plot, #kld-plot { overflow-x: auto; } #ladder-plot svg, #kld-plot svg { width: 680px; } }
 .worked-link { font-size: 11px; white-space: nowrap; }
 
+/* ── §11 프론티어 vs 오픈웨이트 ── */
+#cmp-plot svg { display: block; width: 100%; height: auto; }
+@media (max-width: 560px) { #cmp-plot { overflow-x: auto; } #cmp-plot svg { width: 680px; } }
+.cmp-dot-fr { fill: var(--warn); }
+.cmp-dot-op { fill: var(--accent); }
+.cmp-lbl { font: 10.5px var(--mono); }
+.cmp-lbl-fr { fill: var(--warn); }
+.cmp-lbl-op { fill: var(--text-strong); }
+.badge.cmp-side-fr { color: var(--warn); border-color: var(--warn); }
+.badge.cmp-side-op { color: var(--accent); border-color: var(--accent); }
+
 /* ── 계산기 ── */
 .calc { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 18px; align-items: start; }
 .calc-controls, .calc-out { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
