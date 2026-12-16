@@ -603,19 +603,52 @@ export const QUANT_LADDER = {
   marker: { x: 24, label: '24 GB 카드' },
   baseline: { label: 'BF16 = 100', value: 100, note: 'top-1 = BF16의 argmax 토큰과 일치한 비율 · 11개 평가셋 평균' },
   points: [
-    { x: 7.6,  y: 80.10, label: 'UD-IQ1_S',   emph: true, anchor: 'start', dy: 12 },
-    { x: 9.5,  y: 84.00, label: 'UD-IQ2_XXS', anchor: 'start', dy: 14 },
-    { x: 11.6, y: 86.80, label: 'UD-IQ2_S',   anchor: 'start', dy: -12 },
-    { x: 13.4, y: 88.98, label: 'UD-Q2_K_XL', anchor: 'end',   dy: -12 },
-    { x: 16.4, y: 91.39, label: 'UD-Q3_K_XL', anchor: 'start', dy: 22 },
-    { x: 17.7, y: 91.83, label: 'UD-IQ4_XS',  emph: true, anchor: 'start', dy: -10 },
-    { x: 21.6, y: 93.20, label: 'UD-Q4_K_XL', emph: true, anchor: 'end',   dy: 20 },
-    { x: 26.6, y: 94.52, label: 'UD-Q6_K_XL', anchor: 'start', dy: -10 },
-    { x: 34.6, y: 95.49, label: 'UD-Q8_K_XL', anchor: 'end',   dy: -10 },
+    { x: 7.6,  y: 80.10, kld: 0.3008, label: 'UD-IQ1_S',   emph: true, anchor: 'start', dy: 12, kldLbl: { anchor: 'start', dy: -12 } },
+    { x: 9.5,  y: 84.00, kld: 0.1935, label: 'UD-IQ2_XXS', anchor: 'start', dy: 14 },
+    { x: 11.6, y: 86.80, kld: 0.1312, label: 'UD-IQ2_S',   anchor: 'start', dy: -12 },
+    { x: 13.4, y: 88.98, kld: 0.0928, label: 'UD-Q2_K_XL', anchor: 'end',   dy: -12 },
+    { x: 16.4, y: 91.39, kld: 0.0569, label: 'UD-Q3_K_XL', anchor: 'start', dy: 22 },
+    { x: 17.7, y: 91.83, kld: 0.0532, label: 'UD-IQ4_XS',  emph: true, anchor: 'start', dy: -10, kldLbl: { anchor: 'start', dy: -12 } },
+    { x: 21.6, y: 93.20, kld: 0.0375, label: 'UD-Q4_K_XL', emph: true, anchor: 'end',   dy: 20, kldLbl: { anchor: 'end', dy: -30 } },
+    { x: 26.6, y: 94.52, kld: 0.0247, label: 'UD-Q6_K_XL', anchor: 'start', dy: -10 },
+    { x: 34.6, y: 95.49, kld: 0.0171, label: 'UD-Q8_K_XL', anchor: 'end',   dy: -10, kldLbl: { anchor: 'end', dy: 16 } },
   ],
   caption: 'Unsloth dynamic v3.1 · Qwen4-35B-A3B · y축은 BF16 top-1 일치율(11개 평가셋 평균). 4개 태스크 "정확도"를 축에 쓰지 않은 이유: 원문에서 UD-IQ4_XS 95.2% > UD-Q8_K_XL 94.8% — Q4가 Q8을 이긴다. Q3_K_XL 이상은 300문항 표본 오차지 순위가 아니므로 해석 불가, 반면 top-1 일치율과 Mean KLD는 연속 지표라 단조롭다. x축은 MoE 상주 가중치만 — n-gram 테이블(IQ4_NL 11.5 GB~Q8_0 21.8 GB)은 SSD에 따로 놓인다. 24 GB 카드 권장 진입점은 UD-IQ4_XS.',
+  kldYLabel: 'Mean KLD (log) ↓ 낮을수록 BF16에 가까움',
+  kldCaption: 'Mean KLD — 로그 축이라 수직 거리는 배율(×2)이지 더해짐이 아니다. 11개 평가셋은 위 사다리(토크 상단)와 동일 출처, 단위는 원문 미기재. 위 그림의 9점 그대로 대응시키고 24 GB 마커선도 같다. UD-Q4_K_M(0.0387)과 UD-Q4_K_XL(0.0375)의 동률 깨기는 아래 비교표.',
   src: [['Unsloth · Qwen4 quantization benchmarks · 2026-12-16 접근', 'https://unsloth.ai/docs/models/qwen4#quantization-benchmarks']],
 };
+
+/* ─────────────────── KLD — 지표 설명 (출처: 위와 동일 Unsloth 페이지) ─────────────────── */
+export const KLD_INTRO = 'KL 발산(Kullback–Leibler divergence, KLD)은 하나의 질문만 답한다: **양자화 모델의 다음-토큰 표가 BF16보다 얼마나 더 "놀라게" 하는가**. BF16 이 40% 로 본 토큰을 양자화 모델이 1% 로 내리면 그 토큰에서 log₂(0.4/0.01) ≈ 5.3비트의 추가 놀라움이 발생한다(밑을 지정한 예시). 어휘 전체로 합치고 평가 토큰 위치 전체로 평균한 것이 Mean KLD 다. 0 = 표가 BF16 과 완전히 같음, 클수록 왜곡. 이건 거리이지 품질이 아니다 — 낮다고 좋은 게 아니고 높다고 나쁜 게 아니다. 9 점의 폭이 0.0171~0.3008 로 약 18배라 눈금을 로그로 잡는다.';
+
+export const KLD_FORMULA = {
+  formula: 'KLD(BF16 ‖ Q) = Σ_v p_BF16(v) · log( p_BF16(v) / p_Q(v) )',
+  formulaMath:
+    '<span class="formula-hero-ko">KLD(BF16 ‖ Q) =</span>' +
+    '<math display="block" aria-label="v 에 대한 합, p 하부 BF16 of v 곱하기 log of p_BF16 of v 나누기 p_Q of v">' +
+    '<munder><mo>∑</mo><mi>v</mi></munder>' +
+    '<mrow><msub><mi>p</mi><mtext>BF16</mtext></msub><mo>(</mo><mi>v</mi><mo>)</mo></mrow>' +
+    '<mo>·</mo><mi>log</mi>' +
+    '<mrow><mo>(</mo><mfrac><mrow><msub><mi>p</mi><mtext>BF16</mtext></msub><mo>(</mo><mi>v</mi><mo>)</mo></mrow><mrow><msub><mi>p</mi><mi>Q</mi></msub><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mfrac><mo>)</mo></mrow>' +
+    '</math>',
+  parts: [
+    ['p_BF16(v)', 'BF16 이 토큰 v 에 준 확률 — 자(ruler). 기준은 언제나 양자화 전 원본'],
+    ['p_Q(v)', '양자화 모델이 같은 토큰 v 에 준 확률'],
+    ['Σ_v', '어휘 전체에 대한 합 — 위치마다 다음-토큰 분포 하나로, 평가 위치에서 평균'],
+    ['log 밑', '단위를 정한다: log₂ 면 비트, 자연로그 면 nat. **원문은 단위를 명시하지 않았다** — 비교만 의미 있다'],
+  ],
+};
+
+export const KLD_VS_TOP1 = [
+  ['재는 것', '다음 토큰 argmax 가 같은가 — 0/1 사건', '확률 표 전체가 어디서 얼마나 밀렸나 — 연속량'],
+  ['못 보는 것', 'argmax 는 지키되 분포가 찌그러진 경우. 틀린 거리는 숫자에 안 들어간다', '표는 안 움직인데 태스크 점수가 튄 경우 — KLD 낮음 ≠ 점수 높음'],
+  ['표본 소음', '토큰당 동전 한 번. 300문항 태스크 축에선 순위가 뒤집힌다 (원문 UD-IQ4_XS 95.2% > UD-Q8_K_XL 94.8%)', '토큰당 분포 하나 — 관측당 정보가 많아 비트 수에 대해 단조감소'],
+  ['분해능', 'UD-Q4_K_M 과 UD-Q4_K_XL 은 93.20% 로 동률 — 이 축에선 무승부', '같은 쌍에서 0.0375 vs 0.0387 — 구별된다. MLX 표준 변환 0.3356 vs Unsloth 변환 0.0432("87% 낮음")도 같은 축'],
+  ['어떤 결정', '"서빙 출력이 BF16 과 닮았나" — 사용자 체감 근사', '"모델이 얼마나 왜곡됐나" — 어디까지 내리고 어디를 남길지'],
+];
+
+export const KLD_METHOD = '방법(인용): Mean KLD 는 양자화 표와 같은 11개 평가셋 — Wikipedia/챗/코드/수학 계열, 32K-토큰 문서. 토크나이저 어휘 크기와 총 토큰 수는 원문 미공개 → 절대 해석 금지, 포맷 간 비교만. BF16 대 BF16 은 0 이고 로그 축은 0 에 닿지 못한다. 2026-12-16 접근.';
 
 /* ─────────────────── 응답 지표 (raw/07) ─────────────────── */
 export const RESPONSE_METRICS = [

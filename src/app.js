@@ -645,6 +645,94 @@ function recompute() {
     `${esc(QUANT_LADDER.caption)} ` +
     QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
 
+  /* KLD 산점도 — 위 사다리와 같은 9점, x축 동일, y는 로그 스케일 (낮을수록 BF16 근접) */
+  const kldPlot = (() => {
+    const W = 720, H = 400, M = { t: 24, r: 20, b: 46, l: 54 };
+    const X0 = 6, X1 = 36, Y0 = 0.012, Y1 = 0.42;
+    const lg10 = Math.log10;
+    const px = (s) => M.l + ((s - X0) / (X1 - X0)) * (W - M.l - M.r);
+    const py = (k) => M.t + ((lg10(Y1) - lg10(k)) / (lg10(Y1) - lg10(Y0))) * (H - M.t - M.b);
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+    const svg = mk('svg', {
+      viewBox: `0 0 ${W} ${H}`, class: 'ladder-svg', role: 'img',
+      'aria-label': '양자화 사다리 KLD 산점도 — Qwen4-35B-A3B의 UD v3.1 포맷별 Mean KLD, 로그 축. UD-IQ1_S 0.3008 에서 UD-Q8_K_XL 0.0171 로 단조 감소, 낮을수록 BF16에 가까움.',
+    });
+
+    for (const k of [0.02, 0.05, 0.1, 0.2, 0.4]) {
+      svg.appendChild(mk('line', { x1: M.l, x2: W - M.r, y1: py(k), y2: py(k), class: 'ladder-grid' }));
+      const t = mk('text', { x: M.l - 8, y: py(k) + 3.5, 'text-anchor': 'end', class: 'ladder-tick' });
+      t.textContent = k >= 0.1 ? String(k) : k.toFixed(2); svg.appendChild(t);
+    }
+    for (let s = 10; s <= 35; s += 5) {
+      svg.appendChild(mk('line', { x1: px(s), x2: px(s), y1: M.t, y2: H - M.b, class: 'ladder-grid' }));
+      const t = mk('text', { x: px(s), y: H - M.b + 16, 'text-anchor': 'middle', class: 'ladder-tick' });
+      t.textContent = s; svg.appendChild(t);
+    }
+    const xl = mk('text', { x: W - M.r, y: H - 6, 'text-anchor': 'end', class: 'svg-note' });
+    xl.textContent = QUANT_LADDER.xLabel; svg.appendChild(xl);
+    const yl = mk('text', { x: M.l, y: M.t - 10, class: 'svg-note' });
+    yl.textContent = QUANT_LADDER.kldYLabel; svg.appendChild(yl);
+
+    const marker = QUANT_LADDER.marker;
+    svg.appendChild(mk('line', { x1: px(marker.x), x2: px(marker.x), y1: M.t, y2: H - M.b, class: 'ladder-base' }));
+    const ml = mk('text', { x: px(marker.x) + 4, y: M.t + 12, class: 'svg-note' });
+    ml.textContent = marker.label; svg.appendChild(ml);
+
+    svg.appendChild(mk('polyline', {
+      points: QUANT_LADDER.points.map((p) => `${px(p.x).toFixed(1)},${py(p.kld).toFixed(1)}`).join(' '),
+      class: 'kld-curve',
+    }));
+    QUANT_LADDER.points.forEach((p) => {
+      const dot = mk('circle', { cx: px(p.x), cy: py(p.kld), r: 5, class: `ladder-dot ${p.emph ? 'ladder-dot-em' : ''}` });
+      const title = mk('title', {});
+      title.textContent = `${p.label} · MoE ${p.x} GB · Mean KLD ${p.kld} · top-1 ${p.y}%`;
+      dot.appendChild(title);
+      svg.appendChild(dot);
+      if (!p.kldLbl) return;
+      const lbl = mk('text', {
+        x: px(p.x) + (p.kldLbl.anchor === 'start' ? 8 : -8),
+        y: py(p.kld) + p.kldLbl.dy, 'text-anchor': p.kldLbl.anchor,
+        class: `ladder-pt ${p.emph ? 'ladder-pt-em' : ''}`,
+      });
+      lbl.textContent = p.label; svg.appendChild(lbl);
+    });
+
+    const lx = M.l + 8;
+    const legend = [
+      ['dot', 'UD v3.1 양자화'], ['line', '24 GB 카드'],
+    ];
+    legend.forEach(([kind, text], i) => {
+      const ly = H - M.b - 26 + i * 17;
+      if (kind === 'line') svg.appendChild(mk('line', { x1: lx, x2: lx + 18, y1: ly, y2: ly, class: 'ladder-base' }));
+      else svg.appendChild(mk('circle', { cx: lx + 9, cy: ly, r: 4.5, class: 'ladder-dot' }));
+      const t = mk('text', { x: lx + 26, y: ly + 3.5, class: 'ladder-legend' });
+      t.textContent = text; svg.appendChild(t);
+    });
+    return svg;
+  })();
+  $('kld-plot').appendChild(kldPlot);
+  $('kld-caption').innerHTML =
+    `${esc(QUANT_LADDER.kldCaption)} ` +
+    QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+
+  /* KLD 설명 · top-1 비교 */
+  $('kld-intro').innerHTML = rich(KLD_INTRO);
+  $('kld-formula-hero').innerHTML = KLD_FORMULA.formulaMath;
+  const kfp = $('kld-formula-parts');
+  KLD_FORMULA.parts.forEach(([sym, desc]) => {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row" class="mono">${esc(sym)}</th><td>${rich(desc)}</td>`;
+    kfp.appendChild(tr);
+  });
+  const kvt = $('kld-vs-top1');
+  KLD_VS_TOP1.forEach(([view, top1, kld]) => {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row">${esc(view)}</th><td>${rich(top1)}</td><td>${rich(kld)}</td>`;
+    kvt.appendChild(tr);
+  });
+  $('kld-method').innerHTML = rich(KLD_METHOD);
+
   const hg = $('quant-how');
   QUANT_HOW.forEach(([title, body]) =>
     hg.appendChild(el('article', 'method-card', `<h4>${esc(title)}</h4><p class="method-body">${rich(body)}</p>`)));
@@ -691,6 +779,20 @@ function recompute() {
     tr.innerHTML = `<th scope="row">${esc(mech)}</th><td>${rich(changes)}</td><td class="dim">${rich(keeps)}</td>`;
     rt.appendChild(tr);
   });
+
+  /* MFlashKV — 프로덕션 사례 (희소 어텐션 KV ↔ NVMe 계층) */
+  $('mflash-intro').innerHTML = rich(MFLASH_INTRO);
+  const mfh = $('mflash-how');
+  MFLASH_HOW.forEach(([title, body]) =>
+    mfh.appendChild(el('article', 'method-card', `<h4>${esc(title)}</h4><p class="method-body">${rich(body)}</p>`)));
+  const mfn = $('mflash-numbers');
+  MFLASH_NUMBERS.forEach(([metric, num, st]) => {
+    const tr = el('tr');
+    tr.innerHTML = `<th scope="row">${esc(metric)}</th><td class="num mono">${rich(num)}</td><td class="dim">${esc(st)}</td>`;
+    mfn.appendChild(tr);
+  });
+  $('mflash-warn').innerHTML = rich(MFLASH_WARN);
+  $('mflash-links').innerHTML = MFLASH_SRC.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
 
   const ctx = $('kv-context');
   KV_CONTEXT.forEach((t) => ctx.appendChild(el('li', 'why-item', rich(t))));

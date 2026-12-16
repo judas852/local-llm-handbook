@@ -235,8 +235,9 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 .worked-tail { font: 11.5px var(--mono); color: var(--dim); white-space: nowrap; }
 
 .ladder-fig { margin: 0; }
-#ladder-plot svg { display: block; width: 100%; height: auto; }
+#ladder-plot svg, #kld-plot svg { display: block; width: 100%; height: auto; }
 .ladder-grid { stroke: var(--line); stroke-width: 1; }
+.kld-curve { fill: none; stroke: var(--dim); stroke-width: 1.3; }
 .ladder-base { stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .ladder-link { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 3; }
 .ladder-tick { font: 10px var(--mono); fill: var(--dim); }
@@ -247,7 +248,7 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 .ladder-dot-em { stroke: var(--accent); stroke-width: 2.5; }
 .ladder-legend { font: 10.5px var(--sans); fill: var(--dim); }
 .ladder-cap { font-size: 11.5px; color: var(--dim); margin-top: 8px; }
-@media (max-width: 560px) { #ladder-plot { overflow-x: auto; } #ladder-plot svg { width: 680px; } }
+@media (max-width: 560px) { #ladder-plot, #kld-plot { overflow-x: auto; } #ladder-plot svg, #kld-plot svg { width: 680px; } }
 .worked-link { font-size: 11px; white-space: nowrap; }
 
 /* ── 계산기 ── */
