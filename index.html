@@ -459,6 +459,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   padding: 10px 12px; font-size: 14px; color: var(--text-strong); margin-bottom: 8px;
 }
 .formula-block sup { font-size: .65em; }
+/* 결합 circumflex(r̂)/ᵀ 마크업 렌더 — 폰트 폴백으로 인한 자간 깨짐 방지 (app.js glyphFix) */
+.ohat { position: relative; font-style: normal; }
+.ohat::after {
+  content: "ˆ"; position: absolute; left: 50%; transform: translateX(-50%);
+  top: -.62em; font-size: 1.05em; line-height: 1; pointer-events: none;
+}
+.formula-block .ohat::after { top: -.68em; }
 .method-body { font-size: 12.5px; }
 .method-side { font-size: 12px; color: var(--warn); }
 .method-lineage { font-size: 11.5px; }
@@ -569,6 +576,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .strata-line { font-size: 12.5px; margin-bottom: 8px; }
 .strata-line .kd-label { margin-right: 4px; }
 .strata-forks { max-width: 640px; margin-bottom: 10px; }
+/* §9 qfn 작동 예 — 얻는 것/잃는 것 2열 */
+.strata-example-block .table-wrap { margin-bottom: 10px; }
+.gl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.gl-h { font-size: 12.5px; margin: 0 0 6px; letter-spacing: .04em; }
+.gl-gain { color: var(--ok); }
+.gl-lose { color: var(--warn); }
+@media (max-width: 860px) { .gl-grid { grid-template-columns: 1fr; } }
+.inkling-arch { margin-top: 12px; }
 
 /* ── §10 응답 지표 · 추측 디코딩 카드 ── */
 .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -1109,6 +1124,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <div class="sub-block">
     <h3>사례 앵커 — 가중치 공유 루프가 체크포인트가 된 순간</h3>
     <div id="looped-case" class="heretic-wrap"><!-- app.js hydrates --></div>
+    <div id="inkling-arch" class="table-wrap inkling-arch"><!-- app.js hydrates --></div>
   </div>
 
   <div class="sub-block">
@@ -1156,6 +1172,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   <div class="sub-block strata-block">
     <h3>Strata — 로컬 런타임 생태계 <span class="badge st-approx">자가 보고</span></h3>
     <div id="strata-body"><!-- app.js hydrates --></div>
+  </div>
+
+  <div class="sub-block strata-example-block">
+    <h3>작동 예 — 모자란 VRAM, 시스템 RAM 으로 채우기 (Qwen3.8-Flash-Next) <span class="badge st-approx">공식 도출</span></h3>
+    <div id="strata-example"><!-- app.js hydrates --></div>
   </div>
 
   <div class="cloud-block">
@@ -1930,6 +1951,15 @@ export const LOOPED_CASE = {
   caveat: '1M 컨텍스트는 문서된 한도일 뿐 — "루프가 길이 일반화를 준다"는 1 차 근거는 확인되지 않았다 (raw/06 검증 노트).',
 };
 
+/* Inkling 아키텍처 해부 — 카드 원문 (verified) + calc.js 공식 도출 (approx: 계산기 산식과 동일 근원) */
+export const INKLING_ARCH = [
+  ['루프 · 계산', '24 저장 레이어 중 **6–17 (12 레이어) ×3 고정 패스** = 토큰당 48 레이어 패스 적용. 패스 수는 적응형이 아니다 (가변-루프 연구용 체크포인트가 별도 문서화).', 'verified'],
+  ['루프 · 저장', '패스를 몇 번 돌아도 가중치 바이트는 그대로 — 루프는 메모리가 아니라 계산 깊이를 더한다 (§4 "계산 ≠ 저장"과 같은 축). 단 읽기량은 별개: 단일 패스 3.4B → **1.70 GB/token @Q4**, 루프 포함 5.4B → **2.70 GB/token** — 디코드 상한은 읽기량이 정한다.', 'approx'],
+  ['라우팅', '활성 전문가 8 / 128. Small 계보에서 전문가의 2/3 를 프루닝하고 추가 학습으로 회수 — 루프는 이 축소 전략의 일부로 도입됐다.', 'verified'],
+  ['어텐션 · KV', '24L = **전역 4 + 로컬 20 (창 1,024)** 교대. SWA 는 창에서 포화한다 — @128K 에서 ≈**8.3 KiB/token**, 1M 이어도 KV 는 완만하다. (루프 레이어의 KV 재사용 방식은 런타임 미확인 — §5 계산기는 단일 패스 기준으로 잡는다.)', 'approx'],
+  ['양자화 경로', '공식 NVFP4+MXFP8 혼합 약 20GB · ggml-org GGUF · mlx-community oQ4e-mtp (MTP 드래프트 가중치 포함). 공식 권장 32GB+ 통합메모리/VRAM — Apple Silicon·DGX Spark 급.', 'verified'],
+];
+
 export const LOOPED_LINEAGE = [
   ['Universal Transformer', 'arXiv:1807.03819', '루프 어텐션 계보의 역사적 기점'],
   ['Looped TFs · 길이 일반화', 'arXiv:2409.15647 (ICLR 2025)', '적응 스텝 반복 블록 — 합성 알고리즘 과제에서 학습 길이 이상 일반화. 오라클 스텝 수 함정 주의'],
@@ -1959,6 +1989,47 @@ export const STRATA = {
   ],
   caution: '런타임 · 포크 · HF 모델 패키지를 항목별로 분리해 인용할 것. 숫자는 측정한 카드에 귀속.',
   src: [['upstream', 'https://github.com/Niko1221/Strata'], ['strata-engine org', 'https://huggingface.co/strata-engine'], ['Inkling pack 카드', 'https://huggingface.co/strata-engine/Inkling-2-Mini-Strata']],
+};
+
+/* Strata 예시 — "모자란 VRAM 을 시스템 RAM 으로" 의 작동 예.
+ * 용량·속도는 전부 calc.js 공식 도출 (§5 계산기와 동일 근원, 명목 bits) — Strata 공식 사양이 아니다.
+ * 하드웨어 대역폭은 HARDWARE 프리셋의 확인된 공식치. */
+export const STRATA_EXAMPLE = {
+  qfn: 'Qwen3.8-Flash-Next',
+  intro: '180B(125B 본문 + 51B n-gram 테이블 + 4B MTP) 를 소비자 단일 기계에서 돌리는 예로 메커니즘을 보인다. 가중치 계층을 크기에 따라 VRAM / 시스템 RAM / SSD 에 나눠 놓고, 매 디코드 스텝은 활성 6B(Q4 = **3 GB**) 를 RAM 에서 스트리밍한다 — MoE 라서 가능한 타협이다.',
+  tiers: [
+    ['VRAM 24–32GB', 'KV 캐시 + 핫 전문가 + 활성화', '936–1,792 GB/s (3090/4090/5090 공식치)'],
+    ['시스템 RAM 96–192GB', '나머지 전문가 가중치 — 스텝당 활성분만 스트리밍', 'DDR5 듀얼채널 이론 ~80–100 GB/s'],
+    ['SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4', '실효 ~5 GB/s — 비용은 대역폭이 아니라 랜덤 조회 IOPS'],
+  ],
+  specs: [
+    ['최저', 'DDR5 96GB + 24GB VRAM (RTX 3090/4090 급)',
+     '상주 **64.5GB** (90 − 25.5 테이블 스트리밍) + KV 1.6GB @128K·FP8 ≈ **66.6GB** → RAM 상주. 디코드 상한 **17–22 tok/s** @128K (활성 3GB + KV 재읽기 @80–100GB/s) · 통상 9.5–17.4', 'approx'],
+    ['권장', 'DDR5 192GB (4×48G AM5/Intel — 실재 확인) + RTX 5090 32GB',
+     '핫 전문가+KV 를 VRAM(32×0.9=28.8GB) 로 확대해 재-스트리밍 감소. 병목은 여전히 RAM 경로: 활성 3GB @80–100GB/s → 상한 **26.7–33.3 tok/s** · 통상 14.7–26.7. 테이블 경로는 @4KiB/token 에서 여유', 'approx'],
+    ['비교 · 통합', 'Mac Studio M5 Max 128GB (614 GB/s)',
+     '총 66.6GB(KV 1.6 포함) → 가용 96GB 대비 **fits** (여유 29.4GB), 상한 ≈**133 tok/s** @128K — 통합 메모리는 "VRAM 부족" 문제 자체가 다른 축', 'approx'],
+    ['기준 · 전 상주', 'H200 141GB 급 (가용 ~131GB)',
+     '상주+KV 전부 디바이스 측 — 상한 ≈**388.7 tok/s** @128K·1,792 급 경로. 소비자 경로와 약 **22 배** 차이: 이 예의 "잃은 것" 의 크기다', 'approx'],
+  ],
+  runnable: [
+    ['Qwen3.8-27B', '27B → 13.5GB @Q4', '단일 24GB 카드 상주 (§1: "4bit 시 24GB 소비자 GPU")'],
+    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB) — 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§8 해부표)'],
+    ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4', '24GB 카드 타이트 (128K KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예'],
+    ['Qwen3.8-Flash-Next', '180B → 90GB, 테이블 스트리밍 시 상주 64.5GB', '이 표의 예 — 시스템 RAM 공조 없이는 들어갈 자리가 없다'],
+    ['GLM-5.3 이상', '753B → 376GB @Q4 · Ergo 626GB (공식 MXFP4) · Kimi 2.8T → 1.4TB @Q4', '소비자 단일 머신 영역 밖 — 멀티-GPU/클러스터 (tier C)'],
+  ],
+  gain: [
+    '용량 상한이 VRAM(24–32GB) 에서 VRAM+RAM 합산(120–224GB) 으로 올라간다 — 180B 급 MoE 가 소비자 단일 기계에서 "돌아간다". 모델은 그대로이고 하드웨어 예산이 분리된다.',
+    'MoE 는 스텝당 활성 6B 만 읽으므로 RAM 경로가 성립한다 — 본문/활성 비가 큰 모델일수록 유리. dense 가 이 경로를 가면 스텝당 13.5GB(Qwen3.8-27B Q4) 로 사실상 정지 수준이다.',
+    '51B 테이블은 참조형이라 SSD/RAM 오프로드가 속도에 거의 무관 — §5 계산기 스트리밍 토글의 계산과 같다 (4KiB/token 조회 기준 상한 ~1.2M tok/s).',
+  ],
+  lose: [
+    '디코드 대역폭이 디바이스 측(936–1,792) 에서 DDR5 이론 (~80–100) 으로 강등 — @128K 전 상주 388.7 → RAM 경로 17.4 tok/s, **약 22 배**. 자리를 얻는 대신 속도의 상한을 바꾼 거래다.',
+    '장문에서 KV 재읽기가 스텝에 얹힌다 — @128K·FP8 기준 +1.6GB/step. 활성 전용 상한 26.7 → KV 포함 17.4. 컨텍스트를 길게 쓸수록 KV 양자화와 창 축소가 선택이 아니라 전제가 된다.',
+    '배치는 사실상 단일 — 배치 ×N 은 스텝 읽기량을 ×N 으로 늘려 RAM 병목을 즉시 때린다. 라우팅 결과에 따라 스트리밍량이 흔들려 토큰 간 지연 편차가 생기고, PCIe 경유는 RAM 대역폭과 같은 길에 있다 (이 페이지에 PCIe 실측치 없음 — 별도 인용 금지).',
+    '위 모든 수치는 **공식 도출 추정**이며 Strata 실측이 아니다 — 런타임 실제 수치는 빌드·설정·디스크에 따라 달라진다. Strata 카드의 자가 보고 수치와 혼동하지 말 것.',
+  ],
 };
 
 /* ─────────────────── Heretic 사례 — 무검열 자동화 2026 ─────────────────── */
@@ -2291,8 +2362,12 @@ const el = (tag, cls, html) => {
   return n;
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** 글리치 픽스: 결합 circumflex r̂(r+U+0302) 와 ᵀ(U+1D40) 은 mono/한글 폰트 스택에서
+ *  자간이 깨지거나 폴백 박스로 떨어진다 — 마크업으로 렌더해 폰트 의존을 없앤다.
+ *  esc 뒤에서 호출하며, 삽입되는 HTML 은 제어된 두 패턴뿐이다. */
+const glyphFix = (s) => s.replace(/r̂/g, '<span class="ohat">r</span>').replace(/ᵀ/g, '<sup>T</sup>');
 /** escape 후 **강조** 마크만 <strong> 로 되살림 (data.js 서술 필드용). `code` 는 <code> 로 */
-const rich = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const rich = (s) => glyphFix(esc(s)).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
 
 const nf = (x, d = 1) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(x);
 const fmtGB = (x) => (x == null || !Number.isFinite(x) ? '—' : nf(x, 2));
@@ -3078,9 +3153,9 @@ function bmFilter() {
 }
 
 /* ══ §7 무검열 & 하네스 ══ */
-/* 카드 공식 렌더 — data.js 서술에 등장하는 식을 sub/sup 마크업으로 (디스플레이 상수) */
+/* 카드 공식 렌더 — data.js 서술에 등장하는 식 (r̂/ᵀ 는 glyphFix 로 마크업 전환) */
 const METHOD_FORMULAS = {
-  abliteration: 'x′ = x − r̂(r̂<sup>T</sup>x) &nbsp;·&nbsp; W′ = W − r̂r̂<sup>T</sup>W',
+  abliteration: 'x′ = x − r̂(r̂ᵀx) &nbsp;·&nbsp; W′ = W − r̂r̂ᵀW',
   steering: 'x′ = x + αv',
 };
 (function harness() {
@@ -3091,7 +3166,7 @@ const METHOD_FORMULAS = {
       `<span class="why-no mono">0${i + 1}</span>
        <h3>${esc(mm.name)}</h3>
        <p class="method-tag">${esc(mm.tagline)}</p>
-       ${METHOD_FORMULAS[mm.id] ? `<p class="formula-block mono">${METHOD_FORMULAS[mm.id]}</p>` : ''}
+       ${METHOD_FORMULAS[mm.id] ? `<p class="formula-block mono">${glyphFix(METHOD_FORMULAS[mm.id])}</p>` : ''}
        <p class="method-body">${rich(mm.body)}</p>
        <p class="method-side"><span class="kd-label">대가</span> ${rich(mm.side)}</p>
        <p class="method-lineage dim"><span class="kd-label">계보</span> ${rich(mm.lineage)}</p>
@@ -3187,6 +3262,15 @@ const METHOD_FORMULAS = {
        </footer>
      </article>`;
 
+  const ia = $('inkling-arch');
+  ia.innerHTML =
+    `<table class="tbl" aria-label="Inkling 2 Mini 아키텍처 해부">
+       <thead><tr><th scope="col">구조</th><th scope="col">내용</th><th scope="col">상태</th></tr></thead>
+       <tbody>${INKLING_ARCH.map(([part, text, st]) =>
+         `<tr><th scope="row" class="mono">${esc(part)}</th><td>${rich(text)}</td><td>${statusBadge(st)}</td></tr>`).join('')}
+       </tbody>
+     </table>`;
+
   const lin = $('looped-lineage');
   LOOPED_LINEAGE.forEach(([name, id, note]) => {
     const m = String(id).match(/arXiv:(\d{4}\.\d{4,5})/);
@@ -3231,8 +3315,43 @@ const METHOD_FORMULAS = {
      <p class="caveat">${rich(S.caution)}</p>
      <footer class="bm-links">${S.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>`;
 
-  const ct = $('cloud-tbody');
-  const usd = (v) => (v === '—' ? '—' : `$${esc(v)}`);
+  /* qfn 작동 예 — 계층/사양/구동가능/득실 */
+  const se = $('strata-example');
+  const X = STRATA_EXAMPLE;
+  se.innerHTML =
+    `<p class="strata-what">${rich(X.intro)}</p>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="가중치 메모리 계층">
+         <thead><tr><th scope="col">계층</th><th scope="col">거주하는 것</th><th scope="col">대역폭</th></tr></thead>
+         <tbody>${X.tiers.map(([t, w, bw]) =>
+           `<tr><th scope="row" class="mono">${esc(t)}</th><td>${rich(w)}</td><td class="mono dim">${esc(bw)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="qfn 최저/권장 사양">
+         <thead><tr><th scope="col">구성</th><th scope="col">하드웨어</th><th scope="col">판정 · 속도 (calc.js 도출)</th></tr></thead>
+         <tbody>${X.specs.map(([cfg, hw, verdict, st]) =>
+           `<tr><th scope="row">${esc(cfg)}</th><td>${esc(hw)}</td><td>${rich(verdict)} ${statusBadge(st)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="Strata 소비자 시나리오 구동 가능 모델">
+         <thead><tr><th scope="col">모델</th><th scope="col">@Q4 용량</th><th scope="col">소비자 단일 머신</th></tr></thead>
+         <tbody>${X.runnable.map(([m, cap, note]) =>
+           `<tr><th scope="row">${esc(m)}</th><td class="mono">${esc(cap)}</td><td>${rich(note)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="gl-grid">
+       <div class="gl-col"><h4 class="gl-h gl-gain">얻는 것</h4>
+         <ul class="why-list">${X.gain.map((t) => `<li class="why-item">${rich(t)}</li>`).join('')}</ul></div>
+       <div class="gl-col"><h4 class="gl-h gl-lose">잃는 것</h4>
+         <ul class="why-list">${X.lose.map((t) => `<li class="why-item">${rich(t)}</li>`).join('')}</ul></div>
+     </div>`;
+
+  const ct = $('cloud-tbody');  const usd = (v) => (v === '—' ? '—' : `$${esc(v)}`);
   CLOUD_PRICES.forEach(([model, inp, cacheRead, outp, cond]) => {
     const tr = el('tr');
     tr.innerHTML =

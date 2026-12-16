@@ -10,8 +10,12 @@ const el = (tag, cls, html) => {
   return n;
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** 글리치 픽스: 결합 circumflex r̂(r+U+0302) 와 ᵀ(U+1D40) 은 mono/한글 폰트 스택에서
+ *  자간이 깨지거나 폴백 박스로 떨어진다 — 마크업으로 렌더해 폰트 의존을 없앤다.
+ *  esc 뒤에서 호출하며, 삽입되는 HTML 은 제어된 두 패턴뿐이다. */
+const glyphFix = (s) => s.replace(/r̂/g, '<span class="ohat">r</span>').replace(/ᵀ/g, '<sup>T</sup>');
 /** escape 후 **강조** 마크만 <strong> 로 되살림 (data.js 서술 필드용). `code` 는 <code> 로 */
-const rich = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const rich = (s) => glyphFix(esc(s)).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
 
 const nf = (x, d = 1) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(x);
 const fmtGB = (x) => (x == null || !Number.isFinite(x) ? '—' : nf(x, 2));
@@ -797,9 +801,9 @@ function bmFilter() {
 }
 
 /* ══ §7 무검열 & 하네스 ══ */
-/* 카드 공식 렌더 — data.js 서술에 등장하는 식을 sub/sup 마크업으로 (디스플레이 상수) */
+/* 카드 공식 렌더 — data.js 서술에 등장하는 식 (r̂/ᵀ 는 glyphFix 로 마크업 전환) */
 const METHOD_FORMULAS = {
-  abliteration: 'x′ = x − r̂(r̂<sup>T</sup>x) &nbsp;·&nbsp; W′ = W − r̂r̂<sup>T</sup>W',
+  abliteration: 'x′ = x − r̂(r̂ᵀx) &nbsp;·&nbsp; W′ = W − r̂r̂ᵀW',
   steering: 'x′ = x + αv',
 };
 (function harness() {
@@ -810,7 +814,7 @@ const METHOD_FORMULAS = {
       `<span class="why-no mono">0${i + 1}</span>
        <h3>${esc(mm.name)}</h3>
        <p class="method-tag">${esc(mm.tagline)}</p>
-       ${METHOD_FORMULAS[mm.id] ? `<p class="formula-block mono">${METHOD_FORMULAS[mm.id]}</p>` : ''}
+       ${METHOD_FORMULAS[mm.id] ? `<p class="formula-block mono">${glyphFix(METHOD_FORMULAS[mm.id])}</p>` : ''}
        <p class="method-body">${rich(mm.body)}</p>
        <p class="method-side"><span class="kd-label">대가</span> ${rich(mm.side)}</p>
        <p class="method-lineage dim"><span class="kd-label">계보</span> ${rich(mm.lineage)}</p>
@@ -906,6 +910,15 @@ const METHOD_FORMULAS = {
        </footer>
      </article>`;
 
+  const ia = $('inkling-arch');
+  ia.innerHTML =
+    `<table class="tbl" aria-label="Inkling 2 Mini 아키텍처 해부">
+       <thead><tr><th scope="col">구조</th><th scope="col">내용</th><th scope="col">상태</th></tr></thead>
+       <tbody>${INKLING_ARCH.map(([part, text, st]) =>
+         `<tr><th scope="row" class="mono">${esc(part)}</th><td>${rich(text)}</td><td>${statusBadge(st)}</td></tr>`).join('')}
+       </tbody>
+     </table>`;
+
   const lin = $('looped-lineage');
   LOOPED_LINEAGE.forEach(([name, id, note]) => {
     const m = String(id).match(/arXiv:(\d{4}\.\d{4,5})/);
@@ -950,8 +963,43 @@ const METHOD_FORMULAS = {
      <p class="caveat">${rich(S.caution)}</p>
      <footer class="bm-links">${S.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>`;
 
-  const ct = $('cloud-tbody');
-  const usd = (v) => (v === '—' ? '—' : `$${esc(v)}`);
+  /* qfn 작동 예 — 계층/사양/구동가능/득실 */
+  const se = $('strata-example');
+  const X = STRATA_EXAMPLE;
+  se.innerHTML =
+    `<p class="strata-what">${rich(X.intro)}</p>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="가중치 메모리 계층">
+         <thead><tr><th scope="col">계층</th><th scope="col">거주하는 것</th><th scope="col">대역폭</th></tr></thead>
+         <tbody>${X.tiers.map(([t, w, bw]) =>
+           `<tr><th scope="row" class="mono">${esc(t)}</th><td>${rich(w)}</td><td class="mono dim">${esc(bw)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="qfn 최저/권장 사양">
+         <thead><tr><th scope="col">구성</th><th scope="col">하드웨어</th><th scope="col">판정 · 속도 (calc.js 도출)</th></tr></thead>
+         <tbody>${X.specs.map(([cfg, hw, verdict, st]) =>
+           `<tr><th scope="row">${esc(cfg)}</th><td>${esc(hw)}</td><td>${rich(verdict)} ${statusBadge(st)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="table-wrap">
+       <table class="tbl" aria-label="Strata 소비자 시나리오 구동 가능 모델">
+         <thead><tr><th scope="col">모델</th><th scope="col">@Q4 용량</th><th scope="col">소비자 단일 머신</th></tr></thead>
+         <tbody>${X.runnable.map(([m, cap, note]) =>
+           `<tr><th scope="row">${esc(m)}</th><td class="mono">${esc(cap)}</td><td>${rich(note)}</td></tr>`).join('')}
+         </tbody>
+       </table>
+     </div>
+     <div class="gl-grid">
+       <div class="gl-col"><h4 class="gl-h gl-gain">얻는 것</h4>
+         <ul class="why-list">${X.gain.map((t) => `<li class="why-item">${rich(t)}</li>`).join('')}</ul></div>
+       <div class="gl-col"><h4 class="gl-h gl-lose">잃는 것</h4>
+         <ul class="why-list">${X.lose.map((t) => `<li class="why-item">${rich(t)}</li>`).join('')}</ul></div>
+     </div>`;
+
+  const ct = $('cloud-tbody');  const usd = (v) => (v === '—' ? '—' : `$${esc(v)}`);
   CLOUD_PRICES.forEach(([model, inp, cacheRead, outp, cond]) => {
     const tr = el('tr');
     tr.innerHTML =

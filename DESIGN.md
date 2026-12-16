@@ -22,12 +22,12 @@
 7. **§6 벤치마크** — `BENCHMARKS` 카탈로그: 도메인 필터 칩 + 검색. 각 카드는 "무엇을 재나/채점/로컬 기대범위/프런티어/주의".
    `BM_HOW_TO_READ` 6개 리딩 규칙 박스, `AA_SERVING_METRICS` 로 품질-속도-가격 3축 다이어그램(삼각형 SVG).
    LMArena Elo ≠ 백분율 강조.
-8. **§7 무검열 & 에이전트 하네스** — `UNCENSORED_METHODS` 4개 카드 (공식 수식 렌더: x′ = x − r̂(r̂ᵀx), W′ = W − r̂r̂ᵀW, x′ = x + αv) +
+8. **§7 무검열 & 에이전트 하네스** — `UNCENSORED_METHODS` 4개 카드 (공식 수식 렌더: x′ = x − r̂(r̂ᵀx), W′ = W − r̂r̂ᵀW, x′ = x + αv — r̂/ᵀ 는 `glyphFix` 로 마크업 전환, 합쳐 문자 폰트 의존 금지) +
    `HARNESS_LOOP` 루프 다이어그램 (SVG 6스텝 순환) + "왜 루프 안에서는 거절이 다른 문제인가" (`HARNESS_UNCENSORED_WHY`) +
    `HARNESS_TABLE` 하네스 비교 + `TOOL_FORMATS` + `HERETIC_CASE` 사례 카드(교정·verified 배지).
    하이라이트 한 줄: "모델은 제안하고, 하네스가 실행을 결정한다."
-9. **§8 루프형 추론** — `LOOPED_DEFS` 3갈래표 + `LOOPED_CASE` 앵커 카드(체크리스트·caveat·§1/§5 크로스링크) + `LOOPED_LINEAGE`(arXiv 링크) + `LOOPED_NOTES`.
-10. **§9 실행 환경** — `ENGINE_BACKENDS` 엔진×백엔드 매트릭스(★ 등급, 백엔드 간 동급 아님) + `STRATA` 생태계(자가 보고 배지) + `APPLE_BENCH` + `CLOUD_PRICES` 표 (왜 로컬의 경제학).
+9. **§8 루프형 추론** — `LOOPED_DEFS` 3갈래표 + `LOOPED_CASE` 앵커 카드(체크리스트·caveat·§1/§5 크로스링크) + `INKLING_ARCH` 아키텍처 해부표(카드 원문 verified + calc 공식 도출 approx 구분) + `LOOPED_LINEAGE`(arXiv 링크) + `LOOPED_NOTES`.
+10. **§9 실행 환경** — `ENGINE_BACKENDS` 엔진×백엔드 매트릭스(★ 등급, 백엔드 간 동급 아님) + `STRATA` 생태계(자가 보고 배지) + `STRATA_EXAMPLE` qfn 작동 예(메모리 계층표·최저/권장 사양·구동 가능 모델·얻는 것/잃는 것 2열 — 수치는 calc.js 공식 도출, Strata 실측 아님) + `APPLE_BENCH` + `CLOUD_PRICES` 표 (왜 로컬의 경제학).
 11. **§10 응답 속도 읽기** — `RESPONSE_METRICS` 용어표 + `METRICS_HOWTO` + `SPEC_DECODE_NOTES` 카드 + `APPLE_BENCH`.
 12. **푸터** — as-of, 검증 상태 범례, 원 프로젝트 why-local-llm 각색 고지, 주요 출처.
 

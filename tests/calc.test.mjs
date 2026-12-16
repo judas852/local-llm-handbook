@@ -158,3 +158,36 @@ test('formulaParts: 산식 문자열 노출', () => {
   assert.ok(r.formulaParts.some((p) => p.text.includes('57B × 4bit ÷ 8')));
   assert.ok(r.formulaParts.some((p) => p.text.includes('디스크 유지')));
 });
+
+/* ── §9 Strata 예시 / §8 Inkling 해부 — 카드에 표시되는 도출 수치 가드 ── */
+
+test('§9 qfn 예시: 180B Q4 — 용량·KV·판정·속도 endpoints 전부 공식 도출값', () => {
+  const kv = { type: 'gqa', layers: 12, kvHeads: 2, headDim: 256 };
+  const r = memoryEstimate({
+    totalParamsB: 180, bitsPerWeight: 4, contextTokens: 131072, batch: 1, kvBytes: 1, kv,
+    ngram: { paramsB: 51, streamed: true }, overheadGB: 0.5, availableGB: 96,
+  });
+  close(r.weightGB, 90); close(r.streamedTableGB, 25.5); close(r.residentWeightGB, 64.5);
+  close(r.kvGB, 1.610612736, 1e-6);
+  close(r.totalGB, 66.610612736, 1e-6);
+  assert.equal(r.verdict.cls, 'fits');
+  close(r.verdict.margin, 29.389387264, 1e-6);
+  // RAM 경로 (활성 3GB + KV 재읽기) — 카드의 "17–22 tok/s"
+  close(speedCeiling({ activeParamsB: 6, bitsPerWeight: 4, bandwidthGBps: 80, contextTokens: 131072, kvBytes: 1, kv }).ceilingTokS, 80 / 4.610612736, 1e-9);
+  close(speedCeiling({ activeParamsB: 6, bitsPerWeight: 4, bandwidthGBps: 100, contextTokens: 131072, kvBytes: 1, kv }).ceilingTokS, 100 / 4.610612736, 1e-9);
+  // 권장 경로 활성 전용 (KV는 VRAM) — 카드의 "26.7–33.3 tok/s"
+  close(speedCeiling({ activeParamsB: 6, bitsPerWeight: 4, bandwidthGBps: 80 }).ceilingTokS, 80 / 3, 1e-9);
+  close(speedCeiling({ activeParamsB: 6, bitsPerWeight: 4, bandwidthGBps: 100 }).ceilingTokS, 100 / 3, 1e-9);
+});
+
+test('§8 Inkling 해부: 읽기량 1.70/2.70 GB·token — 8.3 KiB·token @128K', () => {
+  close(3.4 * (4 / 8), 1.7); // GB per token @Q4
+  close(5.4 * (4 / 8), 2.7);
+  const swa = { type: 'swa', layersGlobal: 4, layersLocal: 20, window: 1024, kvHeads: 8, headDim: 128 };
+  const b = kvCacheBytes(swa, 131072, 1, 1).bytes; // FP8
+  close(b, 2048 * (4 * 131072 + 20 * 1024));
+  close(b / 131072 / 1024, 8.3125, 1e-4);
+  const r = memoryEstimate({ totalParamsB: 26.4, bitsPerWeight: 4, contextTokens: 131072, batch: 1, kvBytes: 1, kv: swa, overheadGB: 0.5, availableGB: 21.6 });
+  assert.equal(r.verdict.cls, 'fits');
+  close(r.verdict.margin, 6.784315136, 1e-6);
+});

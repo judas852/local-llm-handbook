@@ -450,6 +450,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   padding: 10px 12px; font-size: 14px; color: var(--text-strong); margin-bottom: 8px;
 }
 .formula-block sup { font-size: .65em; }
+/* 결합 circumflex(r̂)/ᵀ 마크업 렌더 — 폰트 폴백으로 인한 자간 깨짐 방지 (app.js glyphFix) */
+.ohat { position: relative; font-style: normal; }
+.ohat::after {
+  content: "ˆ"; position: absolute; left: 50%; transform: translateX(-50%);
+  top: -.62em; font-size: 1.05em; line-height: 1; pointer-events: none;
+}
+.formula-block .ohat::after { top: -.68em; }
 .method-body { font-size: 12.5px; }
 .method-side { font-size: 12px; color: var(--warn); }
 .method-lineage { font-size: 11.5px; }
@@ -560,6 +567,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .strata-line { font-size: 12.5px; margin-bottom: 8px; }
 .strata-line .kd-label { margin-right: 4px; }
 .strata-forks { max-width: 640px; margin-bottom: 10px; }
+/* §9 qfn 작동 예 — 얻는 것/잃는 것 2열 */
+.strata-example-block .table-wrap { margin-bottom: 10px; }
+.gl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.gl-h { font-size: 12.5px; margin: 0 0 6px; letter-spacing: .04em; }
+.gl-gain { color: var(--ok); }
+.gl-lose { color: var(--warn); }
+@media (max-width: 860px) { .gl-grid { grid-template-columns: 1fr; } }
+.inkling-arch { margin-top: 12px; }
 
 /* ── §10 응답 지표 · 추측 디코딩 카드 ── */
 .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
