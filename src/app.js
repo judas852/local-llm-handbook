@@ -1222,6 +1222,44 @@ const METHOD_FORMULAS = {
     ab.appendChild(el('li', 'why-item', `<strong>${esc(title)}</strong> — ${rich(body)}`)));
 })();
 
+/* ══ §11 부록 — 용어 지도 ══ */
+(function glossary() {
+  $('gloss-intro').innerHTML = rich(GLOSSARY.intro);
+
+  const flow = $('gloss-flow');
+  GLOSSARY.flow.forEach(([name, sub], i) => {
+    if (i) flow.appendChild(el('span', 'flow-arrow', '→'));
+    flow.appendChild(el('div', 'flow-step',
+      `<b><span class="flow-no mono">${i + 1}</span>${esc(name)}</b><span>${rich(sub)}</span>`));
+  });
+  $('gloss-flow-note').innerHTML = rich(GLOSSARY.flow_note);
+
+  const steps = $('gloss-steps');
+  GLOSSARY.steps.forEach(({ t, body, link }, i) =>
+    steps.appendChild(el('li', 'loop-step',
+      `<span class="loop-no mono">${i + 1}</span><div><strong>${esc(t)}</strong><p>${rich(body)} ` +
+      `<a class="worked-link" href="${esc(link[1])}">${esc(link[0])} ↗</a></p></div>`)));
+
+  const tw = $('gloss-tables');
+  GLOSSARY.tables.forEach(({ title, cols, rows }) => {
+    const block = el('div', 'sub-block');
+    block.innerHTML =
+      `<h3>${esc(title)}</h3><div class="table-wrap"><table class="tbl" aria-label="${esc(title)}"><thead><tr>` +
+      cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(([c0, c1, c2]) => `<tr><th scope="row">${esc(c0)}</th><td>${rich(c1)}</td><td>${rich(c2)}</td></tr>`).join('') +
+      '</tbody></table></div>';
+    tw.appendChild(block);
+  });
+  $('gloss-table-note').innerHTML = rich(GLOSSARY.table_note);
+
+  const traps = $('gloss-traps');
+  GLOSSARY.traps.forEach(([myth, fact]) =>
+    traps.appendChild(el('li', 'mys',
+      `<span class="mys-myth">${esc(myth)}</span><span class="mys-fact">${rich(fact)}</span>`)));
+
+  $('gloss-note').innerHTML = rich(GLOSSARY.note);
+})();
+
 /* ══ 푸터 ══ */
 (function footer() {
   $('foot-asof').textContent = META.asOf;

@@ -506,6 +506,17 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
 .cloud-block { margin-top: 26px; }
 .prices { max-width: 720px; }
 
+/* ── §11 부록 — 용어 지도: 한 줄 흐름 스트립 ── */
+.flow-strip {
+  display: flex; align-items: stretch; flex-wrap: wrap; gap: 6px;
+  padding: 16px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px;
+}
+.flow-step { flex: 1 1 118px; min-width: 108px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+.flow-step b { display: block; font-size: 12.5px; color: var(--text-strong); }
+.flow-step b .flow-no { color: var(--accent); margin-right: 6px; }
+.flow-step span { display: block; font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+.flow-arrow { align-self: center; color: var(--line-strong); font: 13px var(--mono); }
+
 /* ── §5 계산기 확장 — n-gram 토글 · 스트리밍 행 · 산식 패널 ── */
 .ngram-row {
   display: flex; gap: 9px; align-items: flex-start;
