@@ -800,7 +800,7 @@ function bmFilter() {
   $('bm-empty').hidden = shown > 0;
 }
 
-/* ══ §7 무검열 & 하네스 ══ */
+/* ══ §8 무검열 & 하네스 ══ */
 /* 카드 공식 렌더 — data.js 서술에 등장하는 식 (r̂/ᵀ 는 glyphFix 로 마크업 전환) */
 const METHOD_FORMULAS = {
   abliteration: 'x′ = x − r̂(r̂ᵀx) &nbsp;·&nbsp; W′ = W − r̂r̂ᵀW',
@@ -888,7 +888,7 @@ const METHOD_FORMULAS = {
      </article>`;
 })();
 
-/* ══ §8 루프형 추론 ══ */
+/* ══ §9 루프형 추론 ══ */
 (function looped() {
   const defs = $('looped-defs');
   LOOPED_DEFS.forEach(([name, desc, lineage]) => {
@@ -934,7 +934,7 @@ const METHOD_FORMULAS = {
   LOOPED_NOTES.forEach((t) => notes.appendChild(el('li', 'why-item', rich(t))));
 })();
 
-/* ══ §9 엔진 & 클라우드 ══ */
+/* ══ §10 엔진 & 클라우드 ══ */
 (function engines() {
   const tb = $('engines-tbody');
   ENGINE_BACKENDS.forEach(([name, ver, metal, cuda, rocm, vulkan, note]) => {
@@ -1013,7 +1013,7 @@ const METHOD_FORMULAS = {
   $('cloud-note').textContent = CLOUD_NOTE;
 })();
 
-/* ══ §10 응답 속도 읽기 ══ */
+/* ══ §7 응답 속도 읽기 ══ */
 (function metrics() {
   const tb = $('response-metrics');
   RESPONSE_METRICS.forEach(([term, def, unit]) => {

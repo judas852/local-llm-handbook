@@ -760,7 +760,7 @@ export const STRATA_EXAMPLE = {
   ],
   runnable: [
     ['Qwen3.8-27B', '27B → 13.5GB @Q4', '단일 24GB 카드 상주 (§1: "4bit 시 24GB 소비자 GPU")'],
-    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB) — 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§8 해부표)'],
+    ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB) — 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§9 해부표)'],
     ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4', '24GB 카드 타이트 (128K KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예'],
     ['Qwen3.8-Flash-Next', '180B → 90GB, 테이블 스트리밍 시 상주 64.5GB', '이 표의 예 — 시스템 RAM 공조 없이는 들어갈 자리가 없다'],
     ['GLM-5.3 이상', '753B → 376GB @Q4 · Ergo 626GB (공식 MXFP4) · Kimi 2.8T → 1.4TB @Q4', '소비자 단일 머신 영역 밖 — 멀티-GPU/클러스터 (tier C)'],
