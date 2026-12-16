@@ -797,6 +797,7 @@ function recompute() {
   const ctx = $('kv-context');
   KV_CONTEXT.forEach((t) => ctx.appendChild(el('li', 'why-item', rich(t))));
 
+  $('moe-lead').innerHTML = rich(MOE_LEAD);
   const mn = $('moe-notes');
   MOE_NOTES.forEach(([title, body]) =>
     mn.appendChild(el('li', '', `<strong>${esc(title)}</strong> — ${rich(body)}`)));
