@@ -46,7 +46,7 @@ const statusBadge = (st) => {
 const ATTN_LABEL = { gqa: 'GQA', mla: 'MLA', swa: 'SWA', flat: 'flat', mqa: 'MQA', mha: 'MHA' };
 
 /* ── 테마 (다크 기본, localStorage) ── */
-const THEME_KEY = '***';
+const THEME_KEY = 'local-llm-handbook-theme';
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   const btn = $('theme-toggle');
@@ -74,7 +74,7 @@ $('theme-toggle').addEventListener('click', () => {
   const grid = $('why-cards');
   WHY_LOCAL.forEach(([title, body], i) => {
     const card = el('article', 'why-card');
-    card.innerHTML = `<span class="why-no mono">0${i + 1}</span><h3>${esc(title)}</h3><p>${esc(body)}</p>`;
+    card.innerHTML = `<span class="why-no mono">0${i + 1}</span><h2>${esc(title)}</h2><p>${esc(body)}</p>`;
     grid.appendChild(card);
   });
 })();
@@ -95,14 +95,14 @@ $('theme-toggle').addEventListener('click', () => {
       : `<span class="moebars" aria-hidden="true"><span class="moebars-total${m.totalB == null ? '' : ' full'}"></span></span><span class="moebars-num mono dim">${m.totalB == null ? '미확인' : '100%'}</span>`;
     const licBadge = m.license.commercial === true ? '<span class="badge ok-tick">상업 가능</span>'
       : `<span class="badge cond">${m.license.commercial === 'conditional' ? '조건부' : esc(m.license.commercial === null ? '미확인' : m.license.commercial)}</span>`;
-    const licLink = m.license.url ? `<a href="${esc(m.license.url)}" rel="noopener">${esc(m.license.name)}</a>` : esc(m.license.name);
-    const srcLink = m.src ? `<a href="${esc(m.src)}" rel="noopener">src</a>` : '';
+    const licLink = m.license.url ? `<a href="${esc(m.license.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 라이선스 원문 (새 탭)">${esc(m.license.name)}</a>` : esc(m.license.name);
+    const srcLink = m.src ? `<a href="${esc(m.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 공식 카드 (새 탭)">src</a>` : '';
     tr.innerHTML =
       `<th scope="row"><span class="m-name">${esc(m.name)}</span>
          <span class="m-sub">${tiers} <span class="dim mono">${esc(m.date)}</span></span>
          <span class="m-sub dim">${esc(m.paramNote)} · ${esc(m.arch)}</span></th>
        <td>${esc(m.dev)} ${statusBadge(m.license.status)}</td>
-       <td class="num mono">${activeTxt}</td>
+       <td class="num mono nw">${activeTxt}</td>
        <td>${bar}</td>
        <td class="num mono">${m.context == null ? '미확인' : fmtTokens(m.context)}</td>
        <td>${licLink}<br>${licBadge}</td>
@@ -123,7 +123,7 @@ $('theme-toggle').addEventListener('click', () => {
        <ul class="lic-key">${L.key.map((k) => `<li>${rich(k)}</li>`).join('')}</ul>
        <p class="lic-weights mono dim">가중치: ${esc(L.weights)}</p>
        <p class="lic-note">${rich(L.note)}</p>
-       <p class="lic-src"><a href="${esc(L.src)}" rel="noopener">출처 원문 ↗</a></p>`;
+       <p class="lic-src"><a href="${esc(L.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L.family)} 라이선스 출처 원문 (새 탭)">출처 원문 ↗</a></p>`;
     grid.appendChild(card);
   });
   const ul = $('misconceptions');
@@ -223,7 +223,7 @@ function applyHardware(quiet) {
   const sel = $('c-hw');
   const h = HARDWARE.find((x) => x.id === sel.value);
   const ram = $('c-ram'), bw = $('c-bw');
-  if (!h) { state.bwWarn = null; $('c-bw-warn').hidden = true; $('c-hw-note').textContent = '직접 입력 — 가용 RAM과 대역폭을 채워라.'; if (!quiet) recompute(); return; }
+  if (!h) { state.bwWarn = null; $('c-bw-warn').hidden = true; $('c-bw-tip').textContent = ''; $('c-hw-note').textContent = '직접 입력 — 가용 RAM과 대역폭을 채워라.'; if (!quiet) recompute(); return; }
   const avail = Math.round(h.memGB * h.usablePct);
   ram.value = String(avail);
   bw.value = String(h.bwGBps);
@@ -312,7 +312,7 @@ function applyModel() {
     }
     const attn = m.kv ? `<span class="badge attn">${ATTN_LABEL[m.kv.type] || m.kv.type}</span>` : '<span class="badge attn">KV 미계산 · weight-only</span>';
     const est = m.kv && m.kv.estimated ? ' <span class="badge st-approx">추정</span>' : '';
-    const metaSrc = m.src ? ` <a href="${esc(m.src)}" rel="noopener">src ↗</a>` : '';
+    const metaSrc = m.src ? ` <a href="${esc(m.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 공식 카드 (새 탭)">src ↗</a>` : '';
     const kvWhy = m.kv ? esc(m.kv.note) : (m.arch === '미확인' ? 'KV 치수 미확인 — weight-only 로 계산' : '이 모델은 선형/희소 어텐션 — KV 항 제외');
     meta.innerHTML =
       `${esc(m.name)} — ${esc(m.arch)}<br>${esc(m.paramNote)}<br>` +
@@ -479,6 +479,7 @@ function recompute() {
   if (!Number.isFinite(m.totalB) || m.totalB <= 0) problems.push('총 파라미터(B) 가 양수가 아니다 — 숫자를 낼 수 없다.');
   if (!Number.isFinite(bits) || bits <= 0) problems.push('bits/weight 값이 유효하지 않다.');
   if (!Number.isFinite(batch) || batch <= 0) problems.push('배치가 유효하지 않다 — 1 이상의 정수를 채워라.');
+  if (!Number.isFinite(overheadGB) || overheadGB < 0) problems.push('오버헤드(GB) 는 0 이상의 수여야 한다.');
   const err = $('c-errors');
   const usable = problems.length === 0;
   const ngram = m.ngram ? { ...m.ngram, streamed: $('c-ngram-stream').checked } : undefined;
@@ -505,7 +506,7 @@ function recompute() {
   const res = memoryEstimate({
     totalParamsB: m.totalB, bitsPerWeight: bits,
     contextTokens: state.tokens, batch, kvBytes,
-    overheadGB: Number.isFinite(overheadGB) ? overheadGB : 0.5,
+    overheadGB,
     availableGB: Number.isFinite(ram) && ram > 0 ? ram : undefined,
     kv: m.kv ?? null,
     ngram,
@@ -522,24 +523,25 @@ function recompute() {
   const extra = [];
   if (bw <= 0 || !Number.isFinite(bw)) extra.push('대역폭이 유효하지 않다 — 메모리 판정에는 영향 없고 속도만 비어 있다.');
   if (m._kvMissing) extra.push('커스텀 KV 치수가 부족하다 — weight-only 로 계속 계산했다.');
+  if (state.source !== 'custom' && Number.isFinite(m.context) && state.tokens > m.context)
+    extra.push(`컨텍스트 ${fmtTokens(state.tokens)} tok 이 이 모델의 최대 컨텍스트(${fmtTokens(m.context)} tok)를 넘는다 — KV 는 요청값 기준으로 계산했다.`);
   setWarnings(res, m, extra);
 }
 
 /* — 계산기 이벤트 배선 — */
+function markCustomHardware() {
+  if ($('c-hw').value === 'custom') return;
+  $('c-hw').value = 'custom';
+  state.bwWarn = null;
+  $('c-bw-warn').hidden = true;
+  $('c-bw-tip').textContent = '';
+  $('c-hw-note').textContent = '직접 입력 — 가용 RAM과 대역폭을 채워라.';
+}
 (function wireCalc() {
   $('c-model').addEventListener('change', applyModel);
   $('c-hw').addEventListener('change', () => applyHardware());
-  $('c-ram').addEventListener('input', () => {
-    if ($('c-hw').value !== 'custom' && $('c-hw').value !== '') {
-      $('c-hw').value = 'custom';
-      $('c-bw-warn').hidden = true;
-    }
-    recompute();
-  });
-  $('c-bw').addEventListener('input', () => {
-    if ($('c-hw').value !== 'custom' && $('c-hw').value !== '') { $('c-hw').value = 'custom'; $('c-bw-warn').hidden = true; }
-    recompute();
-  });
+  $('c-ram').addEventListener('input', () => { markCustomHardware(); recompute(); });
+  $('c-bw').addEventListener('input', () => { markCustomHardware(); recompute(); });
   ['c-bits', 'c-batch', 'c-kvbytes', 'c-overhead', 'c-totalb', 'c-activeb'].forEach((id) =>
     $(id).addEventListener('input', recompute));
   $('c-ctx').addEventListener('input', () => { syncCtxLabel(); recompute(); });
@@ -648,7 +650,7 @@ function recompute() {
   $('ladder-plot').appendChild(ladder);
   $('ladder-caption').innerHTML =
     `${esc(QUANT_LADDER.caption)} ` +
-    QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+    QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('');
 
   /* KLD 산점도 — 위 사다리와 같은 9점, x축 동일, y는 로그 스케일 (낮을수록 BF16 근접) */
   const kldPlot = (() => {
@@ -719,7 +721,7 @@ function recompute() {
   $('kld-plot').appendChild(kldPlot);
   $('kld-caption').innerHTML =
     `${esc(QUANT_LADDER.kldCaption)} ` +
-    QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+    QUANT_LADDER.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('');
 
   /* KLD 설명 · top-1 비교 */
   $('kld-intro').innerHTML = rich(KLD_INTRO);
@@ -747,7 +749,7 @@ function recompute() {
     tg.appendChild(el('article', 'method-card',
       `<h4>${esc(title)}</h4><p class="method-body">${rich(body)}</p>${i === 0 ? '<footer class="bm-links"><a href="#calculator">GGUF 사다리 ↗</a></footer>' : ''}`)));
 
-  $('quant-links').innerHTML = QUANT_FORMULA.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+  $('quant-links').innerHTML = QUANT_FORMULA.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('');
 })();
 
 /* ══ §4 KV 캐시 ══ */
@@ -774,7 +776,7 @@ function recompute() {
          <tbody>${w.table.map(([ctx, gib]) => `<tr><th scope="row">${esc(ctx)}</th><td class="num mono">${esc(gib)}</td></tr>`).join('')}</tbody>
        </table>
        <p class="kv-note">${rich(w.note)}</p>
-       <footer class="bm-links">${w.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>`;
+       <footer class="bm-links">${w.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}</footer>`;
     wg.appendChild(card);
   });
 
@@ -797,7 +799,7 @@ function recompute() {
     mfn.appendChild(tr);
   });
   $('mflash-warn').innerHTML = rich(MFLASH_WARN);
-  $('mflash-links').innerHTML = MFLASH_SRC.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('');
+  $('mflash-links').innerHTML = MFLASH_SRC.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('');
 
   const ctx = $('kv-context');
   KV_CONTEXT.forEach((t) => ctx.appendChild(el('li', 'why-item', rich(t))));
@@ -929,7 +931,7 @@ function bmCard(b) {
        <dt>프런티어 근사 <span class="dim">(2026-12)</span></dt><dd class="mono rng">${esc(b.sota)}</dd>
        <dt>주의</dt><dd class="bm-caveat">${rich(b.caveat)}</dd>
      </dl>
-     <footer class="bm-links">${b.urls.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>`;
+     <footer class="bm-links">${b.urls.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}</footer>`;
   return card;
 }
 (function benchmarks() {
@@ -1020,7 +1022,7 @@ const METHOD_FORMULAS = {
        <p class="method-body">${rich(mm.body)}</p>
        <p class="method-side"><span class="kd-label">대가</span> ${rich(mm.side)}</p>
        <p class="method-lineage dim"><span class="kd-label">계보</span> ${rich(mm.lineage)}</p>
-       <footer class="bm-links">${mm.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>`;
+       <footer class="bm-links">${mm.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}</footer>`;
     grid.appendChild(card);
   });
 
@@ -1086,7 +1088,7 @@ const METHOD_FORMULAS = {
        <p class="method-side"><span class="badge st-approx">교정</span> ${rich(H.correction)}</p>
        <p class="method-body"><span class="kd-label">배포 사례</span> ${rich(H.shipped)}</p>
        <p class="method-body dim"><span class="kd-label">종료</span> ${rich(H.endgame)}</p>
-       <footer class="bm-links">${H.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>
+       <footer class="bm-links">${H.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}</footer>
      </article>`;
 })();
 
@@ -1176,7 +1178,7 @@ const METHOD_FORMULAS = {
   LOOPED_LINEAGE.forEach(([name, id, note]) => {
     const m = String(id).match(/arXiv:(\d{4}\.\d{4,5})/);
     const idCell = m
-      ? `<a class="mono" href="https://arxiv.org/abs/${m[1]}" rel="noopener">${esc(id)}</a>`
+      ? `<a class="mono" href="https://arxiv.org/abs/${m[1]}" target="_blank" rel="noopener noreferrer">${esc(id)}</a>`
       : `<span class="mono">${esc(id)}</span>`;
     const tr = el('tr');
     tr.innerHTML = `<th scope="row">${esc(name)}</th><td>${idCell}</td><td class="dim">${rich(note)}</td>`;
@@ -1222,7 +1224,7 @@ const METHOD_FORMULAS = {
        </table>
      </div>
      <p class="caveat">${rich(S.caution)}</p>
-     <footer class="bm-links">${S.src.map(([t, u]) => `<a href="${esc(u)}" rel="noopener">${esc(t)} ↗</a>`).join('')}</footer>`;
+     <footer class="bm-links">${S.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join('')}</footer>`;
 
   /* qfn 작동 예 — 계층/사양/구동가능/득실 */
   const se = $('strata-example');
@@ -1350,7 +1352,7 @@ const METHOD_FORMULAS = {
        <td class="num mono" style="color:var(--text-strong);font-weight:650">${esc(idx)}</td>
        <td class="mono dim">${esc(eff)}</td>
        <td class="num mono">$${esc(inp)} · $${esc(cache)} · $${esc(outp)}</td>
-       <td>${rich(cond)} ${statusBadge(status)} <a href="${esc(url)}" rel="noopener">↗</a></td>`;
+       <td>${rich(cond)} ${statusBadge(status)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(name)} 가격 출처 (새 탭)">↗</a></td>`;
     tb.appendChild(tr);
   });
 
@@ -1450,12 +1452,22 @@ const METHOD_FORMULAS = {
 /* ══ TOC 스크롤 스파이 ══ */
 (function scrollSpy() {
   const links = [...document.querySelectorAll('#toc-list a')];
+  const list = $('toc-list');
   const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const setActive = (a) => {
+    if (!a || a.classList.contains('active')) return;
+    links.forEach((x) => x.classList.remove('active'));
+    a.classList.add('active');
+    if (list.scrollWidth > list.clientWidth + 1) {
+      const lr = a.getBoundingClientRect(), br = list.getBoundingClientRect();
+      const delta = (lr.left + lr.width / 2) - (br.left + br.width / 2);
+      list.scrollBy({ left: delta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  };
   const obs = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      links.forEach((a) => a.classList.remove('active'));
-      map.get(e.target.id)?.classList.add('active');
+      setActive(map.get(e.target.id));
     }
   }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
   for (const id of map.keys()) {
