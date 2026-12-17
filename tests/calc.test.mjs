@@ -47,7 +47,17 @@ test('SWA: 지역 레이어는 창에서 포화, 전역만 T-선형 (Gemma-3 패
 test('flat KV: DeepSeek-V4.1-Flash 공식 890 B/token — 1M 컨텍스트 = 890e6×...', () => {
   const r = kvCacheBytes({ type: 'flat', kvPerToken: 890 }, 1048576, 1, 2);
   close(r.bytes, 890 * 1048576);
-  assert.equal(r.estimated, true); // flat 은 항상 '공개/추정' 라벨
+  assert.equal(r.estimated, true); // estimated 미지정 flat 은 추정으로 취급
+  assert.ok(r.formula.startsWith('공개/추정'));
+  const official = kvCacheBytes({ type: 'flat', kvPerToken: 890, estimated: false }, 1048576, 1, 2);
+  assert.equal(official.estimated, false); // 공식 공개 수치 (DeepSeek-V4.1-Flash) 는 추정 아님
+  assert.ok(official.formula.startsWith('공개 890'));
+});
+
+test('overheadGB: 음수·비유한 값 거부, 0 은 허용', () => {
+  assert.equal(memoryEstimate({ totalParamsB: 8, bitsPerWeight: 4, overheadGB: -1 }).ok, false);
+  assert.equal(memoryEstimate({ totalParamsB: 8, bitsPerWeight: 4, overheadGB: NaN }).ok, false);
+  assert.equal(memoryEstimate({ totalParamsB: 8, bitsPerWeight: 4, overheadGB: 0 }).ok, true);
 });
 
 test('kv=null 은 weight-only 경고, 숫자는 계속 낸다', () => {

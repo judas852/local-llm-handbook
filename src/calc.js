@@ -110,10 +110,11 @@ export function kvCacheBytes(kv, contextTokens, batch, kvBytes) {
       if (!ok(kv.kvPerToken)) {
         return { bytes: null, formula: null, estimated: false, issues: ['flat KV 는 kvPerToken 값이 필요합니다'] };
       }
+      const estimated = kv.estimated !== false;
       return {
         bytes: kv.kvPerToken * T * B,
-        formula: `공개/추정 ${kv.kvPerToken} B/token × ${T}tok`,
-        estimated: true,
+        formula: `${estimated ? '공개/추정' : '공개'} ${kv.kvPerToken} B/token × ${T}tok`,
+        estimated,
         issues,
       };
     }
@@ -139,6 +140,7 @@ export function memoryEstimate(input) {
   if (!ok(P)) issues.push('totalParamsB 는 양수여야 합니다');
   if (!ok(bits)) issues.push('bitsPerWeight 는 양수여야 합니다');
   if (ram !== undefined && !ok(ram)) issues.push('availableGB 는 양수여야 합니다');
+  if (typeof overheadGB !== 'number' || !Number.isFinite(overheadGB) || overheadGB < 0) issues.push('overheadGB 는 0 이상의 수여야 합니다');
   if (issues.length) return { ok: false, issues };
 
   const weightBytes = P * GB * (bits / 8);
