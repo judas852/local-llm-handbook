@@ -7,7 +7,7 @@ as-of 2026-12-16 검증 데이터로 담았다. `index.html` 한 파일로 어�
 
 ```sh
 node build.mjs                    # src/ → index.html (생성물)
-node --test tests/calc.test.mjs   # 계산 코어 worked examples 검증
+node --test tests/calc.test.mjs tests/data.test.mjs   # 계산 코어 + 데이터 정합성 검증
 ```
 
 ## 구조
@@ -25,10 +25,10 @@ index.html     생성물 — 직접 편집 금지
 
 ## 데이터 규율
 
-- 모든 수치에 `verified`(직접 원문) / `cited`(출처 문서 인용) / `approx`·`estimated`(추정) / `unverified` 상태 중 하나.
+- 주요 수치에 `verified`(직접 원문) / `cited`(출처 문서 인용) / `approx`·`estimated`(추정) / `unverified` 상태 중 하나.
 - 추정은 UI에서 배지로 노출 — 숨기면 버그.
 - 계산기는 어떤 프리셋에서도 숫자를 멈추지 않는다: KV 공식이 다르면 weight-only + 사유 표시.
-- 라이선스는 체크포인트별 확인이 원칙. 페이지 문구는 as-of 날짜(META) 기준, 원문 재확인 시점은 각 항목에 병기.
+- 라이선스는 체크포인트별 확인이 원칙. 페이지 문구는 as-of 날짜(META) 기준, 원문 재확인 시점은 가능한 항목에 병기.
 
 ## 기반
 
