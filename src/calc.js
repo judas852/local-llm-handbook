@@ -210,6 +210,7 @@ export function memoryEstimate(input) {
     weightGiB: bytesToGiB(weightBytes),
     residentWeightGB: bytesToGB(residentWeightBytes),
     streamedTableGB: streamedViewBytes > 0 ? bytesToGB(streamTableBytes || streamedViewBytes) : null,
+    extraTableGB: bytesToGB(extraTableBytes),
     tableExternal: external && (streamedViewBytes > 0 || extraTableBytes > 0),
     formulaParts,
     kvGB,
@@ -298,7 +299,7 @@ export const GGUF_LADDER = [
   { id: 'Q4_K_M', nominal: '4비트 mixed', baseFileBpw: 4.8944, pplDelta: '+0.18', note: '사실상 기본값. "4비트" ≠ 4.0bpw' },
   { id: 'IQ4_XS', nominal: '중요도-인식 4', baseFileBpw: 4.4597, pplDelta: '(명품급 효율)', note: 'Q4_K_M 보다 압축' },
   { id: 'Q5_K_M', nominal: '5비트 mixed', baseFileBpw: 5.7036, pplDelta: '+0.06', note: '여유 있을 때' },
-  { id: 'Q6_K', nominal: '6비트', baseFileBpw: 6.5633, pplDelta: '+0.02', note: 'F16과 체감 무DIFF' },
+  { id: 'Q6_K', nominal: '6비트', baseFileBpw: 6.5633, pplDelta: '+0.02', note: 'F16과 체감 차이 없음' },
   { id: 'Q8_0', nominal: '8비트', baseFileBpw: 8.5008, pplDelta: '+0.003', note: '양자화 손실 사실상 종료점' },
 ];
 

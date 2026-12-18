@@ -169,12 +169,14 @@ test('n-gram 외부 테이블 (inTotal:false): 스트리밍은 RAM 불변, 미�
   close(stream.weightGB, 276);
   close(stream.residentWeightGB, 276);      // 총량에 없던 것 — 차감할 것이 없다
   close(stream.streamedTableGB, 98.3);
+  close(stream.extraTableGB, 0);
   assert.equal(stream.tableExternal, true);
   close(stream.totalGB, 276.5);
   assert.ok(stream.formulaParts.some((p) => p.text.includes('백본과 별도 표기, 합계 불변')));
   const noStream = memoryEstimate({ ...base, ngram: { paramsB: 196.6, inTotal: false } });
   close(noStream.totalGB, 276 + 98.3 + 0.5);
   assert.equal(noStream.streamedTableGB, null);
+  close(noStream.extraTableGB, 98.3);
   assert.ok(noStream.formulaParts.some((p) => p.label === '테이블 (RAM)' && p.text.includes('98.30')));
 });
 
