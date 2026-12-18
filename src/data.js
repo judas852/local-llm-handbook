@@ -18,9 +18,9 @@ export const META = {
 export const MODELS = [
   {
     id: 'qwen3.8-27b', name: 'Qwen3.8-27B', dev: 'Alibaba Qwen', date: '2026-08-05',
-    totalB: 27, activeB: null, context: 262144,
+    totalB: 27, activeB: null, context: 1048576,
     paramNote: 'dense 27B VLM — 비전 인코더 별도(개수 미공개)',
-    arch: '64L = 48 Gated DeltaNet(선형) + 16 완전어텐션 (3:1 교대), 네이티브 262K→1M',
+    arch: '64L = 48 Gated DeltaNet(선형) + 16 완전어텐션 (3:1 교대), 네이티브 262K → 확장 1M',
     license: { name: 'Apache-2.0', commercial: true, url: 'https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/LICENSE', status: 'verified' },
     // 계산기: 완전어텐션 16L 만 카운트 — 선형 48L 의 유한 상태는 제외 (calc 배지 '추정')
     kv: { type: 'gqa', layers: 16, kvHeads: 4, headDim: 256, estimated: true, note: '완전어텐션 16L 실측 치수; 선형 48L 상태는 제외' },
@@ -59,7 +59,7 @@ export const MODELS = [
     paramNote: '활성 파라미터 카드 미공개 — 추정치 대입 금지',
     arch: 'MoE 256+1 라우팅 8; 78L DSA 희소 + MLA식 압축 (kv_lora_rank 512), MTP 1L',
     license: { name: 'GLM-5.3 License (자체 — MaaS 사업자 연매출 $10B 초과 시 Z.AI 보안 리뷰)', commercial: 'conditional', url: 'https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE', status: 'verified' },
-    kv: null, // 레이어별 어텐션 구성 미확정 → weight-only
+    kv: null, kvNote: '레이어별 어텐션 구성 미확정 — KV 치수 확인 전까지 weight-only', // 레이어별 어텐션 구성 미확정 → weight-only
     quant: ['공식 FP8 · BF16'],
     fit: '멀티-GPU 서버/클러스터', tier: 'C',
     src: 'https://huggingface.co/zai-org/GLM-5.3',
@@ -106,7 +106,7 @@ export const MODELS = [
     paramNote: '백본 770B — 카드 명시 기준, ViT·어댑터·DFly2 제외. HF 크기 표시 774B 와 구분. 활성 텍스트 49B (비전 1.23B 별도)',
     arch: 'HF 카드 기준 instruction 모델 — 어텐션 세부 미검수 (추론은 모드, 별도 thinking 변형 아님)',
     license: { name: 'Tencent Hy License 1.0', commercial: null, url: 'https://huggingface.co/tencent/Hy4/blob/main/LICENSE', status: 'unverified' },
-    kv: null,
+    kv: null, kvNote: '어텐션 세부 미검수 — KV 치수 확인 전까지 weight-only',
     quant: ['공식 FP8 (Hy4-FP8)', 'GGUF 는 AngelSlim 호스팅 (텐서트 저장소 아님)'],
     fit: '클러스터 전용 — FP8 도 770B 급', tier: 'C',
     src: 'https://huggingface.co/tencent/Hy4',
@@ -188,7 +188,7 @@ export const LICENSES = [
     family: 'Mistral Large 4', owner: 'Mistral',
     license: 'Mistral Ecosystem Open-Weight License',
     commercial: '가능 — 단 MaaS(모델-as-서비스) 제공 방식에 제한',
-    key: ['MIT 파생: 상업 사용 허용', '경쟁사가 "제공형 서비스"로 파는 행위에 제한 조항', 'Apache/MIT와 동의어가 아님 — 조항 정독 필요'],
+    key: ['상업 사용 허용 — 단 MaaS 제공 방식 등 조건부', '경쟁사가 "제공형 서비스"로 파는 행위에 제한 조항', 'Apache/MIT와 동의어가 아님 — 조항 정독 필요'],
     weights: 'huggingface.co/mistralai',
     status: 'cited', src: 'https://huggingface.co/blog/mistral-large4',
     note: '"Mistral = Apache"가 흔한 오해. Ministral/Devstral 등 모델별 상이.',
@@ -217,7 +217,13 @@ export const LICENSES = [
     commercial: '체크포인트별 확인',
     key: ['패밀리 단위 확정은 위험 — 해당 체크포인트의 LICENSE 파일과 config 를 직접 확인할 것'],
     weights: '각 HF org',
-    status: 'unverified', src: 'https://huggingface.co/zai-org · microsoft · MiniMaxAI · allenai · nvidia',
+    status: 'unverified', src: [
+      ['Z.ai', 'https://huggingface.co/zai-org'],
+      ['Microsoft', 'https://huggingface.co/microsoft'],
+      ['MiniMax', 'https://huggingface.co/MiniMaxAI'],
+      ['OLMo (AI2)', 'https://huggingface.co/allenai'],
+      ['Nemotron (NVIDIA)', 'https://huggingface.co/nvidia'],
+    ],
     note: '이번 패스에서 개별 검증하지 않은 항목 — 페이지에 확정 문구로 싣지 않는다.',
   },
 ];
@@ -265,6 +271,16 @@ export const BM_DOMAINS = {
   knowledge: '지식', reasoning: '추론', math: '수학', coding: '코딩', agentic: '에이전트',
   multimodal: '멀티모달', multilingual: '다국어', longctx: '장문 컨텍스트', preference: '선호', composite: '복합',
 };
+
+/* AA Intelligence Index v5.0.2 구성 — 카드 scoring 문자열과 §6 막대/범례(app.js)의 단일 공급원 */
+export const AA_COMP = [
+  { cat: '지식', segs: [['AA-Briefcase', 15], ['GDP.pdf', 5], ['AutomationBench-AA', 5]] },
+  { cat: '코딩', segs: [['FrontierCode-AA', 15], ['Terminal-Bench 4.1', 10]] },
+  { cat: '과학', segs: [['Terminal-Bench-Science', 15], ['CritPt v2 Hard', 10]] },
+  { cat: '일반', segs: [['AA-Omniscience', 10], ['비환각', 5], ['HLE-Diamond', 10]] },
+];
+export const AA_SCORING = '현행 v5.0.2: 9개 평가의 가중 0–100 지수. 범위별 25%씩 (' +
+  AA_COMP.flatMap((c) => c.segs.map(([n, w]) => `${n} ${w}%`)).join(', ') + ')';
 
 // local = 유능한 7B~30B 오픈 모델의 넓은 기대 범위, sota = 2026-12 프런티어 근사.
 // 모든 점수는 모델×하네스×예산×버전의 함수 — 범위는 예시일 뿐 순위표가 아니다.
@@ -341,7 +357,7 @@ export const BENCHMARKS = [
     urls: [['공식', 'https://livebench.ai/']] },
   { id: 'aa-index', name: 'AA Intelligence Index', domains: ['composite'],
     measures: '지식·코딩·과학·일반 4개 범위를 가중 평균한 복합 지수 — 단일 과제가 아니라 "종합 성적".',
-    scoring: '현행 v5.0.2: 9개 평가의 가중 0–100 지수. 범위별 25%씩 (AA-Briefcase 15%, FrontierCode 15%, Terminal-Bench 4.1 10%, Terminal-Bench-Science 15%, CritPt v2 10%, AA-Omniscience 10%+비환각 5%, HLE-Diamond 10%, GDP.pdf 5%, AutomationBench-AA 5%)',
+    scoring: AA_SCORING,
     local: '모델편차 큼 (실시간 확인)', sota: '상위 ~60–65',
     caveat: '지수는 "AA가 고른 과제의 가중 평균"일 뿐 만능 지능이 아니다. 구성 일부는 비공개·에이전트 기반.',
     urls: [['방법론', 'https://artificialanalysis.ai/methodology/intelligence-benchmarking'], ['리더보드', 'https://artificialanalysis.ai/leaderboards/models']] },
@@ -563,10 +579,10 @@ export const MFLASH_SRC = [
 export const QUANT_WHY = '양자화는 **가중치를 16-bit 실수보다 거친 코드로 다시 쓰는 것**이다. 70B 모델은 BF16 에서 140GB, 4-bit 로 약 35GB — 24GB 카드에서 돌고 안 도는 게 이 차이로 나뉜다. 가능한 이유: 학습된 가중치 분포는 중복이 많아서, 정밀도 눈금을 내려도 생성 결과에 실재하는 노이즈보다 작게 왜곡이 남는다. 추론 시점 압축(PTQ)이라 압축본은 사본이다 — 원본 체크포인트는 그대로 남고 언제든 되돌린다.';
 
 export const QUANT_HOW = [
-  ['그룹 양자화', '가중치를 블록(32·128 요소) 단위로 쪼개고 블록마다 저-bit 코드 + **공용 스케일(최소값)** 하나. 복원은 code × scale — 스케일·메타 오버헤드가 여기서 발생한다. "4비트"가 4.0 b/w 가 아닌 첫 번째 이유.'],
+  ['그룹 양자화', '가중치를 블록(32·128 요소) 단위로 쪼개고 블록마다 저-bit 코드 + **공용 스케일(최소값)** 하나. 복원은 code × scale — 스케일·메타 오버헤드가 여기서 발생한다. "4비트"가 4.0 bpw가 아닌 첫 번째 이유.'],
   ['혼합 정밀도 레시피', '민감한 텐서(어텐션·입출력 임베딩·첫/끝 레이어)엔 더 많은 비트 — GGUF 의 `_M`/`_S` 접미사가 그 레시피다. 같은 Q4 도 M/S 에 따라 파일 크기가 다르다.'],
   ['이상치와 캘리브레이션', '극단값 몇 개가 그룹 스케일을 부풀려 나머지 눈금을 깎는다. imatrix(중요도 행렬)·AWQ 의 채널 스케일링·GPTQ 의 역헤시안 보정이 전부 이상치 방어다. 캘리브레이션은 학습이 아니다 — GPTQ 는 128×2,048-토큰 표본을 쓴다.'],
-  ['가중치-only ≠ 저비트 학습', 'AWQ/GPTQ/NF4 는 기존 체크포인트를 압축한다. BitNet b1.58 은 {-1,0,1} 삼치로 **처음부터 학습**(log₂3 ≈ 1.585 b/w) — 아무 모델이나 1.58-bit 로 PTQ 되면 그건 별개 주장이다.'],
+  ['가중치-only ≠ 저비트 학습', 'AWQ/GPTQ/NF4 는 기존 체크포인트를 압축한다. BitNet b1.58 은 {-1,0,1} 삼치로 **처음부터 학습**(log₂3 ≈ 1.585 bpw) — 아무 모델이나 1.58-bit 로 PTQ 되면 그건 별개 주장이다.'],
 ];
 
 export const QUANT_FORMULA = {
@@ -616,11 +632,11 @@ export const QUANT_FORMULA = {
 };
 
 export const QUANT_TRAPS = [
-  ['"Q4" ≠ 4.0 b/w', 'llama.cpp Llama-3.1-8B 실측: Q4_K_M **4.8944**, Q8_0 **8.5008** bpw (bpw = 8×파일바이트/파라미터). 블록 스케일 + 혼합 레시피 + 임베딩 별도 포맷 + GGUF 메타데이터 때문. 명목 라벨로 파일 크기를 예측하지 말 것 — 계산기 GGUF 사다리에 실측 계수 적용.'],
+  ['"Q4" ≠ 4.0 bpw', 'llama.cpp Llama-3.1-8B 실측: Q4_K_M **4.8944**, Q8_0 **8.5008** bpw (bpw = 8×파일바이트/파라미터). 블록 스케일 + 혼합 레시피 + 임베딩 별도 포맷 + GGUF 메타데이터 때문. 명목 라벨로 파일 크기를 예측하지 말 것 — 계산기 GGUF 사다리에 실측 계수 적용.'],
   ['양자화 손실은 모델마다 다르다', '같은 Q4_K_M 도 모델·태스크에 따라 체감이 다르고 (Q2_K 저하율이 Llama-2 는 1.11×, Llama-3 는 1.57× 로 상이), 8B 기준 안정적인 하한선은 Q4_K_M(+0.18 PPL) 부근으로 통용.'],
   ['연구실 "2비트" ≠ Q2_K', 'QuIP#/AQLM/QTIP 은 Llama-2 에서 ~2.0 bpw 실용 품질을 보고하지만 llama.cpp Q2_K 는 WikiText-2 PPL 6.23 → 9.75 (+3.52, imatrix 로 +2.42), IQ2_XXS 는 +7.86. 2비트는 기본값이 아니라 모델·태스크·임계값을 재본 선택.'],
   ['KV 양자화는 별개 노브', '가중치 Q4 와 KV Q4 는 무관한 스위치다. vLLM 은 FP8 KV 지원 (per-head 스케일링은 캘리브레이션 필요), KIVI/KVQuant 의 2–3bit 결과는 특수 그룹핑을 요하는 연구 결과물 — 어딘가에 다 들어있는 게 아니다.'],
-  ['32B Q4 vs 14B Q8', '실측률 기준 약 19.6GB vs 14.9GB (KV·런타임 이전). 둘 다 들어간다면 **큰 모델의 Q4 를 먼저** 시험하는 쪽이 통설 — 패밀리는 태스크마다 승자가 달라, 보편 승자는 없다.'],
+  ['32B Q4 vs 14B Q8', '실측 effective bpw 기준 약 19.6GB vs 14.9GB (KV·런타임 이전). 둘 다 들어간다면 **큰 모델의 Q4 를 먼저** 시험하는 쪽이 통설 — 패밀리는 태스크마다 승자가 달라, 보편 승자는 없다.'],
 ];
 
 /* ─────────────────── quant 사다리 (Unsloth Qwen4 quantization benchmarks · 2026-12-16 접근) ─────────────────── */
@@ -647,7 +663,7 @@ export const QUANT_LADDER = {
 };
 
 /* ─────────────────── KLD — 지표 설명 (출처: 위와 동일 Unsloth 페이지) ─────────────────── */
-export const KLD_INTRO = 'KL 발산(Kullback–Leibler divergence, KLD)은 하나의 질문만 답한다: **양자화 모델의 다음-토큰 표가 BF16보다 얼마나 더 "놀라게" 하는가**. BF16 이 40% 로 본 토큰을 양자화 모델이 1% 로 내리면 그 토큰에서 log₂(0.4/0.01) ≈ 5.3비트의 추가 놀라움이 발생한다(밑을 지정한 예시). 어휘 전체로 합치고 평가 토큰 위치 전체로 평균한 것이 Mean KLD 다. 0 = 표가 BF16 과 완전히 같음, 클수록 왜곡. 이건 거리이지 품질이 아니다 — 낮다고 좋은 게 아니고 높다고 나쁜 게 아니다. 9 점의 폭이 0.0171~0.3008 로 약 18배라 눈금을 로그로 잡는다.';
+export const KLD_INTRO = 'KL 발산(Kullback–Leibler divergence, KLD)은 하나의 질문만 답한다: **양자화 모델의 다음-토큰 표가 BF16보다 얼마나 더 "놀라게" 하는가**. BF16 이 40% 로 본 토큰을 양자화 모델이 1% 로 내리면 그 토큰에서 log₂(0.4/0.01) ≈ 5.3비트의 추가 놀라움이 발생한다(밑을 지정한 예시). 어휘 전체로 합치고 평가 토큰 위치 전체로 평균한 것이 Mean KLD 다. 0 = 표가 BF16 과 완전히 같음, 클수록 왜곡. 이건 BF16과의 거리이지 태스크 품질이 아니다 — 낮을수록 BF16 분포에 가깝지만, 낮은 KLD가 곧 좋은 성능을 뜻하지는 않는다. 9 점의 폭이 0.0171~0.3008 로 약 18배라 눈금을 로그로 잡는다.';
 
 export const KLD_FORMULA = {
   formula: 'KLD(BF16 ‖ Q) = Σ_v p_BF16(v) · log( p_BF16(v) / p_Q(v) )',
@@ -794,7 +810,7 @@ export const INKLING_ARCH = [  ['루프 · 계산', '24 저장 레이어 중 **6
 ];
 
 export const LOOPED_LINEAGE = [
-  ['Universal Transformer', 'arXiv:1807.03819', '루프형 가중치 공유 어텐션의 초기 계보 — 위치별 동적 할정'],
+  ['Universal Transformer', 'arXiv:1807.03819', '루프형 가중치 공유 어텐션의 초기 계보 — 위치별 동적 정지(halting)'],
   ['Looped TFs · 길이 일반화', 'arXiv:2409.15647 (ICLR 2025)', '적응 스텝 반복 블록 — 합성 알고리즘 과제에서 학습 길이 이상 일반화. 오라클 스텝 수 함정 주의'],
   ['Latent Thoughts (이론)', 'arXiv:2502.17416', 'k-레이어 × L 루프 ≈ kL-레이어 논증 — 오픈 도메인 지배 주장 아님'],
   ['Coconut', 'arXiv:2412.06769 (COLM 2025)', '히든 상태를 다음 입력으로 — 연속 생각. 계획형 로직에서 CoT 대비 우위 (저자 보고)'],
@@ -829,7 +845,7 @@ export const STRATA = {
  * 하드웨어 대역폭은 HARDWARE 프리셋의 확인된 공식치. */
 export const STRATA_EXAMPLE = {
   qfn: 'Qwen3.8-Flash-Next',
-  intro: '180B(125B 본문 + 51B n-gram 테이블 + 4B MTP) 를 소비자 단일 기계에서 돌리는 것이 메커니즘을 보여주는 예다. 가중치 계층을 크기에 따라 VRAM / 시스템 RAM / SSD 에 나눠 놓고, 매 디코드 스텝은 활성 6B(Q4 = **3 GB**) 를 RAM 에서 스트리밍한다 — MoE 라서 가능한 타협이다.',
+  intro: 'qfn(Qwen3.8-Flash-Next) — 180B(125B 본문 + 51B n-gram 테이블 + 4B MTP)를 소비자 단일 기계에서 돌리는 것이 메커니즘을 보여주는 예다. 가중치 계층을 크기에 따라 VRAM / 시스템 RAM / SSD 에 나눠 놓고, 매 디코드 스텝은 활성 6B(Q4 = **3 GB**) 를 RAM 에서 스트리밍한다 — MoE 라서 가능한 타협이다.',
   tiers: [
     ['VRAM 24–32GB', 'KV 캐시 + 핫 전문가 + 활성화', '936–1,792 GB/s (3090/4090/5090 공식치)'],
     ['시스템 RAM 96–192GB', '나머지 전문가 가중치 — 스텝당 활성분만 스트리밍', 'DDR5 듀얼채널 이론 ~80–100 GB/s'],
@@ -845,17 +861,17 @@ export const STRATA_EXAMPLE = {
     ['기준 · 전 상주', 'RTX PRO 6000 Blackwell 96GB (1,792 GB/s)',
      '상주+KV 전부 디바이스 측 (66.6GB ≤ 가용 ~86GB) — 상한 ≈**388.7 tok/s** @128K. 소비자 RAM 경로와 약 **22 배** 차이: 이 예의 "잃은 것" 의 크기다', 'approx'],
     ['최저 실험', 'DRAM 32GB (듀얼채널) + 12GB VRAM 급',
-     'qfn 의 시작선이 아니다 — 상주 64.5GB(테이블 제외) > 가용 ~24GB, **41GB 초과**. 전문가까지 SSD 로 스트리밍하면 스텝당 3GB @실효 ~5GB/s → 상한 **≈1.7 tok/s** — "기동 가능 ≠ 사용 가능". 이 사양에서 실제로 돌아가는 모델은 아래 표의 최하단 열', 'approx'],
+     'qfn 의 시작선이 아니다 — 상주 64.5GB(테이블 제외) > 가용 ~24GB, **40.5GB 초과**. 전문가까지 SSD 로 스트리밍하면 스텝당 3GB @실효 ~5GB/s → 상한 **≈1.7 tok/s** — "기동 가능 ≠ 사용 가능". 이 사양에서 실제로 돌아가는 모델은 아래 표의 최하단 열', 'approx'],
   ],
   runnable: [
     ['Qwen3.8-27B', '27B → 13.5GB @Q4', '단일 24GB 카드 상주 (§1: "4bit 시 24GB 소비자 GPU")',
      '기동 — 단 dense 는 스텝당 전체 재읽기 13.5GB → 상한 5.9–7.4 tok/s, 대폭 저하'],
     ['Inkling 2 Mini', '26.4B → 13.2GB @Q4 + KV 1.1GB @128K', '24GB VRAM 에 fits (여유 6.8GB). 공식 권장 32GB+ 는 통합메모리 관점의 여유 (§9 해부표)',
      '기동 — 상주 13.7GB vs 가용 24GB fits (여유 10.3GB) · 활성 2.7GB/step → 상한 29.6–37.0 · KV 1.1GB 는 12GB VRAM 내'],
-    ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4', '24GB 카드 타이트 (128K KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예',
+    ['Qwen4-35B-A3B', '57B → 28.5GB, 테이블 SSD 스트리밍 시 상주 18.5GB @Q4',      '24GB 카드 타이트 (128K·FP8 KV 포함 20.3GB vs 가용 21.6) — §5 테이블 토글의 실전 예',
      '기동 — 상주 19GB vs 가용 24GB fits (여유 5.0GB) · 활성 1.5GB/step → 상한 53.3–66.7 · KV 1.34GB @128K 는 VRAM 내'],
     ['Qwen3.8-Flash-Next', '180B → 90GB, 테이블 스트리밍 시 상주 64.5GB', '이 표의 예 — 시스템 RAM 공조 없이는 들어갈 자리가 없다',
-     '불가 — 상주 64.5GB 가 가용 24GB 를 41GB 초과. SSD 응급로도 ≈1.7 tok/s'],
+     '불가 — 상주 64.5GB 가 가용 24GB 를 40.5GB 초과. SSD 응급로도 ≈1.7 tok/s'],
     ['GLM-5.3 이상', '753B → 376GB @Q4 · Ergo 626GB (공식 MXFP4) · Kimi 2.8T → 1.4TB @Q4', '소비자 단일 머신 영역 밖 — 멀티-GPU/클러스터 (tier C)', '불가'],
   ],
   gain: [
@@ -867,7 +883,7 @@ export const STRATA_EXAMPLE = {
     '디코드 대역폭이 디바이스 측(936–1,792) 에서 DDR5 이론 (~80–100) 으로 강등. @128K 전 상주 388.7 → RAM 경로 17.4 tok/s, **약 22 배**. 자리를 얻는 대신 속도의 상한을 바꾼 거래다.',
     '장문에서 KV 재읽기가 스텝에 추가된다 — @128K·FP8 기준 +1.6GB/step. 활성 전용 상한 26.7 → KV 포함 17.4. 컨텍스트를 길게 쓸수록 KV 양자화와 창 축소가 선택이 아니라 전제가 된다.',
     '배치는 사실상 단일 — 배치 ×N 은 스텝 읽기량을 ×N 으로 늘려 RAM 병목을 즉시 때린다. 라우팅 결과에 따라 스트리밍량이 흔들려 토큰 간 지연 편차가 생기고, PCIe 경유는 RAM 대역폭과 같은 길에 있다 (이 페이지에 PCIe 실측치 없음 — 별도 인용 금지).',
-    '위 모든 수치는 **공식 도출 추정**이며 Strata 실측이 아니다 — 런타임 실제 수치는 빌드·설정·디스크에 따라 달라진다. Strata 카드의 자가 보고 수치와 혼동하지 말 것.',
+    '위 모든 수치는 **공식 도출 추정**이며 Strata 실측이 아니다 — 런타임 실제 수치는 빌드·설정·디스크에 따라 달라진다. Q4 수치는 명목 4bit 기준이며 실제 GGUF Q4_K_M은 실효 bpw로 더 클 수 있다 (§5 사다리). Strata 카드의 자가 보고 수치와 혼동하지 말 것.',
   ],
 };
 
@@ -946,7 +962,7 @@ export const GLOSSARY = {
       rows: [
         ['파라미터', '학습이 갱신하는 내부 변수의 총합. "70B" 같은 체급 숫자가 이 개수', '§1 모델표의 크기, §5 계산기의 용량 항'],
         ['가중치 (Weight)', '신호에 곱해 전송 강도를 정하는 계수. 파라미터의 압도적 다수', '§3이 비트로 다시 쓰고 §5의 bits 선택지가 된다'],
-        ['편향 (Bias)', '연산 결과에 더해져 활성화 기준점을 옮기는 상수. 파라미터에 속하나 비중이 작고, 현대 decoder-only 다수가 `bias=False`로 생략', '§3 산식의 `+ b`'],
+        ['편향 (Bias)', '연산 결과에 더해져 활성화 기준점을 옮기는 상수. 파라미터에 속하나 비중이 작고, 현대 decoder-only 다수가 `bias=False`로 생략', '§3 산식에는 bias 항이 없고 `b`는 bits/weight — 기호 혼동 주의'],
         ['하이퍼파라미터', '학습이 만들지 않고 사람이 바깥에서 정하는 값 — 학습률·배치(학습), 온도·top-p(추론)', '§7이 "숫자엔 조건을 붙이라"며 요구하는 그 조건'],
       ],
     },
@@ -974,12 +990,12 @@ export const GLOSSARY = {
   ],
   table_note: '그래서 "검열을 푼다"도 두 종류다: 가중치·표현에 칼을 대는 건 §8, 확률 분포에 개입하는 건 생성 설정(온도·logit 편향, §8의 생성 조건 갈래)이다.',
   traps: [
-    ['"파라미터와 가중치는 다른 개념이다"',
-      '구분은 성립하지만 현장에서는 통용된다 — 파라미터의 대부분이 가중치라 "70B 파라미터"와 "70B 가중치"는 사실상 같은 체급을 센다. 헷갈릴 일은 없다. 단 하이퍼파라미터는 별개 — 모델 안에 없고 학습되지 않는다.'],
+    ['"파라미터와 가중치는 같은 개념이다"',
+      '엄밀히는 다르다 — 파라미터는 학습되는 내부 변수의 총합(가중치·편향·임베딩 등)이고, 가중치는 그중 대부분이다. 현장에서는 "70B 파라미터"와 "70B 가중치"를 같은 체급으로 통용하지만, 하이퍼파라미터는 학습되지 않으며 모델 밖에서 정한다.'],
     ['"거절 벡터는 거절 담당 가중치다"',
       '거절 방향은 가중치 서랍에 저장된 값이 아니라 활성화를 잡아낸 좌표 공간의 방향이다. 그리고 칼자국이 실제로 남는 곳은 가중치 행렬 — §8의 abliteration이 그 방향 성분을 행렬에서 제거한다. "벡터를 자른다"는 은유이고, 잘리는 건 행렬이다.'],
   ],
-  note: '출처: Google AI 모드 대화(2026-12-16)를 초안으로, 핸드북 §3·§4·§7·§8 기준에 맞춰 재검수·재작성. 개념 정리이며 수치 주장은 없음.',
+  note: '개념 정리(비공식 초안) — 특정 1차 문서의 인용이 아니며 수치 주장은 없다. 산식·수치는 §3·§4·§7·§8의 각 출처를 따른다.',
 };
 
 /* ─────────────────── §11 프론티어 vs 오픈웨이트 — 품질의 가격 ─────────────────── */
@@ -1004,10 +1020,10 @@ export const COMPARE_POINTS = [
 /* rows: [모델, 구분(open/fr), 총/활성, 컨텍스트, AA Index, effort, $입/캐시/출, 조건, 출처 url, 검증] */
 export const COMPARE_ROWS = [
   ['Claude Fable 5.2', 'fr', '비공개', '1M', '65', 'Max', ['8', '0.20', '40'], 'Fast 모드 16/80 · 캐시 읽기 0.025×', 'https://docs.anthropic.com/en/docs/about-claude/pricing', 'cited'],
-  ['GPT-6.3 Astra', 'fr', '비공개', '≥272K 구간', '64', 'Max', ['8', '0.40', '40'], '≥272K 입력 요청 전체 2× (출력 1.5×)', 'https://platform.openai.com/docs/pricing', 'cited'],
-  ['Gemini 4 Neon', 'fr', '비공개', '—', '62', 'Xhigh', ['3', '0.15', '15'], '1/12 캐시쓰기 개편 계보 (§11 아래 스냅) — Gemini 3.8 Flash 의 2027-01-01 인상과는 별개', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
+  ['GPT-6.3 Astra', 'fr', '비공개', '미공개', '64', 'Max', ['8', '0.40', '40'], '≥272K 입력 요청 전체 2× (출력 1.5×)', 'https://platform.openai.com/docs/pricing', 'cited'],
+  ['Gemini 4 Neon', 'fr', '비공개', '미공개', '62', 'Xhigh', ['3', '0.15', '15'], '1/12 캐시쓰기 개편 계보 (§11 아래 스냅) — Gemini 3.8 Flash 의 2027-01-01 인상과는 별개', 'https://ai.google.dev/gemini-api/docs/pricing', 'cited'],
   ['Claude Opus 5.5', 'fr', '비공개', '1M', '59', 'Max', ['4', '0.20', '20'], 'Fast 모드 8/40 · 캐시읽기 5% 베이스', 'https://platform.claude.com/docs/en/models/opus-5-5/overview', 'cited'],
-  ['GPT-6.2 Sol', 'fr', '비공개', '≥272K 구간', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§11 가격 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
+  ['GPT-6.2 Sol', 'fr', '비공개', '미공개', '57', 'Max', ['2', '0.10', '10'], '≥272K 입력 구간 4/0.20/15 (§11 가격 스냅 동일)', 'https://artificialanalysis.ai/models/gpt-6-2-sol', 'cited'],
   ['Kimi K3.1 Pro', 'op', '2.8T / 104B', '1M', '47', 'max 기본', ['2.00', '0.20', '10.00'], '캐시 쓰기 별도 $2/M(5분)·$4/M(1시간) · batch 60%', 'https://platform.kimi.ai/docs/pricing/chat', 'cited'],
   ['DeepSeek V4.1 Flash 1214', 'op', '552B+196B / 8·16B', '1M', '41', 'Max', ['0.15', '0.003', '0.60'], 'off-peak 기준 — 평일 01–04·06–10시(UTC) 피크 2× (0.30/0.006/1.20)', 'https://api-docs.deepseek.com/quick_start/pricing/', 'cited'],
   ['Amazon Ergo', 'op', '1.1T / 55B', '1M', '38', '—', ['1.00', '0.03', '3.00'], 'Bedrock 글로벌 CRIS 온디맨드 · US 리전 +10% · 캐시 쓰기 $1.25/M', 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html', 'cited'],
@@ -1025,6 +1041,7 @@ export const COMPARE_NOTES = [
   'effort 라벨(Max·Xhigh)은 AA 에 표시된 각 모델의 자체 최고 설정 스냅숏이다 — 같은 모델도 예산 설정에 따라 다른 점수를 낸다 (§6·§9 의 교훈). DeepSeek 은 API alias 가 `deepseek-flash` 로 통합되었고 V4.1-Flash-1214 를 서빙한다.',
   '가격은 2026-12-16 공식 페이지 기준 입력/캐시/출력이다. 조건(피크 구간의 2×, Hy4 프로모 종료 12-31, Qwen implicit/explicit 캐시 이중 화폐)을 표에서 떼어내면 비교가 왜곡된다. † 표시는 제조사 외 호스팅 관측가.',
   '오픈웨이트 칸의 "총/활성"은 §1 지도와 같은 수치이며, 로컬로 돌릴 때의 실제 부담은 §5 계산기와 §9 스트리밍 토글이 답한다. API 가격은 편의(운영 전가)의 값이고, 로컬 원가는 하드웨어 감가+전기+운영 시간의 합이다 — 두 칸은 같은 화폐가 아니다.',
+  '컨텍스트 열은 모델의 공개 컨텍스트 한도다. 프론티어 일부는 공식 수치가 확인되지 않아 "미공개"로 두었고, 가격 구간 임계값(≥272K 등)은 조건 열에만 둔다.',
 ];
 export const COMPARE_LEGEND = [
   ['fr', '닫힌 프론티어 — API 호출만'],
