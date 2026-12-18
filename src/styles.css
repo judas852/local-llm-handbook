@@ -263,6 +263,9 @@ main { margin-left: 224px; max-width: 1180px; padding: 0 40px 80px; }
 @media (max-width: 560px) { #cmp-plot, #moe-plot { overflow-x: auto; } #cmp-plot svg, #moe-plot svg { width: 680px; } }
 .cmp-dot-fr { fill: var(--warn); }
 .cmp-dot-op { fill: var(--accent); }
+.cmp-dot-ring { fill: none; stroke-width: 1.8; }
+.cmp-dot-ring.cmp-dot-fr { stroke: var(--warn); }
+.cmp-dot-ring.cmp-dot-op { stroke: var(--accent); }
 .cmp-lbl { font: 11.5px var(--mono); }
 .cmp-lbl-fr { fill: var(--warn); }
 .cmp-lbl-op { fill: var(--text-strong); }
@@ -290,6 +293,7 @@ a:focus-visible, #bm-search:focus-visible {
 .kv-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .kv-fld { margin-bottom: 8px; }
 .manual summary { cursor: pointer; font-size: 12px; color: var(--accent); margin: 6px 0 10px; }
+.manual summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .bw-line { display: flex; gap: 6px; align-items: center; }
 .bw-line input { flex: 1; }
 
@@ -715,7 +719,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 2p
   .bm-controls { gap: 10px; }
   .fld select, .fld input[type="number"], #bm-search { min-height: 38px; }
   .lic-src a { display: inline-block; padding: 9px 0; }
-  input[type="range"] { min-height: 34px; }
+  input[type="range"] { min-height: 38px; }
+  #model-table th[scope="row"] { min-width: 180px; }
+  #model-table .m-sub { font-size: 11px; line-height: 1.4; }
   .ngram-row input[type="checkbox"] { width: 22px; height: 22px; }
   .manual summary, .formula-panel summary { min-height: 32px; padding: 8px 0; }
   .bm-links a { padding: 6px 0; }

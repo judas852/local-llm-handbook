@@ -14,7 +14,7 @@
         <p id="c-model-meta" class="kv-meta" aria-live="polite">—</p>
         <div class="chips-row" id="c-quant-chips" role="group" aria-label="GGUF 사전 양자화"></div>
         <div class="grid2">
-          <label class="fld" for="c-bits">bits/weight
+          <label class="fld" for="c-bits">bits/weight (명목 bits 또는 GGUF 실효 bpw)
             <select id="c-bits"></select>
           </label>
           <label class="fld" for="c-ctx">컨텍스트 토큰
@@ -69,7 +69,7 @@
         <p id="c-hw-note" class="kv-meta">—</p>
         <div class="grid2">
           <label class="fld" for="c-ram">가용 RAM (GB)
-            <input type="number" id="c-ram" min="1" max="8192" step="1">
+            <input type="number" id="c-ram" min="1" max="8192" step="0.1">
           </label>
           <label class="fld" for="c-bw">대역폭 (GB/s)
             <span class="bw-line"><input type="number" id="c-bw" min="1" max="100000" step="1"><span id="c-bw-warn" class="bw-warn" hidden tabindex="0" role="note" aria-label="대역폭 수치 주의">⚠<span class="tip" id="c-bw-tip"></span></span></span>
@@ -97,6 +97,7 @@
         <thead><tr><th scope="col">구성</th><th scope="col" class="num">GB</th><th scope="col" class="num">GiB</th></tr></thead>
         <tbody>
           <tr><th scope="row">가중치</th><td class="num mono" id="c-weight-gb">—</td><td class="num mono" id="c-weight-gib">—</td></tr>
+          <tr id="c-ram-table-row" hidden><th scope="row">테이블 (RAM · 백본 별도)</th><td class="num mono" id="c-ram-table-gb">—</td><td class="num mono" id="c-ram-table-gib">—</td></tr>
           <tr id="c-res-row" hidden><th scope="row">상주 가중치</th><td class="num mono" id="c-res-gb">—</td><td class="num mono" id="c-res-gib">—</td></tr>
           <tr id="c-stream-row" class="row-stream" hidden><th scope="row">스트리밍 (SSD)</th><td class="num mono" id="c-stream-gb">—</td><td class="num mono" id="c-stream-gib">—</td></tr>
           <tr><th scope="row">KV 캐시</th><td class="num mono" id="c-kv-gb">—</td><td class="num mono" id="c-kv-gib">—</td></tr>
@@ -141,7 +142,7 @@
             <tbody id="c-ladder-body"></tbody>
           </table>
         </div>
-        <p class="fnote">사다리 수치는 Llama-3.1-8B <strong>실측 effective bpw</strong>를 선택 모델 파라미터에 스케일링한 근사다 — 파일마다 실측과 수% 차이 날 수 있다. MoE는 일부 테이블이 양자화 제외되어 실제 파일이 더 클 수 있다 (예: Gemma 4 26B — Q4_K_M ~16.1GB 실측).</p>
+        <p class="fnote">사다리 수치는 Llama-3.1-8B <strong>실측 effective bpw</strong>를 선택 모델 파라미터에 스케일링한 근사다 — 파일마다 실측과 수% 차이 날 수 있다. MoE는 일부 테이블이 양자화 제외되어 실제 파일이 더 클 수 있다 (예: Gemma 4 26B — Q4_K_M ~16.1GB 실측). bits 셀렉트의 2·3·4·5·6·8·16은 명목 bits이며, GGUF 칩과 GGUF 실효 bpw 옵션은 사다리와 같은 실측 effective bpw를 적용한다.</p>
       </div>
 
       <ul id="c-warnings" class="warn-list"></ul>

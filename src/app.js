@@ -95,13 +95,13 @@ $('theme-toggle').addEventListener('click', () => {
       : `<span class="moebars" aria-hidden="true"><span class="moebars-total${m.totalB == null ? '' : ' full'}"></span></span><span class="moebars-num mono dim">${m.totalB == null ? '미확인' : '100%'}</span>`;
     const licBadge = m.license.commercial === true ? '<span class="badge ok-tick">상업 가능</span>'
       : `<span class="badge cond">${m.license.commercial === 'conditional' ? '조건부' : esc(m.license.commercial === null ? '미확인' : m.license.commercial)}</span>`;
-    const licLink = m.license.url ? `<a href="${esc(m.license.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 라이선스 원문 (새 탭)">${esc(m.license.name)}</a>` : esc(m.license.name);
+    const licLink = m.license.url ? `<a href="${esc(m.license.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 라이선스 정보 (새 탭)">${esc(m.license.name)}</a>` : esc(m.license.name);
     const srcLink = m.src ? `<a href="${esc(m.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 공식 카드 (새 탭)">src</a>` : '';
     tr.innerHTML =
       `<th scope="row"><span class="m-name">${esc(m.name)}</span>
          <span class="m-sub">${tiers} <span class="dim mono">${esc(m.date)}</span></span>
          <span class="m-sub dim">${esc(m.paramNote)} · ${esc(m.arch)}</span></th>
-       <td>${esc(m.dev)} ${statusBadge(m.license.status)}</td>
+       <td>${esc(m.dev)} <span class="dim">라이선스</span> ${statusBadge(m.license.status)}</td>
        <td class="num mono nw">${activeTxt}</td>
        <td>${bar}</td>
        <td class="num mono">${m.context == null ? '미확인' : fmtTokens(m.context)}</td>
@@ -115,6 +115,9 @@ $('theme-toggle').addEventListener('click', () => {
 (function licenses() {
   const grid = $('license-grid');
   LICENSES.forEach((L) => {
+    const srcLinks = Array.isArray(L.src)
+      ? L.src.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(name)} 라이선스 출처 (새 탭)">${esc(name)} ↗</a>`).join(' · ')
+      : `<a href="${esc(L.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L.family)} 라이선스 출처 원문 (새 탭)">출처 원문 ↗</a>`;
     const card = el('article', 'lic-card');
     card.innerHTML =
       `<h3>${esc(L.family)}</h3>
@@ -123,7 +126,7 @@ $('theme-toggle').addEventListener('click', () => {
        <ul class="lic-key">${L.key.map((k) => `<li>${rich(k)}</li>`).join('')}</ul>
        <p class="lic-weights mono dim">가중치: ${esc(L.weights)}</p>
        <p class="lic-note">${rich(L.note)}</p>
-       <p class="lic-src"><a href="${esc(L.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L.family)} 라이선스 출처 원문 (새 탭)">출처 원문 ↗</a></p>`;
+       <p class="lic-src">${srcLinks}</p>`;
     grid.appendChild(card);
   });
   const ul = $('misconceptions');
@@ -172,12 +175,21 @@ const state = { source: CALC_DEFAULT_MODEL, tokens: 8192, bwWarn: null };
 /* — bits / kvBytes 셀렉트 — */
 (function fillBitsSelect() {
   const sel = $('c-bits');
-  bitsChoices.forEach((b) => {
-    const o = el('option'); o.value = String(b);
-    o.textContent = b === 16 ? '16 (BF16/FP16)' : String(b);
-    sel.appendChild(o);
-  });
-  sel.value = '4';
+    bitsChoices.forEach((b) => {
+      const o = el('option'); o.value = String(b);
+      o.textContent = b === 16 ? '16 (BF16/FP16)' : String(b);
+      sel.appendChild(o);
+    });
+    const gg = el('optgroup');
+    gg.label = 'GGUF 실효 bpw (실측 근사)';
+    GGUF_LADDER.forEach((r) => {
+      const o = el('option');
+      o.value = String(r.baseFileBpw);
+      o.textContent = `${r.id} — 실효 ${r.baseFileBpw.toFixed(2)} bpw`;
+      gg.appendChild(o);
+    });
+    sel.appendChild(gg);
+    sel.value = '4';
   const kv = $('c-kvbytes');
   kvBytesChoices.forEach((c) => {
     const o = el('option'); o.value = String(c.value); o.textContent = c.label;
@@ -193,9 +205,9 @@ const state = { source: CALC_DEFAULT_MODEL, tokens: 8192, bwWarn: null };
   GGUF_LADDER.forEach((r) => {
     const b = el('button', 'chip qchip');
     b.type = 'button'; b.textContent = r.id;
-    b.title = `${r.nominal} · 유효 ${r.baseFileBpw.toFixed(2)} bpw · ${r.note}`;
-    b.dataset.bits = String(quantBitsHint(r.id) ?? (parseInt((r.nominal.match(/\d+/) || ['4'])[0], 10)));
-    b.addEventListener('click', () => { $('c-bits').value = b.dataset.bits; recompute(); });
+    b.title = `${r.nominal} · 실효 ${r.baseFileBpw.toFixed(2)} bpw · ${r.note}`;
+    b.dataset.bpw = String(r.baseFileBpw);
+    b.addEventListener('click', () => { $('c-bits').value = b.dataset.bpw; recompute(); });
     row.appendChild(b);
   });
 })();
@@ -224,14 +236,14 @@ function applyHardware(quiet) {
   const h = HARDWARE.find((x) => x.id === sel.value);
   const ram = $('c-ram'), bw = $('c-bw');
   if (!h) { state.bwWarn = null; $('c-bw-warn').hidden = true; $('c-bw-tip').textContent = ''; $('c-hw-note').textContent = '직접 입력 — 가용 RAM과 대역폭을 채워라.'; if (!quiet) recompute(); return; }
-  const avail = Math.round(h.memGB * h.usablePct);
+  const avail = Number((h.memGB * h.usablePct).toFixed(2));
   ram.value = String(avail);
   bw.value = String(h.bwGBps);
   state.bwWarn = h.bwNote || null;
   const warn = $('c-bw-warn');
   warn.hidden = !h.bwNote;
   $('c-bw-tip').textContent = h.bwNote || '';
-  const extra = [h.iface, h.tdpW ? `${h.tdpW}W` : null, h.price ? `$${nf(h.price, 0)} (${h.priceNote})` : h.priceNote, `usable ${Math.round(h.usablePct * 100)}% → ${avail}GB`]
+  const extra = [h.iface, h.tdpW ? `${h.tdpW}W` : null, h.price ? `$${nf(h.price, 0)} (${h.priceNote})` : h.priceNote, `usable ${Math.round(h.usablePct * 100)}% → ${nf(avail, 2)}GB`]
     .filter(Boolean).join(' · ');
   $('c-hw-note').innerHTML = `${esc(h.name)} — ${rich(h.note)}<br><span class="dim mono">${esc(extra)}</span> ${statusBadge(h.status)}`;
   if (!quiet) recompute();
@@ -313,7 +325,7 @@ function applyModel() {
     const attn = m.kv ? `<span class="badge attn">${ATTN_LABEL[m.kv.type] || m.kv.type}</span>` : '<span class="badge attn">KV 미계산 · weight-only</span>';
     const est = m.kv && m.kv.estimated ? ' <span class="badge st-approx">추정</span>' : '';
     const metaSrc = m.src ? ` <a href="${esc(m.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 공식 카드 (새 탭)">src ↗</a>` : '';
-    const kvWhy = m.kv ? esc(m.kv.note) : (m.arch === '미확인' ? 'KV 치수 미확인 — weight-only 로 계산' : '이 모델은 선형/희소 어텐션 — KV 항 제외');
+    const kvWhy = m.kv ? esc(m.kv.note) : esc(m.kvNote || 'KV 치수 미확인 — weight-only로 계산');
     meta.innerHTML =
       `${esc(m.name)} — ${esc(m.arch)}<br>${esc(m.paramNote)}<br>` +
       `양자화 옵션: ${m.quant.map(esc).join(' / ')}<br>` +
@@ -322,12 +334,13 @@ function applyModel() {
   recompute();
 }
 
-/* — 컨텍스트 슬라이더 (로그 1K→1M, 2^10 구간 → 2의 거듭제곱에 정확히 착지) — */
+/* — 컨텍스트 슬라이더 (로그 1K→1M, 100스텝마다 2배; 중간 스텝은 임의 토큰 수) — */
 function sliderToTokens(v) { return Math.round(1024 * Math.pow(2, v / 100)); }
 function tokensToSlider(t) { return Math.round(100 * Math.log2(t / 1024)); }
 function syncCtxLabel() {
   state.tokens = sliderToTokens(+$('c-ctx').value);
   $('c-ctx-label').textContent = `${fmtTokens(state.tokens)} · ${nf(state.tokens, 0)} tok`;
+  $('c-ctx').setAttribute('aria-valuetext', `${fmtTokens(state.tokens)} · ${nf(state.tokens, 0)} 토큰`);
 }
 
 /* — 출력 포맷 — */
@@ -335,10 +348,16 @@ function setRows(res) {
   $('c-weight-gb').textContent = fmtGB(res.weightGB);
   $('c-weight-gib').textContent = fmtGB(res.weightGiB);
   const streamOn = res.streamedTableGB != null && Number.isFinite(res.streamedTableGB) && res.streamedTableGB > 0;
-  $('c-res-row').hidden = !streamOn;
+  const ramTableOn = res.extraTableGB != null && Number.isFinite(res.extraTableGB) && res.extraTableGB > 0;
+  const ext = res.tableExternal === true;
+  $('c-res-row').hidden = !streamOn || ext;
   $('c-stream-row').hidden = !streamOn;
+  $('c-ram-table-row').hidden = !ramTableOn;
+  if (ramTableOn) {
+    $('c-ram-table-gb').textContent = fmtGB(res.extraTableGB);
+    $('c-ram-table-gib').textContent = fmtGB((res.extraTableGB * GB) / GIB);
+  }
   if (streamOn) {
-    const ext = res.tableExternal === true;
     $('c-res-gb').textContent = fmtGB(res.residentWeightGB);
     $('c-res-gib').textContent = fmtGB((res.residentWeightGB * GB) / GIB);
     const sp = $('c-stream-gb'), sp2 = $('c-stream-gib');
@@ -380,7 +399,7 @@ function setVerdict(res) {
   const label = { fits: 'fits — 올라간다', tight: 'tight — 턱걸이', exceeds: 'exceeds — 초과' }[v.cls];
   badge.textContent = label;
   margin.textContent = v.cls === 'exceeds'
-    ? `초과 ${fmtGB(-v.margin)} GB (가용 ${fmtGB(v.ram)} GB 필요량 대비)`
+    ? `가용 ${fmtGB(v.ram)} GB 대비 ${fmtGB(-v.margin)} GB 초과`
     : `여유 +${fmtGB(v.margin)} GB (가용의 ${nf(v.margin / v.ram * 100, 0)}%)`;
   const usedPct = v.used / v.ram;
   const g = $('c-gauge');
@@ -389,6 +408,17 @@ function setVerdict(res) {
   g.classList.add(v.cls);
   $('c-gauge-used').textContent = fmtGB(v.used) + ' GB';
   $('c-gauge-ram').textContent = fmtGB(v.ram) + ' GB' + (usedPct > 1 ? ` (+${nf((usedPct - 1) * 100, 0)}% 초과)` : '');
+}
+function showCalcError(verdictText, ram) {
+  const badge = $('c-verdict'), margin = $('c-margin');
+  badge.className = 'badge verdict tight';
+  badge.textContent = verdictText;
+  margin.textContent = '—';
+  const g = $('c-gauge');
+  g.style.width = '0%';
+  g.classList.remove('fits', 'tight', 'exceeds');
+  $('c-gauge-used').textContent = '—';
+  $('c-gauge-ram').textContent = Number.isFinite(ram) && ram > 0 ? `${fmtGB(ram)} GB` : 'RAM 미입력';
 }
 function setSpeed(m, bits, kvBytes, ctx, ngram) {
   const sp = speedCeiling({
@@ -432,8 +462,15 @@ function renderFormula(res, m) {
 function setKvDetail(res, m) {
   $('c-kvtok').textContent = res.kvPerToken == null ? '미계산' : `${fmtBytes(res.kvPerToken)} / token`;
   $('c-kv-est').hidden = !res.kvEstimated;
-  $('c-kv-formula').textContent = res.kvFormula
-    || (m.kv == null ? 'KV 항 없음 — weight + 오버헤드만 합산' : 'KV 치수 부족 — 계산 안 함');
+  if (res.kvFormula) {
+    $('c-kv-formula').textContent = res.kvFormula;
+  } else if (m._kvMissing) {
+    $('c-kv-formula').textContent = 'KV 치수 부족 — 계산 안 함';
+  } else if (state.source === 'custom' && $('c-kvtype').value === 'none') {
+    $('c-kv-formula').textContent = 'KV 항 없음 — weight + 오버헤드만 합산';
+  } else {
+    $('c-kv-formula').textContent = 'KV 치수 미확인 — weight + 오버헤드만 합산';
+  }
 }
 function setLadder(m) {
   $('c-ladder-model').textContent = m.id === 'custom' ? `직접 입력 ${nf(m.totalB || 0, 2)}B` : `${m.name} (${Number.isFinite(m.totalB) ? nf(m.totalB, 2) : '—'}B)`;
@@ -478,7 +515,7 @@ function recompute() {
   const problems = [];
   if (!Number.isFinite(m.totalB) || m.totalB <= 0) problems.push('총 파라미터(B) 가 양수가 아니다 — 숫자를 낼 수 없다.');
   if (!Number.isFinite(bits) || bits <= 0) problems.push('bits/weight 값이 유효하지 않다.');
-  if (!Number.isFinite(batch) || batch <= 0) problems.push('배치가 유효하지 않다 — 1 이상의 정수를 채워라.');
+  if (!Number.isFinite(batch) || !Number.isInteger(batch) || batch <= 0) problems.push('배치가 유효하지 않다 — 1 이상의 정수를 채워라.');
   if (!Number.isFinite(overheadGB) || overheadGB < 0) problems.push('오버헤드(GB) 는 0 이상의 수여야 한다.');
   const err = $('c-errors');
   const usable = problems.length === 0;
@@ -491,10 +528,9 @@ function recompute() {
   if (!usable) {
     err.hidden = false;
     err.innerHTML = `<strong>입력 확인</strong><br>${problems.map(esc).join('<br>')}`;
-    const ramOk = Number.isFinite(ram) && ram > 0;
+    showCalcError('입력 오류', ram);
     setRows({ weightGB: null, weightGiB: null, kvGB: null, kvGiB: null, overheadGB: Number.isFinite(overheadGB) ? overheadGB : null, totalGB: null, totalGiB: null });
     setStack({ shares: { weight: 0, kv: null, overhead: 0 } });
-    if (ramOk) { $('c-verdict').className = 'badge verdict tight'; $('c-verdict').textContent = '입력 오류'; $('c-margin').textContent = '—'; }
     setWarnings(null, m, problems);
     $('c-kvtok').textContent = '—';
     $('c-kv-formula').textContent = '—';
@@ -514,6 +550,7 @@ function recompute() {
   if (!res.ok) {
     err.hidden = false;
     err.innerHTML = `<strong>계산 거부</strong><br>${res.issues.map(esc).join('<br>')}`;
+    showCalcError('계산 오류', ram);
     setWarnings(null, m, res.issues);
     $('c-formula-parts').innerHTML = '<p class="dim">산식 없음 — 계산이 거부되었다.</p>';
     return;
@@ -965,13 +1002,6 @@ function bmCard(b) {
   AA_SERVING_METRICS.forEach(([t, d]) =>
     dl.appendChild(el('div', 'aa-item', `<dt>${esc(t)}</dt><dd>${rich(d)}</dd>`)));
 
-  /* AA Index v5.0.2 구성 — aa-index 카드 scoring 문자열의 가중치 (디스플레이 상수) */
-  const AA_COMP = [
-    { cat: '지식', segs: [['AA-Briefcase', 15], ['GDP.pdf', 5], ['AutomationBench-AA', 5]] },
-    { cat: '코딩', segs: [['FrontierCode-AA', 15], ['Terminal-Bench 4.1', 10]] },
-    { cat: '과학', segs: [['Terminal-Bench-Science', 15], ['CritPt v2 Hard', 10]] },
-    { cat: '일반', segs: [['AA-Omniscience', 10], ['비환각', 5], ['HLE-Diamond', 10]] },
-  ];
   const bar = $('aa-comp-bar');
   AA_COMP.forEach(({ cat, segs }, ci) => {
     segs.forEach(([name, w]) => {
@@ -1236,12 +1266,13 @@ const METHOD_FORMULAS = {
      <text x="22" y="${y + 37}" class="svg-note">${esc(body)}</text>
      <text x="668" y="${y + 29}" text-anchor="end" class="svg-note" fill="var(--warn)">${esc(bw)}</text>`;
   const farrow = (yFrom, yTo, label) =>
-    `<path d="M 340 ${yFrom} L 340 ${yTo}" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr)"/>
+    `<path d="M 340 ${yFrom} L 340 ${yTo}" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#flow-arr)"/>
      <text x="352" y="${(yFrom + yTo) / 2 + 4}" class="svg-note">${esc(label)}</text>`;
   const flowSvg =
-    `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 각 단계마다 대역폭이 좁아진다">
-     ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관철')}
-     ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 상한 ~1.2M tok/s 로 병목 아님')}
+    `<svg viewBox="0 0 690 262" role="img" aria-label="가중치가 SSD에서 RAM, RAM에서 GPU VRAM으로 흐르는 계층 다이어그램 — 대역폭은 SSD(~5 GB/s), RAM(~80–100 GB/s), VRAM(936–1,792 GB/s) 순으로 커지지만, 활성 가중치 스트리밍의 실제 병목은 RAM 대역폭과 랜덤 조회 IOPS다">
+     <defs><marker id="flow-arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker></defs>
+     ${fbox(204, 'NVMe SSD (mmap)', 'n-gram 테이블 51B → ≈25.5GB @Q4 — 참조형, 상주가 아니어도 된다', '실효 ~5 GB/s · IOPS 관건')}
+     ${farrow(196, 158, 'mmap 랜덤 조회 ~4 KiB/token — 대역폭 상한 ~1.2M tok/s')}
        ${fbox(104, '시스템 RAM · 96–192GB (DDR5 듀얼채널)', '나머지 전문가 — 매 스텝 활성분만 스트리밍 · 32GB DRAM(가용 ~24)은 상주 64.5GB 초과', '이론 ~80–100 GB/s — 진짜 병목')}
      ${farrow(96, 58, 'PCIe 스트리밍: 활성 3GB/token (Q4)')}
      ${fbox(4, 'GPU VRAM · 12–32GB', 'KV 캐시 + 핫 전문가 + 활성화 — 디코드는 여기서 읽은 속도만큼만 빠르다', '936–1,792 GB/s (3090–5090)')}
@@ -1314,13 +1345,22 @@ const METHOD_FORMULAS = {
     const yl = mk('text', { x: M.l - 40, y: M.t - 12, class: 'svg-note' });
     yl.textContent = '↑ AA Intelligence Index v5.0.2'; svg.appendChild(yl);
 
+    const placed = [];
     COMPARE_POINTS.forEach((p) => {
       const cls = p.side === 'fr' ? 'fr' : 'op';
-      const dot = mk('circle', { cx: px(p.x), cy: py(p.y), r: p.emph ? 6 : 4.5, class: `cmp-dot cmp-dot-${cls}` });
+      const cx = px(p.x), cy = py(p.y);
+      const r = p.emph ? 6 : 4.5;
+      const collides = placed.some((q) => Math.hypot(q.cx - cx, q.cy - cy) < q.r + r + 1.5);
+      const dotR = collides ? r + 1.8 : r;
+      const dot = mk('circle', {
+        cx, cy, r: dotR,
+        class: `cmp-dot cmp-dot-${cls}${collides ? ' cmp-dot-ring' : ''}`,
+      });
       const title = mk('title', {});
       title.textContent = `${p.label}${p.eff ? ' · ' + p.eff : ''} — 입력 $${p.x}/Mtok · index ${p.y}`;
       dot.appendChild(title);
       svg.appendChild(dot);
+      placed.push({ cx, cy, r: dotR });
       const lbl = mk('text', {
         x: px(p.x) + (p.anchor === 'start' ? 9 : -9), y: py(p.y) + p.dy,
         'text-anchor': p.anchor, class: `cmp-lbl cmp-lbl-${cls}`,
@@ -1403,9 +1443,15 @@ const METHOD_FORMULAS = {
 
   const flow = $('gloss-flow');
   GLOSSARY.flow.forEach(([name, sub], i) => {
-    if (i) flow.appendChild(el('span', 'flow-arrow', '→'));
-    flow.appendChild(el('div', 'flow-step',
-      `<b><span class="flow-no mono">${i + 1}</span>${esc(name)}</b><span>${rich(sub)}</span>`));
+    if (i) {
+      const arrow = el('span', 'flow-arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      flow.appendChild(arrow);
+    }
+    const step = el('div', 'flow-step',
+      `<b><span class="flow-no mono">${i + 1}</span>${esc(name)}</b><span>${rich(sub)}</span>`);
+    step.setAttribute('role', 'listitem');
+    flow.appendChild(step);
   });
   $('gloss-flow-note').innerHTML = rich(GLOSSARY.flow_note);
   $('gloss-quote').innerHTML = rich(GLOSSARY.quote);
